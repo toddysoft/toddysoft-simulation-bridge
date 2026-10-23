@@ -20,6 +20,12 @@ public final class Demos {
                          --interval-us <n>  target poll interval, spin-waited (default 1000)
                          --csv <file>       write every change to a CSV file
                          --top <n>          most frequently changing points to report (default 5)
+              set <group> <type> <name|address> <value>
+                       write one point, then read it back after 200 ms    [any scene]
+                         group: input, output, memory
+                         type:  bit, byte, short, int, long, float, double, string,
+                                datetime (2026-10-23T12:00:00), timespan (PT1.5S)
+                         e.g.   set output float "Fill valve" 5.0
               help     show this text
             """;
 
@@ -42,6 +48,7 @@ public final class Demos {
                 case "write" -> WriteDemo.run();
                 case "events" -> EventsDemo.run();
                 case "rate" -> RateDemo.run(RateDemo.Options.parse(rest));
+                case "set" -> SetDemo.run(SetDemo.Command.parse(rest));
                 default -> {
                     System.err.println("Unknown command: " + args[0]);
                     System.err.print(USAGE);

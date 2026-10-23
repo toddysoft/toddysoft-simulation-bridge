@@ -107,6 +107,7 @@ Then copy `engineio-demos/target/engineio-demos.jar` to the Windows machine and 
 | `java -jar engineio-demos.jar write`         | `SDK Write Sample`                   | Toggles the roller conveyor 10 times          |
 | `java -jar engineio-demos.jar events`        | any                                  | Prints name/value changes until Enter         |
 | `java -jar engineio-demos.jar rate [opts]`   | a scene with a changing analog value | Measures update rate and mutex timing         |
+| `java -jar engineio-demos.jar set <group> <type> <name\|address> <value>` | any | Writes one point and reads it back, e.g. `set output float "Fill valve" 5.0` |
 
 The SDK sample scenes are in the SDK repository under `samples/Saved Scenes/`.
 
