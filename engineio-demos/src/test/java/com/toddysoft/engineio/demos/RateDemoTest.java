@@ -66,12 +66,47 @@ class RateDemoTest {
 
     @Test
     void optionsValidation() {
-        assertEquals(new RateDemo.Options(30, 1000, null, 5), RateDemo.Options.parse(new String[0]));
+        assertEquals(new RateDemo.Options(30, 1000, null, 5, 5.0), RateDemo.Options.parse(new String[0]));
         org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
                 () -> RateDemo.Options.parse(new String[] {"--duration"}));
         org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
                 () -> RateDemo.Options.parse(new String[] {"--top", "x"}));
         org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
                 () -> RateDemo.Options.parse(new String[] {"--duration", "0"}));
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> RateDemo.Options.parse(new String[] {"--contention-us", "0"}));
+    }
+
+    @Test
+    void detectsTheLockPeriodFromContention() throws Exception {
+        try (HeapSharedMemory sm = new HeapSharedMemory(); MemoryMap map = new MemoryMap(sm)) {
+            AtomicBoolean stop = new AtomicBoolean();
+            // A fake Factory I/O that changes no values but locks every 16 ms for about 300 us.
+            Thread simulation = Thread.ofPlatform().start(() -> {
+                long next = System.nanoTime();
+                while (!stop.get()) {
+                    sm.lock(java.time.Duration.ofSeconds(1));
+                    long until = System.nanoTime() + 300_000L;
+                    while (System.nanoTime() < until) {
+                        Thread.onSpinWait();
+                    }
+                    sm.unlock();
+                    next += 16_000_000L;
+                    LockSupport.parkNanos(next - System.nanoTime());
+                }
+            });
+            ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+            try {
+                RateDemo.measure(map, RateDemo.Options.parse(new String[] {"--duration", "2", "--interval-us", "100",
+                        "--contention-us", "50"}), new PrintStream(buffer, true, StandardCharsets.UTF_8));
+            } finally {
+                stop.set(true);
+                simulation.join();
+            }
+            String report = buffer.toString(StandardCharsets.UTF_8);
+            Matcher m = Pattern.compile("Estimated period: ([\\d.]+) ms").matcher(report);
+            assertTrue(m.find(), report);
+            assertEquals(16.0, Double.parseDouble(m.group(1)), 1.0, report);
+        }
     }
 }

@@ -25,18 +25,24 @@ import java.util.Map;
 /**
  * Measures how often Factory I/O's values actually change and how long the shared mutex is waited
  * for and held. Polls in a spin loop, so it isn't limited by the Windows timer, and keeps one CPU
- * core busy while running. Use a running scene with a continuously changing analog sensor: the
- * median interval between its changes is the simulation step period.
+ * core busy while running.
+ *
+ * <p>Two ways to find Factory I/O's exchange period: the median interval between changes of a point
+ * that changes on every exchange, and, independent of any values, mutex contention. Factory I/O locks
+ * the mutex on every exchange; a poll that has to wait (longer than {@code --contention-us}) marks the
+ * moment Factory I/O released it, and the gaps between those moments are multiples of its period.
+ * Polling faster ({@code --interval-us 100}) catches more of them.
  */
 final class RateDemo {
 
-    record Options(int durationSeconds, long intervalMicros, Path csv, int top) {
+    record Options(int durationSeconds, long intervalMicros, Path csv, int top, double contentionMicros) {
 
         static Options parse(String[] args) {
             int duration = 30;
             long interval = 1000;
             Path csv = null;
             int top = 5;
+            double contention = 5;
             for (int i = 0; i < args.length; i++) {
                 String arg = args[i];
                 if (i + 1 >= args.length) {
@@ -49,16 +55,18 @@ final class RateDemo {
                         case "--interval-us" -> interval = Long.parseLong(value);
                         case "--csv" -> csv = Path.of(value);
                         case "--top" -> top = Integer.parseInt(value);
+                        case "--contention-us" -> contention = Double.parseDouble(value);
                         default -> throw new IllegalArgumentException("unknown option " + arg);
                     }
                 } catch (NumberFormatException e) {
                     throw new IllegalArgumentException("not a number for " + arg + ": " + value);
                 }
             }
-            if (duration <= 0 || interval < 0 || top <= 0) {
-                throw new IllegalArgumentException("--duration and --top must be positive, --interval-us >= 0");
+            if (duration <= 0 || interval < 0 || top <= 0 || !(contention > 0)) {
+                throw new IllegalArgumentException(
+                        "--duration, --top and --contention-us must be positive, --interval-us >= 0");
             }
-            return new Options(duration, interval, csv, top);
+            return new Options(duration, interval, csv, top, contention);
         }
     }
 
@@ -117,6 +125,7 @@ final class RateDemo {
                 durationNanos / Math.max(intervalNanos, 20_000L) + 10_000);
         long[] waits = new long[capacity];
         long[] holds = new long[capacity];
+        long[] acquired = new long[capacity];
         int samples = 0;
         long polls = 0;
         long timeouts = 0;
@@ -128,11 +137,13 @@ final class RateDemo {
         long end = start + durationNanos;
         while (System.nanoTime() < end) {
             try {
+                long before = System.nanoTime();
                 map.update();
                 polls++;
                 if (samples < capacity) {
                     waits[samples] = map.lastLockWaitNanos();
                     holds[samples] = map.lastLockHoldNanos();
+                    acquired[samples] = before + waits[samples];
                     samples++;
                 }
             } catch (MemoryMapTimeoutException e) {
@@ -150,6 +161,7 @@ final class RateDemo {
         printPercentiles(out, "Lock wait", waits, samples);
         printPercentiles(out, "Lock hold", holds, samples);
         out.printf(Locale.ROOT, "Timeouts: %d, abandoned mutex acquisitions: %d%n", timeouts, map.abandonedCount());
+        printContention(out, options, waits, acquired, samples);
 
         List<PointStats> ranked = new ArrayList<>(stats.values());
         ranked.sort(Comparator.comparingLong((PointStats s) -> s.changes).reversed());
@@ -195,6 +207,75 @@ final class RateDemo {
 
     private static String csvField(String s) {
         return s.contains(",") || s.contains("\"") ? "\"" + s.replace("\"", "\"\"") + "\"" : s;
+    }
+
+    /** Contended polls closer together than this belong to the same lock acquisition by the other side. */
+    private static final long BURST_NANOS = 1_000_000L;
+    private static final long BIN_NANOS = 500_000L;
+    private static final long MAX_GAP_NANOS = 1_000_000_000L;
+
+    /**
+     * Estimates the other side's locking period from the moments our contended polls got the mutex:
+     * the most common gap (0.5 ms bins), refined to the median of the gaps within 20 % of it, plus the
+     * share of all gaps that are close to a whole multiple of that period as a plausibility check.
+     */
+    static void printContention(PrintStream out, Options options, long[] waits, long[] acquired, int count) {
+        long threshold = (long) (options.contentionMicros() * 1_000);
+        long[] events = new long[count];
+        long[] contendedWaits = new long[count];
+        int eventCount = 0;
+        int contended = 0;
+        for (int i = 0; i < count; i++) {
+            if (waits[i] > threshold) {
+                contendedWaits[contended++] = waits[i];
+                if (eventCount == 0 || acquired[i] - events[eventCount - 1] >= BURST_NANOS) {
+                    events[eventCount++] = acquired[i];
+                }
+            }
+        }
+        out.printf(Locale.ROOT, "%nMutex contention (wait > %.1f us): %d of %d polls, %d distinct acquisitions%n",
+                options.contentionMicros(), contended, count, eventCount);
+        if (contended > 0) {
+            printPercentiles(out, "  Contended wait (about the other side's hold time)", contendedWaits, contended);
+        }
+        long[] gaps = new long[Math.max(0, eventCount - 1)];
+        int gapCount = 0;
+        for (int i = 1; i < eventCount; i++) {
+            long gap = events[i] - events[i - 1];
+            if (gap <= MAX_GAP_NANOS) {
+                gaps[gapCount++] = gap;
+            }
+        }
+        if (gapCount < 10) {
+            out.println("  Too few contended polls to estimate a period; try a smaller --interval-us or --contention-us.");
+            return;
+        }
+        gaps = Arrays.copyOf(gaps, gapCount);
+        Arrays.sort(gaps);
+        Map<Long, Integer> bins = new HashMap<>();
+        for (long gap : gaps) {
+            bins.merge(gap / BIN_NANOS, 1, Integer::sum);
+        }
+        List<Map.Entry<Long, Integer>> ranked = new ArrayList<>(bins.entrySet());
+        ranked.sort(Map.Entry.<Long, Integer>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey()));
+        double mode = (ranked.get(0).getKey() + 0.5) * BIN_NANOS;
+        long[] near = Arrays.stream(gaps).filter(g -> g >= mode * 0.8 && g <= mode * 1.2).toArray();
+        double period = near[near.length / 2];
+        int multiples = 0;
+        for (long gap : gaps) {
+            double k = Math.max(1, Math.round(gap / period));
+            if (Math.abs(gap - k * period) <= 0.1 * period) {
+                multiples++;
+            }
+        }
+        out.printf(Locale.ROOT, "  Estimated period: %.2f ms (%.1f Hz), from %d gaps; %d %% of all gaps are within "
+                + "10 %% of a multiple%n", period / 1e6, 1e9 / period, gapCount, Math.round(100.0 * multiples / gapCount));
+        StringBuilder top = new StringBuilder("  Most common gaps:");
+        for (Map.Entry<Long, Integer> e : ranked.subList(0, Math.min(5, ranked.size()))) {
+            top.append(String.format(Locale.ROOT, " %.1f-%.1f ms (%d)", e.getKey() * BIN_NANOS / 1e6,
+                    (e.getKey() + 1) * BIN_NANOS / 1e6, e.getValue()));
+        }
+        out.println(top);
     }
 
     private static void printPercentiles(PrintStream out, String label, long[] values, int count) {

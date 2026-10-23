@@ -15,11 +15,14 @@ public final class Demos {
               read     read Diffuse Sensor 1 (inputs bit 0) once           [SDK Read Sample scene]
               write    toggle the roller conveyor (outputs bit 0) 10 times  [SDK Write Sample scene]
               events   print name and value changes until Enter is pressed  [any scene]
-              rate     measure update rate and lock timing                  [scene with an analog sensor]
+              rate     measure update rate, lock timing and exchange period [any running scene]
                          --duration <s>     measurement time (default 30)
                          --interval-us <n>  target poll interval, spin-waited (default 1000)
                          --csv <file>       write every change to a CSV file
                          --top <n>          most frequently changing points to report (default 5)
+                         --contention-us <n> lock wait that counts as contended (default 5);
+                                            the gaps between contended polls give Factory I/O's
+                                            exchange period (use --interval-us 100)
               set <group> <type> <name|address> <value>
                        write one point, then read it back after 200 ms    [any scene]
                          group: input, output, memory
