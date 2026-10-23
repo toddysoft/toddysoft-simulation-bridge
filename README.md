@@ -1,4 +1,4 @@
-# engineio-java
+# toddysoft-engineio
 
 A small Java library that gives a Java application on the same Windows machine direct access to
 [Factory I/O](https://factoryio.com)'s simulation I/O points, through the shared memory used by the
@@ -56,7 +56,7 @@ try (MemoryMap map = MemoryMap.open()) {
 Grant native access to the library, or Java prints a warning (and future JDKs may refuse):
 
 ```
-java --enable-native-access=io.github.chrisdutz.engineio ...   # module path
+java --enable-native-access=com.toddysoft.engineio ...   # module path
 java --enable-native-access=ALL-UNNAMED ...                    # class path
 ```
 

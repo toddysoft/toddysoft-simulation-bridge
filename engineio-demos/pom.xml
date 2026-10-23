@@ -10,7 +10,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>io.github.chrisdutz.engineio</groupId>
+        <groupId>com.toddysoft.engineio</groupId>
         <artifactId>engineio-parent</artifactId>
         <version>0.1.0-SNAPSHOT</version>
     </parent>
@@ -18,12 +18,12 @@
     <artifactId>engineio-demos</artifactId>
     <packaging>jar</packaging>
 
-    <name>engineio-java :: demos</name>
-    <description>Runnable demos (read, write, events, rate) for engineio-java.</description>
+    <name>toddysoft-engineio :: demos</name>
+    <description>Runnable demos (read, write, events, rate) for toddysoft-engineio.</description>
 
     <dependencies>
         <dependency>
-            <groupId>io.github.chrisdutz.engineio</groupId>
+            <groupId>com.toddysoft.engineio</groupId>
             <artifactId>engineio</artifactId>
         </dependency>
         <dependency>
@@ -59,7 +59,7 @@
                             <transformers>
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
                                     <manifestEntries>
-                                        <Main-Class>io.github.chrisdutz.engineio.demos.Demos</Main-Class>
+                                        <Main-Class>com.toddysoft.engineio.demos.Demos</Main-Class>
                                         <Enable-Native-Access>ALL-UNNAMED</Enable-Native-Access>
                                     </manifestEntries>
                                 </transformer>

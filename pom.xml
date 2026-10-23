@@ -9,12 +9,12 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>io.github.chrisdutz.engineio</groupId>
+    <groupId>com.toddysoft.engineio</groupId>
     <artifactId>engineio-parent</artifactId>
     <version>0.1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
-    <name>engineio-java</name>
+    <name>toddysoft-engineio</name>
     <description>Unofficial Java port of the Engine I/O library from the Factory I/O SDK.</description>
 
     <licenses>
@@ -53,7 +53,7 @@
                 <scope>import</scope>
             </dependency>
             <dependency>
-                <groupId>io.github.chrisdutz.engineio</groupId>
+                <groupId>com.toddysoft.engineio</groupId>
                 <artifactId>engineio</artifactId>
                 <version>${project.version}</version>
             </dependency>
@@ -76,7 +76,7 @@
                         <!-- Test classes are named *Test so the default includes pick them up
                              (a *IT class would be silently skipped). jdk.management is only
                              needed by the allocation tests (com.sun.management.ThreadMXBean). -->
-                        <argLine>--enable-native-access=ALL-UNNAMED,io.github.chrisdutz.engineio --add-modules jdk.management --add-reads io.github.chrisdutz.engineio=java.management,jdk.management</argLine>
+                        <argLine>--enable-native-access=ALL-UNNAMED,com.toddysoft.engineio --add-modules jdk.management --add-reads com.toddysoft.engineio=java.management,jdk.management</argLine>
                     </configuration>
                 </plugin>
                 <plugin>

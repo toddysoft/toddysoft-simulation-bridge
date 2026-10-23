@@ -10,7 +10,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>io.github.chrisdutz.engineio</groupId>
+        <groupId>com.toddysoft.engineio</groupId>
         <artifactId>engineio-parent</artifactId>
         <version>0.1.0-SNAPSHOT</version>
     </parent>
@@ -18,7 +18,7 @@
     <artifactId>engineio</artifactId>
     <packaging>jar</packaging>
 
-    <name>engineio-java :: library</name>
+    <name>toddysoft-engineio :: library</name>
     <description>Access to Factory I/O's Engine I/O shared memory from Java (FFM, Windows).</description>
 
     <build>
@@ -36,7 +36,7 @@
                                 <arg>--add-modules</arg>
                                 <arg>jdk.management</arg>
                                 <arg>--add-reads</arg>
-                                <arg>io.github.chrisdutz.engineio=java.management,jdk.management</arg>
+                                <arg>com.toddysoft.engineio=java.management,jdk.management</arg>
                             </compilerArgs>
                         </configuration>
                     </execution>
