@@ -136,5 +136,74 @@ names and values to empty/zero in shared memory.
 
 ## Measured behaviour
 
-The SDK's samples call 16 ms Factory I/O's "typical update rate". This has not been measured yet;
-results from the `rate` demo go here.
+The SDK's samples call 16 ms Factory I/O's "typical update rate". The step period has **not been
+measured yet**: so far Factory I/O only ran in VMs without a GPU, where it rendered at about 2 FPS
+("Low performance"). Real Games recommends about 60 FPS for stable physics.
+
+### Test setup (2026-10-23)
+
+| Machine   | Details                                                                              |
+|-----------|--------------------------------------------------------------------------------------|
+| ARM VM    | Windows on ARM in Parallels (Apple Silicon); machine of the first `rate` run, presumed |
+| Intel VM  | Windows x64 VM on Proxmox (Intel), no GPU passthrough, Factory I/O trial, ~2 FPS      |
+
+Java 25, Factory I/O trial, driver set to **None** in all scenes.
+
+### Functional results (Intel VM)
+
+- `WindowsSharedMemoryTest` passes on real Windows (7 tests, none skipped): create-or-open, lock
+  timeout, abandoned mutex, foreign-thread unlock, size check, use after close, no allocation.
+- **Names:** Factory I/O's tag names are read correctly (SDK Read Sample: inputs bit 0 is named
+  "At entry 2"), so the string record and hash format match.
+- **Bit input:** Diffuse Sensor 1 (inputs bit 0) reads `true`/`false` as a box blocks it; the
+  `events` demo reports each edge.
+- **Bit output:** toggling outputs bit 0 starts and stops the roller conveyor (SDK Write Sample).
+- **Float output:** writing 5.0 to "Fill valve" (outputs float 0, Filling Tank scene) opens the
+  valve and the level rises. With the driver set to None, Factory I/O doesn't reset outputs.
+- **Float input:** "Level meter" (inputs float 0) published a new value only every **580–700 ms**,
+  irregular and not monotonic (the water surface sloshes), about once per rendered frame at ~2 FPS.
+  The first level change came ~12 s after the valve opened.
+
+### Lock timing (`rate` demo, all 30 blocks synced)
+
+Times in µs. "Hold" is how long our `update()` holds the mutex (writing dirty points and copying and
+diffing all 1,297,152 bytes); "wait" is how long it waited to get the mutex.
+
+| Machine  | Polls/s | Wait p50 | Wait p99 | Wait max | Hold p50 | Hold p99 | Hold max |
+|----------|--------:|---------:|---------:|---------:|---------:|---------:|---------:|
+| ARM VM   |   1,000 |      0.4 |      6.4 |  243,377 |     31.4 |    3,065 |  268,589 |
+| Intel VM |   1,000 |      0.5 |      6.7 |   19,335 |     31.6 |      111 |   26,152 |
+| Intel VM |   1,000 |      0.5 |      7.4 |   31,746 |     32.6 |      147 |   32,269 |
+| Intel VM |  10,000 |      0.4 |      1.3 |   13,181 |     31.0 |       55 |   33,439 |
+| Intel VM, Factory I/O idle | 10,000 | 0.4 | 1.3 | 14,167 | 31.1 | 55 | 92,731 |
+| Intel VM |  10,000 |      0.4 |      1.3 |   25,476 |     31.0 |       56 |   36,170 |
+
+No timeouts and no abandoned mutex in any run.
+
+- A full update costs about **31 µs** on both machines. The long tails (maxima of tens to hundreds of
+  ms) come from the VMs descheduling the thread; the ARM VM, which probably runs Factory I/O under
+  x64 emulation, has a 20× worse p99.
+- The share of time a client holds the mutex is poll rate × hold time: about 3 % at 1 kHz, but
+  **31 % at 10 kHz**, during which Factory I/O has to wait. Clients should poll at a few hundred Hz
+  at most.
+
+### Exchange period from mutex contention (inconclusive)
+
+The `rate` demo also records polls that waited longer than `--contention-us`, assuming they collided
+with Factory I/O holding the mutex.
+
+- At the default 5 µs threshold the result was the same with Factory I/O idle (547 of 298,806 polls
+  contended) as with a scene running (451 of 299,674): that is interrupt and scheduling noise, not
+  Factory I/O.
+- At 20 µs, with the scene running, 89 contended polls remained (wait p50 164 µs). Their gaps
+  clustered at **632–647 ms**, matching the Level meter's update interval. A control run at 20 µs
+  with Factory I/O idle is still missing.
+
+Together with the Level meter, this suggests Factory I/O exchanges with Engine I/O about **once per
+rendered frame**. Real Games describes the I/O exchange with PLC drivers as asynchronous to the
+simulation; whether that also applies to Engine I/O is unknown.
+
+### Still to measure
+
+On a machine that renders at normal frame rates: the step period (via a continuously changing
+analog input such as the Level meter while the tank fills) and Factory I/O's lock hold time.
