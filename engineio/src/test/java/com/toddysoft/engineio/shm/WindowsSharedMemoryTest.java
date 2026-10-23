@@ -15,6 +15,7 @@ import java.lang.foreign.ValueLayout;
 import java.lang.management.ManagementFactory;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import org.junit.jupiter.api.Test;
@@ -129,15 +130,22 @@ class WindowsSharedMemoryTest {
                 sm.lock(timeout);
                 sm.unlock();
             }
-            long before = bean.getCurrentThreadAllocatedBytes();
-            for (int i = 0; i < 10_000; i++) {
-                sm.lock(timeout);
-                sm.unlock();
-            }
-            long allocated = bean.getCurrentThreadAllocatedBytes() - before;
+            // A one-off JVM allocation (e.g. during recompilation) can land in any single round; an
+            // allocation per call shows up in every round, so the quietest round decides.
             long calibrate = bean.getCurrentThreadAllocatedBytes();
             long overhead = bean.getCurrentThreadAllocatedBytes() - calibrate;
-            assertEquals(0, Math.max(0, allocated - overhead) / 10_000, "bytes allocated per lock/unlock: " + allocated);
+            long[] rounds = new long[5];
+            for (int r = 0; r < rounds.length; r++) {
+                long before = bean.getCurrentThreadAllocatedBytes();
+                for (int i = 0; i < 10_000; i++) {
+                    sm.lock(timeout);
+                    sm.unlock();
+                }
+                rounds[r] = Math.max(0, bean.getCurrentThreadAllocatedBytes() - before - overhead);
+            }
+            long quietest = Arrays.stream(rounds).min().orElseThrow();
+            assertEquals(0, quietest / 10_000, "bytes allocated per 10,000 lock/unlock, per round: "
+                    + Arrays.toString(rounds));
         }
     }
 }

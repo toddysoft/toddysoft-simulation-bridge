@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.toddysoft.engineio.shm.HeapSharedMemory;
 import com.toddysoft.engineio.shm.RawMemoryAccess;
 import java.lang.management.ManagementFactory;
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import org.junit.jupiter.api.Test;
@@ -49,12 +50,18 @@ class ZeroAllocationTest {
             for (int i = 0; i < 20_000; i++) {
                 map.update();
             }
-            long allocated = allocatedBy(() -> {
-                for (int i = 0; i < 10_000; i++) {
-                    map.update();
-                }
-            });
-            assertEquals(0L, allocated / 10_000, "bytes per update (total " + allocated + ")");
+            // A one-off JVM allocation can land in any single round; an allocation per update shows
+            // up in every round, so the quietest round decides.
+            long[] rounds = new long[5];
+            for (int r = 0; r < rounds.length; r++) {
+                rounds[r] = allocatedBy(() -> {
+                    for (int i = 0; i < 10_000; i++) {
+                        map.update();
+                    }
+                });
+            }
+            long quietest = Arrays.stream(rounds).min().orElseThrow();
+            assertEquals(0L, quietest / 10_000, "bytes per 10,000 updates, per round: " + Arrays.toString(rounds));
             assertTrue(errors.isEmpty(), errors.toString());
 
             // control: the measurement does see allocation when there are changes
