@@ -1,0 +1,12 @@
+engineio-java
+Copyright (c) 2026 Christofer Dutz
+
+This project is an unofficial, independent Java port of the Engine I/O library
+from the Factory I/O SDK (https://github.com/realgamessoftware/factoryio-sdk).
+
+The Factory I/O SDK / Engine I/O is Copyright (C) Real Games and is distributed
+under the Microsoft Public License (Ms-PL). This port is a derivative work and is
+likewise distributed under the Ms-PL; see LICENSE for the full license text.
+
+This project is not affiliated with or endorsed by Real Games.
+Factory I/O is a trademark of its owner.
