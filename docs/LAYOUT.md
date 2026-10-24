@@ -136,18 +136,21 @@ names and values to empty/zero in shared memory.
 
 ## Measured behaviour
 
-The SDK's samples call 16 ms Factory I/O's "typical update rate". The step period has **not been
-measured yet**: so far Factory I/O only ran in VMs without a GPU, where it rendered at about 2 FPS
-("Low performance"). Real Games recommends about 60 FPS for stable physics.
+The SDK's samples call 16 ms Factory I/O's "typical update rate". Measured: **16.97 ms median**
+(about 59 Hz) on a machine where Factory I/O renders smoothly, which matches one exchange per frame
+at 60 FPS. On a VM without a GPU, where Factory I/O rendered at about 2 FPS, values changed only
+every 580–700 ms. Real Games recommends about 60 FPS for stable physics.
 
-### Test setup (2026-10-23)
+### Test setup (2026-10-23/24)
 
-| Machine   | Details                                                                              |
-|-----------|--------------------------------------------------------------------------------------|
-| ARM VM    | Windows on ARM in Parallels (Apple Silicon); machine of the first `rate` run, presumed |
-| Intel VM  | Windows x64 VM on Proxmox (Intel), no GPU passthrough, Factory I/O trial, ~2 FPS      |
+| Machine        | Details                                                                                       |
+|----------------|-----------------------------------------------------------------------------------------------|
+| Parallels VM   | Windows on ARM in Parallels (Apple Silicon) with 3D acceleration; Factory I/O runs smoothly, x64 emulated; native ARM64 JVM (Microsoft Build of OpenJDK 25.0.4.1) |
+| Intel VM       | Windows x64 VM on Proxmox (Intel), no GPU passthrough, ~2 FPS ("Low performance")             |
+| First run      | Machine not recorded (the first `rate` run, "Buffer Vel." scene)                               |
 
-Java 25, Factory I/O trial, driver set to **None** in all scenes.
+Java 25, Factory I/O trial, driver set to **None** in all scenes. `./mvnw verify`, including the
+Windows-only tests, passes on both the Intel VM (x64) and the Parallels VM (ARM64).
 
 ### Functional results (Intel VM)
 
@@ -164,6 +167,18 @@ Java 25, Factory I/O trial, driver set to **None** in all scenes.
   irregular and not monotonic (the water surface sloshes), about once per rendered frame at ~2 FPS.
   The first level change came ~12 s after the valve opened.
 
+### Step period (Parallels VM)
+
+Filling Tank scene in Play, `rate --duration 30` (1 kHz polling) started first, then the fill valve
+opened (by hand in Factory I/O): "Level meter" (inputs float 0) changed 1,365 times in 30 s, with a
+**median interval of 16.97 ms** (minimum 7.43 ms). The FPS shown by Factory I/O was not recorded.
+
+- One change per frame at 60 FPS would be 16.67 ms; the measured median is within 0.3 ms of it.
+  Together with the 2 FPS observation on the Intel VM, Factory I/O evidently exchanges with Engine I/O
+  **once per rendered frame**, so the update rate follows the frame rate.
+- The minimum of 7.4 ms shows frame-to-frame jitter (plus up to 1 ms from our polling interval).
+- 1,365 changes are about 45 per second, not 60: on some frames the level value did not change.
+
 ### Lock timing (`rate` demo, all 30 blocks synced)
 
 Times in µs. "Hold" is how long our `update()` holds the mutex (writing dirty points and copying and
@@ -171,7 +186,8 @@ diffing all 1,297,152 bytes); "wait" is how long it waited to get the mutex.
 
 | Machine  | Polls/s | Wait p50 | Wait p99 | Wait max | Hold p50 | Hold p99 | Hold max |
 |----------|--------:|---------:|---------:|---------:|---------:|---------:|---------:|
-| ARM VM   |   1,000 |      0.4 |      6.4 |  243,377 |     31.4 |    3,065 |  268,589 |
+| First run |  1,000 |      0.4 |      6.4 |  243,377 |     31.4 |    3,065 |  268,589 |
+| Parallels VM, scene running | 1,000 | 0.6 | 63.6 | 855 | 28.5 | 123 | 1,869 |
 | Intel VM |   1,000 |      0.5 |      6.7 |   19,335 |     31.6 |      111 |   26,152 |
 | Intel VM |   1,000 |      0.5 |      7.4 |   31,746 |     32.6 |      147 |   32,269 |
 | Intel VM |  10,000 |      0.4 |      1.3 |   13,181 |     31.0 |       55 |   33,439 |
@@ -180,30 +196,42 @@ diffing all 1,297,152 bytes); "wait" is how long it waited to get the mutex.
 
 No timeouts and no abandoned mutex in any run.
 
-- A full update costs about **31 µs** on both machines. The long tails (maxima of tens to hundreds of
-  ms) come from the VMs descheduling the thread; the ARM VM, which probably runs Factory I/O under
-  x64 emulation, has a 20× worse p99.
+- A full update costs about **30 µs** on every machine. The long tails on the Intel VM (maxima of
+  tens of ms) come from the VM descheduling the thread. On the Parallels VM the maximum hold was only
+  1.9 ms; its higher wait p99 (64 µs) is the real contention with a Factory I/O exchanging 60 times a
+  second.
+- The hold p99 stays well under the 0.5 ms target of SC-003 on all machines except the first run.
 - The share of time a client holds the mutex is poll rate × hold time: about 3 % at 1 kHz, but
   **31 % at 10 kHz**, during which Factory I/O has to wait. Clients should poll at a few hundred Hz
   at most.
 
-### Exchange period from mutex contention (inconclusive)
+### Exchange period from mutex contention (secondary method)
 
 The `rate` demo also records polls that waited longer than `--contention-us`, assuming they collided
-with Factory I/O holding the mutex.
+with Factory I/O holding the mutex, and estimates the period of those collisions. The analog-sensor
+method above is the reliable one; this one needs no changing value but is easily fooled by noise.
 
-- At the default 5 µs threshold the result was the same with Factory I/O idle (547 of 298,806 polls
-  contended) as with a scene running (451 of 299,674): that is interrupt and scheduling noise, not
-  Factory I/O.
-- At 20 µs, with the scene running, 89 contended polls remained (wait p50 164 µs). Their gaps
-  clustered at **632–647 ms**, matching the Level meter's update interval. A control run at 20 µs
-  with Factory I/O idle is still missing.
+- Intel VM, threshold 5 µs: the result was the same with Factory I/O idle (547 of 298,806 polls
+  contended) as with a scene running (451 of 299,674). At 5 µs that is interrupt and scheduling
+  noise on our side, not Factory I/O, so the default threshold is now **20 µs**.
+- Intel VM, 20 µs, scene running at ~2 FPS: 89 contended polls (wait p50 164 µs), gaps clustered at
+  632–647 ms, matching the Level meter's interval there.
+- Parallels VM, 5 µs, 1 kHz polling, scene running at full speed: 1,194 distinct contended moments.
+  The gaps between them showed a clear cluster at **16.5–17.0 ms** (50 gaps) next to noise at 1–3.5
+  ms, consistent with the Level meter.
+- The first estimator (most common gap between consecutive contended moments) picked the noise just
+  above 1 ms in every run and reported nonsense such as "1.03 ms". It was replaced by one that
+  histograms the differences between all pairs of contended moments from 2 ms on, scores each bin
+  against its local background and accepts a shorter period only if its multiples are peaked too.
+  On synthetic data it finds the period reliably when most of Factory I/O's acquisitions are caught,
+  even against three times as many noise events; with sparse hits and bursty noise it can still be
+  confidently wrong. It has not been rerun on Windows yet.
 
-Together with the Level meter, this suggests Factory I/O exchanges with Engine I/O about **once per
-rendered frame**. Real Games describes the I/O exchange with PLC drivers as asynchronous to the
-simulation; whether that also applies to Engine I/O is unknown.
+Real Games describes the I/O exchange with PLC drivers as asynchronous to the simulation; whether
+the per-frame exchange observed here is the same mechanism is unknown.
 
 ### Still to measure
 
-On a machine that renders at normal frame rates: the step period (via a continuously changing
-analog input such as the Level meter while the tank fills) and Factory I/O's lock hold time.
+- The FPS shown by Factory I/O during the step-period run, and the step period at other frame rates.
+- Factory I/O's own lock hold time (the contended waits only bound it).
+- The new contention estimator on Windows, with `--interval-us 100`, scene running and idle.

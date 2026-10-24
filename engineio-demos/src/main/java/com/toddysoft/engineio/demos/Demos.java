@@ -20,7 +20,7 @@ public final class Demos {
                          --interval-us <n>  target poll interval, spin-waited (default 1000)
                          --csv <file>       write every change to a CSV file
                          --top <n>          most frequently changing points to report (default 5)
-                         --contention-us <n> lock wait that counts as contended (default 5);
+                         --contention-us <n> lock wait that counts as contended (default 20);
                                             the gaps between contended polls give Factory I/O's
                                             exchange period (use --interval-us 100)
               set <group> <type> <name|address> <value>

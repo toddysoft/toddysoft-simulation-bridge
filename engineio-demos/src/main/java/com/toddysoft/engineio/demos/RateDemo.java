@@ -30,8 +30,9 @@ import java.util.Map;
  * <p>Two ways to find Factory I/O's exchange period: the median interval between changes of a point
  * that changes on every exchange, and, independent of any values, mutex contention. Factory I/O locks
  * the mutex on every exchange; a poll that has to wait (longer than {@code --contention-us}) marks the
- * moment Factory I/O released it, and the gaps between those moments are multiples of its period.
- * Polling faster ({@code --interval-us 100}) catches more of them.
+ * moment Factory I/O released it, and the differences between those moments are multiples of its
+ * period (see {@link #estimatePeriod}). Polling faster ({@code --interval-us 100}) catches more of
+ * them; the analog-sensor method is the more reliable one.
  */
 final class RateDemo {
 
@@ -42,7 +43,7 @@ final class RateDemo {
             long interval = 1000;
             Path csv = null;
             int top = 5;
-            double contention = 5;
+            double contention = 20;
             for (int i = 0; i < args.length; i++) {
                 String arg = args[i];
                 if (i + 1 >= args.length) {
@@ -211,14 +212,20 @@ final class RateDemo {
 
     /** Contended polls closer together than this belong to the same lock acquisition by the other side. */
     private static final long BURST_NANOS = 1_000_000L;
+    /** Shortest period looked for; scheduling noise on our side dominates below it. */
+    private static final long MIN_PERIOD_NANOS = 2_000_000L;
+    /** Longest period looked for. */
+    private static final long MAX_PERIOD_NANOS = 100_000_000L;
     private static final long BIN_NANOS = 500_000L;
-    private static final long MAX_GAP_NANOS = 1_000_000_000L;
+    /** Bins on each side of a bin that form its local background. */
+    private static final int BACKGROUND_BINS = 10;
+    /** Score from which a bin counts as a clear peak. */
+    static final double CLEAR_SCORE = 5;
 
-    /**
-     * Estimates the other side's locking period from the moments our contended polls got the mutex:
-     * the most common gap (0.5 ms bins), refined to the median of the gaps within 20 % of it, plus the
-     * share of all gaps that are close to a whole multiple of that period as a plausibility check.
-     */
+    /** Result of {@link #estimatePeriod}: the period, how clearly it stands out, and the strongest bins. */
+    record PeriodEstimate(double periodNanos, double score, long differences, List<String> strongest) {
+    }
+
     static void printContention(PrintStream out, Options options, long[] waits, long[] acquired, int count) {
         long threshold = (long) (options.contentionMicros() * 1_000);
         long[] events = new long[count];
@@ -238,44 +245,136 @@ final class RateDemo {
         if (contended > 0) {
             printPercentiles(out, "  Contended wait (about the other side's hold time)", contendedWaits, contended);
         }
-        long[] gaps = new long[Math.max(0, eventCount - 1)];
-        int gapCount = 0;
-        for (int i = 1; i < eventCount; i++) {
-            long gap = events[i] - events[i - 1];
-            if (gap <= MAX_GAP_NANOS) {
-                gaps[gapCount++] = gap;
-            }
-        }
-        if (gapCount < 10) {
+        PeriodEstimate estimate = estimatePeriod(Arrays.copyOf(events, eventCount));
+        if (estimate == null) {
             out.println("  Too few contended polls to estimate a period; try a smaller --interval-us or --contention-us.");
             return;
         }
-        gaps = Arrays.copyOf(gaps, gapCount);
-        Arrays.sort(gaps);
-        Map<Long, Integer> bins = new HashMap<>();
-        for (long gap : gaps) {
-            bins.merge(gap / BIN_NANOS, 1, Integer::sum);
+        out.printf(Locale.ROOT, "  Estimated period: %.2f ms (%.1f Hz), peak score %.1f, from %d time differences "
+                + "between %d and %d ms%n", estimate.periodNanos() / 1e6, 1e9 / estimate.periodNanos(),
+                estimate.score(), estimate.differences(), MIN_PERIOD_NANOS / 1_000_000, MAX_PERIOD_NANOS / 1_000_000);
+        out.println("  Most significant differences: " + String.join(" ", estimate.strongest()));
+        if (estimate.score() < CLEAR_SCORE) {
+            out.println("  The peak is weak; the estimate may be noise. Compare with a run while the other side is idle.");
         }
-        List<Map.Entry<Long, Integer>> ranked = new ArrayList<>(bins.entrySet());
-        ranked.sort(Map.Entry.<Long, Integer>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey()));
-        double mode = (ranked.get(0).getKey() + 0.5) * BIN_NANOS;
-        long[] near = Arrays.stream(gaps).filter(g -> g >= mode * 0.8 && g <= mode * 1.2).toArray();
-        double period = near[near.length / 2];
-        int multiples = 0;
-        for (long gap : gaps) {
-            double k = Math.max(1, Math.round(gap / period));
-            if (Math.abs(gap - k * period) <= 0.1 * period) {
-                multiples++;
+    }
+
+    /**
+     * Estimates the period of the other side's lock acquisitions from the moments ({@code events},
+     * ascending, nanoseconds) at which our contended polls got the mutex; {@code null} if there are
+     * too few.
+     *
+     * <p>Histograms the time differences between <em>all</em> pairs of moments up to 100 ms apart
+     * (0.5 ms bins, from 2 ms), not only between neighbours: a noise event between two real
+     * acquisitions splits their gap but leaves their pair difference intact. Noise gives a smooth
+     * background; real acquisitions add narrow peaks at the period and its multiples. Each bin,
+     * together with its two neighbours, is scored against its local background (the median of the
+     * bins up to 5 ms around it, at least the overall average):
+     * {@code (count - background) / sqrt(background + 1)}. The best-scoring bin is taken, or the
+     * shortest submultiple of it that is a clear peak and whose multiples up to the best bin are all
+     * clear peaks too. The period is the median of the differences in that bin and its neighbours.
+     *
+     * <p>Reliable when most of the other side's acquisitions are caught (poll faster than it holds the
+     * lock); with sparse hits and bursty noise it can be confidently wrong.
+     */
+    static PeriodEstimate estimatePeriod(long[] events) {
+        int binCount = (int) (MAX_PERIOD_NANOS / BIN_NANOS);
+        int first = (int) (MIN_PERIOD_NANOS / BIN_NANOS);
+        long[] bins = new long[binCount];
+        long differences = 0;
+        for (int i = 0; i < events.length; i++) {
+            for (int j = i + 1; j < events.length; j++) {
+                long diff = events[j] - events[i];
+                if (diff >= MAX_PERIOD_NANOS) {
+                    break;
+                }
+                if (diff >= MIN_PERIOD_NANOS) {
+                    bins[(int) (diff / BIN_NANOS)]++;
+                    differences++;
+                }
             }
         }
-        out.printf(Locale.ROOT, "  Estimated period: %.2f ms (%.1f Hz), from %d gaps; %d %% of all gaps are within "
-                + "10 %% of a multiple%n", period / 1e6, 1e9 / period, gapCount, Math.round(100.0 * multiples / gapCount));
-        StringBuilder top = new StringBuilder("  Most common gaps:");
-        for (Map.Entry<Long, Integer> e : ranked.subList(0, Math.min(5, ranked.size()))) {
-            top.append(String.format(Locale.ROOT, " %.1f-%.1f ms (%d)", e.getKey() * BIN_NANOS / 1e6,
-                    (e.getKey() + 1) * BIN_NANOS / 1e6, e.getValue()));
+        if (differences < 20) {
+            return null;
         }
-        out.println(top);
+        double floor = 3.0 * differences / (binCount - first);
+        double[] score = new double[binCount];
+        int peak = first;
+        for (int b = first; b < binCount; b++) {
+            score[b] = score(bins, b, first, floor);
+            if (score[b] > score[peak]) {
+                peak = b;
+            }
+        }
+        int best = peak;
+        for (int d = 2; d <= 5; d++) {
+            int candidate = (int) Math.round((peak + 0.5) / d - 0.5);
+            if (candidate < first) {
+                break;
+            }
+            for (int c = Math.max(first, candidate - 1); c <= candidate + 1; c++) {
+                if (score[c] >= CLEAR_SCORE && score[c] >= score[peak] / 2 && multiplesPeaked(score, c, d, first)) {
+                    best = c;
+                    break;
+                }
+            }
+        }
+        long low = Math.max(first, best - 1) * BIN_NANOS;
+        long high = (Math.min(binCount - 1, best + 1) + 1) * BIN_NANOS;
+        List<Long> near = new ArrayList<>();
+        for (int i = 0; i < events.length; i++) {
+            for (int j = i + 1; j < events.length && events[j] - events[i] < high; j++) {
+                if (events[j] - events[i] >= low) {
+                    near.add(events[j] - events[i]);
+                }
+            }
+        }
+        near.sort(null);
+        Integer[] order = new Integer[binCount - first];
+        for (int b = first; b < binCount; b++) {
+            order[b - first] = b;
+        }
+        Arrays.sort(order, Comparator.comparingDouble((Integer b) -> score[b]).reversed().thenComparing(b -> b));
+        List<String> strongest = new ArrayList<>();
+        for (int k = 0; k < Math.min(5, order.length); k++) {
+            int b = order[k];
+            strongest.add(String.format(Locale.ROOT, "%.1f-%.1f ms (%d, score %.1f)", b * BIN_NANOS / 1e6,
+                    (b + 1) * BIN_NANOS / 1e6, bins[b], score[b]));
+        }
+        return new PeriodEstimate(near.get(near.size() / 2), score[best], differences, strongest);
+    }
+
+    /** Whether the 2nd to {@code d}-th multiples of bin {@code c} all have a clear peak within one bin. */
+    private static boolean multiplesPeaked(double[] score, int c, int d, int first) {
+        for (int k = 2; k <= d; k++) {
+            int m = (int) Math.round((c + 0.5) * k - 0.5);
+            double bestNear = Double.NEGATIVE_INFINITY;
+            for (int i = Math.max(first, m - 1); i <= Math.min(score.length - 1, m + 1); i++) {
+                bestNear = Math.max(bestNear, score[i]);
+            }
+            if (bestNear < CLEAR_SCORE) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** How far bin {@code b} and its neighbours stand out from the local background, in standard deviations. */
+    private static double score(long[] bins, int b, int first, double floor) {
+        long count = 0;
+        for (int i = Math.max(first, b - 1); i <= Math.min(bins.length - 1, b + 1); i++) {
+            count += bins[i];
+        }
+        long[] around = new long[2 * BACKGROUND_BINS];
+        int n = 0;
+        for (int i = Math.max(first, b - BACKGROUND_BINS); i <= Math.min(bins.length - 1, b + BACKGROUND_BINS); i++) {
+            if (Math.abs(i - b) > 1) {
+                around[n++] = bins[i];
+            }
+        }
+        Arrays.sort(around, 0, n);
+        double background = Math.max(floor, n == 0 ? 0 : 3.0 * around[n / 2]);
+        return (count - background) / Math.sqrt(background + 1);
     }
 
     private static void printPercentiles(PrintStream out, String label, long[] values, int count) {

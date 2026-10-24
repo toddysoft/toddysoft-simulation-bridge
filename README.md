@@ -112,8 +112,9 @@ Then copy `engineio-demos/target/engineio-demos.jar` to the Windows machine and 
 The SDK sample scenes are in the SDK repository under `samples/Saved Scenes/`.
 
 `rate` options: `--duration <s>` (30), `--interval-us <n>` (1000), `--csv <file>`, `--top <n>` (5),
-`--contention-us <n>` (5). Besides value changes, `rate` estimates Factory I/O's exchange period from
-mutex contention; use `--interval-us 100` for that.
+`--contention-us <n>` (20). Besides value changes, `rate` estimates Factory I/O's exchange period from
+mutex contention; use `--interval-us 100` for that. Measured so far: Factory I/O exchanges once per
+rendered frame, a median of 16.97 ms at full speed (see [docs/LAYOUT.md](docs/LAYOUT.md)).
 It busy-polls one CPU core while it runs. The median interval between changes of an analog sensor is
 Factory I/O's simulation step period.
 
