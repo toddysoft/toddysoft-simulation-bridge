@@ -39,9 +39,9 @@ enabling the server: the Web API has no authentication (see [Security](#security
 
 ## Connection strings
 
-| Connection string | Meaning |
-|-------------------|---------|
-| `factory-io-web://<host>[:<port>][?params]` | HTTP (same as `factory-io-web:http://...`) |
+| Connection string                                 | Meaning                                                    |
+|---------------------------------------------------|------------------------------------------------------------|
+| `factory-io-web://<host>[:<port>][?params]`       | HTTP (same as `factory-io-web:http://...`)                 |
 | `factory-io-web:https://<host>[:<port>][?params]` | HTTPS, for a TLS-terminating proxy in front of Factory I/O |
 
 The default port is 7410. Examples:
@@ -64,28 +64,28 @@ try (PlcConnection connection = PlcDriverManager.getDefault().getConnectionFacto
 
 ## Parameters
 
-| Parameter | Default | Meaning |
-|-----------|---------|---------|
-| `request-timeout-ms` | 2000 | timeout of one HTTP request, connection set-up included |
-| `catalogue-refresh-ms` | 1000 | how often the tag list is re-read before a request; `0` = only at connect |
-| `polling-interval-ms` | 17 | poll interval of change-of-state subscriptions (17 ms = one frame at full speed) |
-| `allow-insecure` | false | permit plain HTTP to a host other than this machine (warning on every connect) |
-| `tls.verify` | true | HTTPS: verify certificate and host name; `false` accepts anything (warning on every connect) |
-| `tls.trust-store` | – | HTTPS: trust store with the proxy's certificate or CA (JVM default trust store otherwise) |
-| `tls.trust-store-password` | – | its password (secret, never logged) |
-| `tls.trust-store-type` | PKCS12 | `PKCS12` or `JKS` |
+| Parameter                  | Default | Meaning                                                                                      |
+|----------------------------|---------|----------------------------------------------------------------------------------------------|
+| `request-timeout-ms`       | 2000    | timeout of one HTTP request, connection set-up included                                      |
+| `catalogue-refresh-ms`     | 1000    | how often the tag list is re-read before a request; `0` = only at connect                    |
+| `polling-interval-ms`      | 17      | poll interval of change-of-state subscriptions (17 ms = one frame at full speed)             |
+| `allow-insecure`           | false   | permit plain HTTP to a host other than this machine (warning on every connect)               |
+| `tls.verify`               | true    | HTTPS: verify certificate and host name; `false` accepts anything (warning on every connect) |
+| `tls.trust-store`          | –       | HTTPS: trust store with the proxy's certificate or CA (JVM default trust store otherwise)    |
+| `tls.trust-store-password` | –       | its password (secret, never logged)                                                          |
+| `tls.trust-store-type`     | PKCS12  | `PKCS12` or `JKS`                                                                            |
 
 Unknown parameters are reported as warnings. The tag list is also re-read at once when Factory I/O
 no longer knows a tag id (after a restart or a scene change), and the request is retried once.
 
 ## Addresses
 
-| Address | Meaning |
-|---------|---------|
-| `INPUT/FLOAT/0` | input float 0 (in the Filling Tank scene: Level meter) |
-| `output/bit/496` | output bit 496 (direction and type are case-insensitive) |
-| `name:Fill valve` | the one tag named "Fill valve" |
-| `OUTPUT/name:Start` | the output named "Start" (an input may have the same name) |
+| Address                     | Meaning                                                                     |
+|-----------------------------|-----------------------------------------------------------------------------|
+| `INPUT/FLOAT/0`             | input float 0 (in the Filling Tank scene: Level meter)                      |
+| `output/bit/496`            | output bit 496 (direction and type are case-insensitive)                    |
+| `name:Fill valve`           | the one tag named "Fill valve"                                              |
+| `OUTPUT/name:Start`         | the output named "Start" (an input may have the same name)                  |
 | `OUTPUT/BIT/0{mode: force}` | write mode, see [Forcing and fault injection](#forcing-and-fault-injection) |
 
 - Directions `INPUT` (sensors) and `OUTPUT` (actuators); types `BIT` (PLC4X `BOOL`), `INT` (`DINT`,
@@ -99,17 +99,17 @@ no longer knows a tag id (after a restart or a scene change), and the request is
 
 ## Response codes
 
-| Situation | Code |
-|-----------|------|
-| success | `OK` |
-| address does not parse, ambiguous name | `INVALID_ADDRESS` |
-| no such tag in the scene | `NOT_FOUND` |
-| writing an input (checked locally; Factory I/O's 406 maps here too) | `ACCESS_DENIED` |
-| wrong value type (e.g. text or a fraction for an int), non-finite float | `INVALID_DATATYPE` |
-| integer outside 32 bits, number too large for a float | `OUT_OF_RANGE` |
-| request timed out (`request-timeout-ms`) | `REMOTE_BUSY` |
-| HTTP error, unreachable host, unexpected JSON, connection closed during the request | `REMOTE_ERROR` |
-| anything else | `INTERNAL_ERROR` |
+| Situation                                                                           | Code               |
+|-------------------------------------------------------------------------------------|--------------------|
+| success                                                                             | `OK`               |
+| address does not parse, ambiguous name                                              | `INVALID_ADDRESS`  |
+| no such tag in the scene                                                            | `NOT_FOUND`        |
+| writing an input (checked locally; Factory I/O's 406 maps here too)                 | `ACCESS_DENIED`    |
+| wrong value type (e.g. text or a fraction for an int), non-finite float             | `INVALID_DATATYPE` |
+| integer outside 32 bits, number too large for a float                               | `OUT_OF_RANGE`     |
+| request timed out (`request-timeout-ms`)                                            | `REMOTE_BUSY`      |
+| HTTP error, unreachable host, unexpected JSON, connection closed during the request | `REMOTE_ERROR`     |
+| anything else                                                                       | `INTERNAL_ERROR`   |
 
 Every tag of a request gets a code; request futures complete normally. Only connecting fails with
 an exception (`PlcConnectionException`, naming the URL and the cause), and requests made after
@@ -169,11 +169,11 @@ Queries can also be an address or a name with the wildcards `*` and `?` (`name:S
 Writes take an optional mode, `{mode: normal|force|release|always-on|always-off}` (quotes around the
 word are accepted, as in other PLC4X tag options):
 
-| Address | Effect | Web API endpoint |
-|---------|--------|------------------|
-| `OUTPUT/BIT/0{mode: force}` with `true` | forces the tag to the value | `PUT /api/tag/values-force` `[{id, value}]` |
-| `name:Start light{mode: release}` | releases a force (not a fault); the value is ignored | `PUT /api/tag/values-release` `[id, ...]` |
-| `INPUT/BIT/1{mode: always-on}` with `true` / `false` | fault injection: the bit reads always on (short circuit) / fault removed | `PUT /api/tag/values-alwayson` `[{id, value}]` |
+| Address                                               | Effect                                                                   | Web API endpoint                                |
+|-------------------------------------------------------|--------------------------------------------------------------------------|-------------------------------------------------|
+| `OUTPUT/BIT/0{mode: force}` with `true`               | forces the tag to the value                                              | `PUT /api/tag/values-force` `[{id, value}]`     |
+| `name:Start light{mode: release}`                     | releases a force (not a fault); the value is ignored                     | `PUT /api/tag/values-release` `[id, ...]`       |
+| `INPUT/BIT/1{mode: always-on}` with `true` / `false`  | fault injection: the bit reads always on (short circuit) / fault removed | `PUT /api/tag/values-alwayson` `[{id, value}]`  |
 | `INPUT/BIT/1{mode: always-off}` with `true` / `false` | fault injection: the bit reads always off (open circuit) / fault removed | `PUT /api/tag/values-alwaysoff` `[{id, value}]` |
 
 - Inputs can be forced and given faults (that is what fault injection is for), but not set with

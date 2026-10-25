@@ -25,15 +25,15 @@ Java access to [Factory I/O](https://factoryio.com)'s simulation I/O:
 
 ## Modules and licences
 
-| Module | Licence | What it is |
-|--------|---------|------------|
-| `factory-io-engineio` | [Ms-PL](factory-io-engineio/LICENSE) | Engine I/O shared memory for Java (FFM, Java 22+) |
-| `factory-io-engineio-demos` | [Ms-PL](factory-io-engineio-demos/LICENSE) | runnable demos of engineio |
-| `factory-io-web-driver` | [Apache 2.0](factory-io-web-driver/LICENSE) | PLC4X driver `factory-io-web` (Java 21+) |
-| `factory-io-shm-driver` | [Apache 2.0](factory-io-shm-driver/LICENSE) | PLC4X driver `factory-io-shm` (Java 22+, Windows) |
-| `factory-io-probe` | [Apache 2.0](factory-io-probe/LICENSE) | the probe; its jar bundles both licences and the NOTICE |
-| `factory-io-bridge` | [Apache 2.0](factory-io-bridge/LICENSE) | the multi-PLC bridge (Java 22+); depends on `plc4j-api` only |
-| `factory-io-bridge-dist` | [Apache 2.0](factory-io-bridge-dist/LICENSE) | the bridge's zip with drivers; bundles both licences and a NOTICE; not deployed |
+| Module                      | Licence                                      | What it is                                                                      |
+|-----------------------------|----------------------------------------------|---------------------------------------------------------------------------------|
+| `factory-io-engineio`       | [Ms-PL](factory-io-engineio/LICENSE)         | Engine I/O shared memory for Java (FFM, Java 22+)                               |
+| `factory-io-engineio-demos` | [Ms-PL](factory-io-engineio-demos/LICENSE)   | runnable demos of engineio                                                      |
+| `factory-io-web-driver`     | [Apache 2.0](factory-io-web-driver/LICENSE)  | PLC4X driver `factory-io-web` (Java 21+)                                        |
+| `factory-io-shm-driver`     | [Apache 2.0](factory-io-shm-driver/LICENSE)  | PLC4X driver `factory-io-shm` (Java 22+, Windows)                               |
+| `factory-io-probe`          | [Apache 2.0](factory-io-probe/LICENSE)       | the probe; its jar bundles both licences and the NOTICE                         |
+| `factory-io-bridge`         | [Apache 2.0](factory-io-bridge/LICENSE)      | the multi-PLC bridge (Java 22+); depends on `plc4j-api` only                    |
+| `factory-io-bridge-dist`    | [Apache 2.0](factory-io-bridge-dist/LICENSE) | the bridge's zip with drivers; bundles both licences and a NOTICE; not deployed |
 
 The Engine I/O modules (`factory-io-engineio`, `factory-io-engineio-demos`) are derived from the
 Factory I/O SDK and therefore Ms-PL; the other modules are written from scratch and Apache 2.0. The
@@ -150,13 +150,13 @@ mvnw.cmd verify        # Windows
 Then copy `factory-io-engineio-demos/target/factory-io-engineio-demos.jar` to the Windows machine and run it with Java 22+
 (no extra flags needed):
 
-| Command                                      | Scene (driver: None)                 | What it does                                  |
-|----------------------------------------------|--------------------------------------|-----------------------------------------------|
-| `java -jar factory-io-engineio-demos.jar read`          | `SDK Read Sample`                    | Reads Diffuse Sensor 1 (inputs bit 0) once    |
-| `java -jar factory-io-engineio-demos.jar write`         | `SDK Write Sample`                   | Toggles the roller conveyor 10 times          |
-| `java -jar factory-io-engineio-demos.jar events`        | any                                  | Prints name/value changes until Enter         |
-| `java -jar factory-io-engineio-demos.jar rate [opts]`   | any running scene                    | Measures update rate, mutex timing and exchange period |
-| `java -jar factory-io-engineio-demos.jar set <group> <type> <name\|address> <value>` | any | Writes one point and reads it back, e.g. `set output float "Fill valve" 5.0` |
+| Command                                                                              | Scene (driver: None) | What it does                                                                 |
+|--------------------------------------------------------------------------------------|----------------------|------------------------------------------------------------------------------|
+| `java -jar factory-io-engineio-demos.jar read`                                       | `SDK Read Sample`    | Reads Diffuse Sensor 1 (inputs bit 0) once                                   |
+| `java -jar factory-io-engineio-demos.jar write`                                      | `SDK Write Sample`   | Toggles the roller conveyor 10 times                                         |
+| `java -jar factory-io-engineio-demos.jar events`                                     | any                  | Prints name/value changes until Enter                                        |
+| `java -jar factory-io-engineio-demos.jar rate [opts]`                                | any running scene    | Measures update rate, mutex timing and exchange period                       |
+| `java -jar factory-io-engineio-demos.jar set <group> <type> <name\|address> <value>` | any                  | Writes one point and reads it back, e.g. `set output float "Fill valve" 5.0` |
 
 The SDK sample scenes are in the SDK repository under `samples/Saved Scenes/`.
 
