@@ -23,7 +23,7 @@
     <formats>
         <format>zip</format>
     </formats>
-    <baseDirectory>factory-io-bridge-${project.version}</baseDirectory>
+    <baseDirectory>factory-io-bridge-${project.version}${dist.suffix}</baseDirectory>
 
     <dependencySets>
         <dependencySet>
@@ -85,7 +85,8 @@
             <outputDirectory/>
         </file>
         <file>
-            <source>src/assembly/NOTICE</source>
+            <source>${dist.notice}</source>
+            <destName>NOTICE</destName>
             <outputDirectory/>
         </file>
         <file>
