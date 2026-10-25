@@ -60,7 +60,10 @@ java --enable-native-access=ALL-UNNAMED -jar factory-io-probe.jar --write-test "
 ```
 
 Expected: every tag `same`; the write test `ok` in both directions and `restored: ok`; timing on
-localhost well below one frame (17 ms).
+localhost well below one frame (17 ms). Start the simulation first: Factory I/O takes outputs from
+shared memory only while it runs, so with the scene stopped `shm -> web` reports `not observed`.
+If `web: cannot connect` says connection refused on localhost, Factory I/O's web server is bound to
+another address (`app.web_server_url`); use `http://*:7410` or pass `--web` with that address.
 
 ## From another machine (Web API only)
 

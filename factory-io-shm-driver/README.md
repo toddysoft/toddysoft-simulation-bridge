@@ -82,6 +82,10 @@ Differences to the Web API driver:
 - **Polling rate**: Factory I/O exchanges its I/O once per rendered frame (about 17 ms at full
   speed). Polling much faster only repeats values, and every synchronization holds the mutex
   Factory I/O needs: at 10 kHz the mutex was held 31 % of the time (measured).
+- **Outputs take effect while the simulation runs**: Factory I/O picks up outputs written to shared
+  memory only while the scene runs (observed); with the simulation stopped a write lands in shared
+  memory but Factory I/O, and so the Web API, does not see it. Web API writes are applied even when
+  stopped.
 - **Writes synchronize twice**: engineio (like Engine I/O itself) ignores setting a value equal to
   the one it has cached, so a write first synchronizes to see values other programs wrote meanwhile,
   then sets the points and synchronizes again.
