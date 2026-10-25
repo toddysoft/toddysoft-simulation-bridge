@@ -5,11 +5,11 @@ package com.toddysoft.engineio.demos;
 
 import java.util.Arrays;
 
-/** Entry point of {@code engineio-demos.jar}: {@code java -jar engineio-demos.jar <command> [options]}. */
+/** Entry point of {@code factory-io-engineio-demos.jar}: {@code java -jar factory-io-engineio-demos.jar <command> [options]}. */
 public final class Demos {
 
     private static final String USAGE = """
-            Usage: java -jar engineio-demos.jar <command> [options]
+            Usage: java -jar factory-io-engineio-demos.jar <command> [options]
 
             Commands (Windows, Factory I/O with driver set to None):
               read     read Diffuse Sensor 1 (inputs bit 0) once           [SDK Read Sample scene]

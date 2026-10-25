@@ -48,7 +48,7 @@
         <!-- Ms-PL, binary dependency only (constitution, Licensing). -->
         <dependency>
             <groupId>com.toddysoft.engineio</groupId>
-            <artifactId>engineio</artifactId>
+            <artifactId>factory-io-engineio</artifactId>
         </dependency>
         <dependency>
             <groupId>org.apache.plc4x</groupId>

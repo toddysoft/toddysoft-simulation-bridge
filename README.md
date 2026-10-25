@@ -2,7 +2,7 @@
 
 Java access to [Factory I/O](https://factoryio.com)'s simulation I/O:
 
-- **engineio**: a small library that gives a Java application on the same Windows machine direct
+- **factory-io-engineio** (Java package `com.toddysoft.engineio`): a small library that gives a Java application on the same Windows machine direct
   access to Factory I/O's I/O points through the shared memory used by the Engine I/O library of the
   Factory I/O SDK (byte-compatible with `Engine IO.dll` 1.0.0; layout in
   [docs/LAYOUT.md](docs/LAYOUT.md)). Described below.
@@ -15,7 +15,7 @@ Java access to [Factory I/O](https://factoryio.com)'s simulation I/O:
 - **[factory-io-probe](factory-io-probe/README.md)**: one jar that checks whether both drivers see the
   running scene the same way, tests a write through each and times the Web API.
 
-> **Unofficial.** Not affiliated with or endorsed by Real Games. The engineio modules are an
+> **Unofficial.** Not affiliated with or endorsed by Real Games. The Engine I/O modules are an
 > independent Java port of the Engine I/O library from the
 > [Factory I/O SDK](https://github.com/realgamessoftware/factoryio-sdk); see [NOTICE](NOTICE) for
 > attribution.
@@ -24,15 +24,15 @@ Java access to [Factory I/O](https://factoryio.com)'s simulation I/O:
 
 | Module | Licence | What it is |
 |--------|---------|------------|
-| `engineio` | [Ms-PL](engineio/LICENSE) | Engine I/O shared memory for Java (FFM, Java 22+) |
-| `engineio-demos` | [Ms-PL](engineio-demos/LICENSE) | runnable demos of engineio |
+| `factory-io-engineio` | [Ms-PL](factory-io-engineio/LICENSE) | Engine I/O shared memory for Java (FFM, Java 22+) |
+| `factory-io-engineio-demos` | [Ms-PL](factory-io-engineio-demos/LICENSE) | runnable demos of engineio |
 | `factory-io-web-driver` | [Apache 2.0](factory-io-web-driver/LICENSE) | PLC4X driver `factory-io-web` (Java 21+) |
 | `factory-io-shm-driver` | [Apache 2.0](factory-io-shm-driver/LICENSE) | PLC4X driver `factory-io-shm` (Java 22+, Windows) |
 | `factory-io-probe` | [Apache 2.0](factory-io-probe/LICENSE) | the probe; its jar bundles both licences and the NOTICE |
 
-The engineio modules are derived from the Factory I/O SDK and therefore Ms-PL; the other modules are
-written from scratch and Apache 2.0. The shared-memory driver uses engineio only as a binary
-dependency. The build checks every source file's header per module (RAT for the Apache modules,
+The Engine I/O modules (`factory-io-engineio`, `factory-io-engineio-demos`) are derived from the
+Factory I/O SDK and therefore Ms-PL; the other modules are written from scratch and Apache 2.0. The
+shared-memory driver uses `factory-io-engineio` only as a binary dependency. The build checks every source file's header per module (RAT for the Apache modules,
 `SourceHeaderTest` for the Ms-PL ones).
 
 The Web API driver is intended for donation to [Apache PLC4X](https://plc4x.apache.org): it depends on
@@ -54,7 +54,7 @@ API has no authentication: plain HTTP to another machine needs `?allow-insecure=
 [Web API driver's security notes](factory-io-web-driver/README.md#security)). There is no fallback
 between the drivers; the connection string decides.
 
-## engineio
+## factory-io-engineio
 
 ### Requirements
 
@@ -142,16 +142,16 @@ Build once (no Maven installation needed):
 mvnw.cmd verify        # Windows
 ```
 
-Then copy `engineio-demos/target/engineio-demos.jar` to the Windows machine and run it with Java 22+
+Then copy `factory-io-engineio-demos/target/factory-io-engineio-demos.jar` to the Windows machine and run it with Java 22+
 (no extra flags needed):
 
 | Command                                      | Scene (driver: None)                 | What it does                                  |
 |----------------------------------------------|--------------------------------------|-----------------------------------------------|
-| `java -jar engineio-demos.jar read`          | `SDK Read Sample`                    | Reads Diffuse Sensor 1 (inputs bit 0) once    |
-| `java -jar engineio-demos.jar write`         | `SDK Write Sample`                   | Toggles the roller conveyor 10 times          |
-| `java -jar engineio-demos.jar events`        | any                                  | Prints name/value changes until Enter         |
-| `java -jar engineio-demos.jar rate [opts]`   | any running scene                    | Measures update rate, mutex timing and exchange period |
-| `java -jar engineio-demos.jar set <group> <type> <name\|address> <value>` | any | Writes one point and reads it back, e.g. `set output float "Fill valve" 5.0` |
+| `java -jar factory-io-engineio-demos.jar read`          | `SDK Read Sample`                    | Reads Diffuse Sensor 1 (inputs bit 0) once    |
+| `java -jar factory-io-engineio-demos.jar write`         | `SDK Write Sample`                   | Toggles the roller conveyor 10 times          |
+| `java -jar factory-io-engineio-demos.jar events`        | any                                  | Prints name/value changes until Enter         |
+| `java -jar factory-io-engineio-demos.jar rate [opts]`   | any running scene                    | Measures update rate, mutex timing and exchange period |
+| `java -jar factory-io-engineio-demos.jar set <group> <type> <name\|address> <value>` | any | Writes one point and reads it back, e.g. `set output float "Fill valve" 5.0` |
 
 The SDK sample scenes are in the SDK repository under `samples/Saved Scenes/`.
 

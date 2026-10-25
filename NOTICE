@@ -4,16 +4,16 @@ Copyright (c) 2026 Christofer Dutz
 This repository holds modules under two different licences. Each module
 directory contains the full text of its licence in its LICENSE file.
 
-  Module                  Licence
-  ----------------------  -----------------------------------------
-  engineio                Microsoft Public License (Ms-PL)
-  engineio-demos          Microsoft Public License (Ms-PL)
-  factory-io-web-driver   Apache License, Version 2.0
-  factory-io-shm-driver   Apache License, Version 2.0
-  factory-io-probe        Apache License, Version 2.0
+  Module                      Licence
+  --------------------------  -----------------------------------------
+  factory-io-engineio         Microsoft Public License (Ms-PL)
+  factory-io-engineio-demos   Microsoft Public License (Ms-PL)
+  factory-io-web-driver       Apache License, Version 2.0
+  factory-io-shm-driver       Apache License, Version 2.0
+  factory-io-probe            Apache License, Version 2.0
 
-Engine I/O modules (engineio, engineio-demos)
----------------------------------------------
+Engine I/O modules (factory-io-engineio, factory-io-engineio-demos)
+-------------------------------------------------------------------
 These modules are an unofficial, independent Java port of the Engine I/O
 library from the Factory I/O SDK
 (https://github.com/realgamessoftware/factoryio-sdk).
@@ -26,7 +26,7 @@ Apache 2.0 modules (factory-io-web-driver, factory-io-shm-driver,
 factory-io-probe)
 -----------------------------------------------------------------
 These modules are written from scratch and are not derived from the Factory
-I/O SDK. factory-io-shm-driver uses engineio as a binary dependency only.
+I/O SDK. factory-io-shm-driver uses factory-io-engineio as a binary dependency only.
 
 Distributions
 -------------

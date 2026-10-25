@@ -23,8 +23,8 @@ class SourceHeaderTest {
 
     @Test
     void allSourcesHaveTheHeader() throws IOException {
-        // Surefire runs in the module directory (engineio/).
-        List<Path> roots = List.of(Path.of("src"), Path.of("..", "engineio-demos", "src"));
+        // Surefire runs in the module directory (factory-io-engineio/).
+        List<Path> roots = List.of(Path.of("src"), Path.of("..", "factory-io-engineio-demos", "src"));
         int checked = 0;
         for (Path root : roots) {
             assertTrue(Files.isDirectory(root), "source tree not found: " + root.toAbsolutePath());
