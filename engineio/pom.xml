@@ -18,6 +18,14 @@
     <artifactId>engineio</artifactId>
     <packaging>jar</packaging>
 
+    <licenses>
+        <license>
+            <name>Microsoft Public License (Ms-PL)</name>
+            <url>https://opensource.org/license/ms-pl-html</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
     <name>toddysoft-engineio :: library</name>
     <description>Access to Factory I/O's Engine I/O shared memory from Java (FFM, Windows).</description>
 

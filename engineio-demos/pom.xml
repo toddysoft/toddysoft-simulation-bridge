@@ -18,6 +18,14 @@
     <artifactId>engineio-demos</artifactId>
     <packaging>jar</packaging>
 
+    <licenses>
+        <license>
+            <name>Microsoft Public License (Ms-PL)</name>
+            <url>https://opensource.org/license/ms-pl-html</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
     <name>toddysoft-engineio :: demos</name>
     <description>Runnable demos (read, write, events, rate) for toddysoft-engineio.</description>
 

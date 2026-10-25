@@ -1,12 +1,43 @@
 toddysoft-engineio
 Copyright (c) 2026 Christofer Dutz
 
-This project is an unofficial, independent Java port of the Engine I/O library
-from the Factory I/O SDK (https://github.com/realgamessoftware/factoryio-sdk).
+This repository holds modules under two different licences. Each module
+directory contains the full text of its licence in its LICENSE file.
 
-The Factory I/O SDK / Engine I/O is Copyright (C) Real Games and is distributed
-under the Microsoft Public License (Ms-PL). This port is a derivative work and is
-likewise distributed under the Ms-PL; see LICENSE for the full license text.
+  Module                  Licence
+  ----------------------  -----------------------------------------
+  engineio                Microsoft Public License (Ms-PL)
+  engineio-demos          Microsoft Public License (Ms-PL)
+  factory-io-web-driver   Apache License, Version 2.0
+  factory-io-shm-driver   Apache License, Version 2.0
+  factory-io-probe        Apache License, Version 2.0
+
+Engine I/O modules (engineio, engineio-demos)
+---------------------------------------------
+These modules are an unofficial, independent Java port of the Engine I/O
+library from the Factory I/O SDK
+(https://github.com/realgamessoftware/factoryio-sdk).
+
+Factory I/O SDK / Engine I/O, Copyright (C) Real Games, distributed under the
+Microsoft Public License (Ms-PL). The port is a derivative work and is likewise
+distributed under the Ms-PL.
+
+Apache 2.0 modules (factory-io-web-driver, factory-io-shm-driver,
+factory-io-probe)
+-----------------------------------------------------------------
+These modules are written from scratch and are not derived from the Factory
+I/O SDK. factory-io-shm-driver uses engineio as a binary dependency only.
+
+Distributions
+-------------
+The factory-io-probe jar bundles code under both licences: the Engine I/O
+classes (com.toddysoft.engineio) remain under the Ms-PL, everything else is
+under the Apache License, Version 2.0. Both licence texts are included in the
+jar (META-INF/LICENSE and META-INF/LICENSE-Ms-PL), together with this NOTICE.
+The jar also bundles third-party libraries: Apache PLC4X, Apache Commons Lang,
+Jackson, Woodstox, SnakeYAML and OSGi annotations (Apache License 2.0) and
+SLF4J (MIT); their notices are merged into META-INF/NOTICE and their licence
+files are kept (META-INF/LICENSE.txt and the other *LICENSE files).
 
 This project is not affiliated with or endorsed by Real Games.
 Factory I/O is a trademark of its owner.
