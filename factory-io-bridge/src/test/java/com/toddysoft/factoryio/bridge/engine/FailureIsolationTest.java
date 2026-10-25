@@ -83,6 +83,22 @@ class FailureIsolationTest {
     }
 
     @Test
+    void aDriverThrowingAnErrorFailsVisiblyAndIsRetried() throws Exception {
+        // A driver missing a library throws NoClassDefFoundError (an Error, not an Exception) from
+        // getConnection; that must not end the connection's worker.
+        InMemoryDriver.Device pd = InMemoryDriver.device("pd").define("in", PlcValueType.REAL);
+        pd.linkageError = true;
+        String d = Await.connection(api, "D", "plc", "memory://pd");
+        Await.until("D failing", () -> state(d).status() == ConnectionState.Status.FAILING);
+        assertTrue(state(d).error().contains("MissingLibraryClass"), state(d).error());
+        int attempts = pd.openAttempts.get();
+        Await.until("D retried", () -> pd.openAttempts.get() > attempts);
+        pd.linkageError = false;
+        Await.until("D connected", () -> state(d).status() == ConnectionState.Status.CONNECTED, Duration.ofSeconds(5));
+        assertEquals(ConnectionState.Status.CONNECTED, state(a).status());
+    }
+
+    @Test
     void aFailingPlcAffectsOnlyItsMappingsAndRecovers() throws Exception {
         InMemoryDriver.Device pb = InMemoryDriver.device("pb");
         fake.setValue("Level meter", 1.0f);

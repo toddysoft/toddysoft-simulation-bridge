@@ -102,6 +102,9 @@ public class InMemoryDriver extends DriverBase {
         public final Set<String> refuseWrites = ConcurrentHashMap.newKeySet();
         public final Set<String> missing = ConcurrentHashMap.newKeySet();
         public volatile boolean down;
+        /** Opening a connection throws {@link NoClassDefFoundError}, like a driver missing a library. */
+        public volatile boolean linkageError;
+        public final AtomicInteger openAttempts = new AtomicInteger();
         public volatile int delayMs;
         public final AtomicInteger reads = new AtomicInteger();
         public final AtomicInteger writes = new AtomicInteger();
@@ -240,6 +243,11 @@ public class InMemoryDriver extends DriverBase {
                 String[] kv = pair.split("=", 2);
                 params.put(kv[0], kv.length > 1 ? kv[1] : "");
             }
+        }
+        Device target = device(uri.getHost());
+        target.openAttempts.incrementAndGet();
+        if (target.linkageError) {
+            throw new NoClassDefFoundError("com/example/MissingLibraryClass");
         }
         if ("true".equals(params.get("echo-error"))) {
             // Like drivers that put the whole connection string, secrets included, into their errors.

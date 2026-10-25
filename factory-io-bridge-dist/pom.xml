@@ -126,10 +126,16 @@
                     <groupId>com.toddysoft.connect</groupId>
                     <artifactId>toddysoft-connect-java-driver-ads</artifactId>
                 </dependency>
-                <!-- Needed at run time by the TSC drivers (licence check) but not declared in their POMs. -->
+                <!-- Needed at run time by the TSC drivers but not declared in their POMs: the licence check,
+                     and the event pump of the S7 and Modbus drivers (found with jdeps - -missing-deps). -->
                 <dependency>
                     <groupId>com.toddysoft.connect</groupId>
                     <artifactId>toddysoft-connect-java-license-api</artifactId>
+                    <scope>runtime</scope>
+                </dependency>
+                <dependency>
+                    <groupId>com.toddysoft.connect</groupId>
+                    <artifactId>toddysoft-connect-java-tools-event-pump</artifactId>
                     <scope>runtime</scope>
                 </dependency>
             </dependencies>

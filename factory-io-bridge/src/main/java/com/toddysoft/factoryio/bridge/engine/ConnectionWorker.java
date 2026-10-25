@@ -176,7 +176,7 @@ final class ConnectionWorker implements AutoCloseable {
             }
             try {
                 result.complete(work.apply(connection));
-            } catch (RuntimeException e) {
+            } catch (RuntimeException | LinkageError e) {
                 result.completeExceptionally(e);
             }
         }
@@ -241,9 +241,13 @@ final class ConnectionWorker implements AutoCloseable {
                 if (!running) {
                     return;
                 }
-            } catch (RuntimeException e) {
+            } catch (VirtualMachineError e) {
+                throw e;
+            } catch (Throwable e) {
+                // Drivers can throw Errors too (a missing library: NoClassDefFoundError); the worker must
+                // survive them, report and retry like any other failure.
                 LOGGER.error("connection '{}': unexpected error", config.name(), e);
-                failed("internal error: " + e);
+                failed(driverError(e));
             }
         }
     }
@@ -286,6 +290,11 @@ final class ConnectionWorker implements AutoCloseable {
         } catch (PlcConnectionException | RuntimeException e) {
             connection = null;
             failed(scrub(message(e)));
+            return;
+        } catch (LinkageError e) {
+            connection = null;
+            LOGGER.error("connection '{}': the driver could not be loaded completely", config.name(), e);
+            failed(driverError(e));
             return;
         }
         PlcConnectionMetadata metadata = connection.getMetadata();
@@ -591,6 +600,14 @@ final class ConnectionWorker implements AutoCloseable {
         if (runStateTag != null) {
             state.updateBridge(b -> b.withSceneRunning(running));
         }
+    }
+
+    /** The message for an Error from a driver, with a hint for the usual cause. */
+    private String driverError(Throwable e) {
+        String text = e.getClass().getSimpleName() + ": " + scrub(message(e));
+        return e instanceof LinkageError
+            ? "driver error: " + text + " (a library the driver needs is probably missing from drivers/)"
+            : "internal error: " + text;
     }
 
     /** Removes this connection's secrets from a driver's message. */

@@ -183,6 +183,11 @@
                 <version>${tsc.version}</version>
             </dependency>
             <dependency>
+                <groupId>com.toddysoft.connect</groupId>
+                <artifactId>toddysoft-connect-java-tools-event-pump</artifactId>
+                <version>${tsc.version}</version>
+            </dependency>
+            <dependency>
                 <groupId>com.toddysoft.factoryio</groupId>
                 <artifactId>factory-io-bridge</artifactId>
                 <version>${project.version}</version>
