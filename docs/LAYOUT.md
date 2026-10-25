@@ -134,6 +134,14 @@ names and values to empty/zero in shared memory.
 | Outputs | bit   | 498     | Reset        |
 | Outputs | int   | 240     | Camera Index |
 
+## The same points over the Web API
+
+Factory I/O's Web API (used by the `factory-io-web` PLC4X driver) reports the same input and output
+points of type bit, int and float, with the same addresses as this layout (checked for the Filling
+Tank scene; the reserved points appear as tags named e.g. `FACTORY I/O (Running)`). It has no
+Memories and none of the other types. The observed wire format is recorded in the spec's
+"Web API Contract" ([specs/002-factory-io-drivers/spec.md](../specs/002-factory-io-drivers/spec.md)).
+
 ## Measured behaviour
 
 The SDK's samples call 16 ms Factory I/O's "typical update rate". Measured: **16.97 ms median**

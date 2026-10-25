@@ -1,18 +1,62 @@
 # toddysoft-engineio
 
-A small Java library that gives a Java application on the same Windows machine direct access to
-[Factory I/O](https://factoryio.com)'s simulation I/O points, through the shared memory used by the
-Engine I/O library of the Factory I/O SDK.
+Java access to [Factory I/O](https://factoryio.com)'s simulation I/O:
 
-> **Unofficial.** This is an independent Java port of the Engine I/O library from the
-> [Factory I/O SDK](https://github.com/realgamessoftware/factoryio-sdk). It is not affiliated with
-> or endorsed by Real Games. It is licensed under the
-> [Microsoft Public License (Ms-PL)](LICENSE); see [NOTICE](NOTICE) for attribution.
+- **engineio**: a small library that gives a Java application on the same Windows machine direct
+  access to Factory I/O's I/O points through the shared memory used by the Engine I/O library of the
+  Factory I/O SDK (byte-compatible with `Engine IO.dll` 1.0.0; layout in
+  [docs/LAYOUT.md](docs/LAYOUT.md)). Described below.
+- **Two PLC4X 1.0.0 drivers** that make Factory I/O one more PLC4X endpoint, with one address syntax
+  (`INPUT/FLOAT/0`, `name:Level meter`):
+  - [`factory-io-web`](factory-io-web-driver/README.md) over Factory I/O's Web API: any operating
+    system, same or another machine;
+  - [`factory-io-shm`](factory-io-shm-driver/README.md) over Engine I/O shared memory (via
+    engineio): the Factory I/O machine only, fastest.
+- **[factory-io-probe](factory-io-probe/README.md)**: one jar that checks whether both drivers see the
+  running scene the same way, tests a write through each and times the Web API.
 
-It is byte-compatible with `Engine IO.dll` 1.0.0. The shared-memory layout is documented in
-[docs/LAYOUT.md](docs/LAYOUT.md).
+> **Unofficial.** Not affiliated with or endorsed by Real Games. The engineio modules are an
+> independent Java port of the Engine I/O library from the
+> [Factory I/O SDK](https://github.com/realgamessoftware/factoryio-sdk); see [NOTICE](NOTICE) for
+> attribution.
 
-## Requirements
+## Modules and licences
+
+| Module | Licence | What it is |
+|--------|---------|------------|
+| `engineio` | [Ms-PL](engineio/LICENSE) | Engine I/O shared memory for Java (FFM, Java 22+) |
+| `engineio-demos` | [Ms-PL](engineio-demos/LICENSE) | runnable demos of engineio |
+| `factory-io-web-driver` | [Apache 2.0](factory-io-web-driver/LICENSE) | PLC4X driver `factory-io-web` (Java 21+) |
+| `factory-io-shm-driver` | [Apache 2.0](factory-io-shm-driver/LICENSE) | PLC4X driver `factory-io-shm` (Java 22+, Windows) |
+| `factory-io-probe` | [Apache 2.0](factory-io-probe/LICENSE) | the probe; its jar bundles both licences and the NOTICE |
+
+The engineio modules are derived from the Factory I/O SDK and therefore Ms-PL; the other modules are
+written from scratch and Apache 2.0. The shared-memory driver uses engineio only as a binary
+dependency. The build checks every source file's header per module (RAT for the Apache modules,
+`SourceHeaderTest` for the Ms-PL ones).
+
+The Web API driver is intended for donation to [Apache PLC4X](https://plc4x.apache.org): it depends on
+no other module of this repository (enforced by the build), targets Java 21 and uses only the PLC4X
+1.0.0 API and SPI.
+
+## The PLC4X drivers
+
+```java
+try (PlcConnection connection = PlcDriverManager.getDefault().getConnectionFactory()
+        .getConnection("factory-io-web://localhost")) {        // or factory-io-shm://localhost
+    float level = connection.readRequestBuilder().addTagAddress("level", "name:Level meter")
+        .build().execute().get().getFloat("level");
+}
+```
+
+Both support read, write, change-of-state and cyclic subscriptions and browsing. Factory I/O's Web
+API has no authentication: plain HTTP to another machine needs `?allow-insecure=true` (see the
+[Web API driver's security notes](factory-io-web-driver/README.md#security)). There is no fallback
+between the drivers; the connection string decides.
+
+## engineio
+
+### Requirements
 
 - Java 22 or newer (uses the FFM API, no JNI/JNA, no dependencies)
 - At runtime: Windows, with Factory I/O **Ultimate** (the SDK features need it; the 30-day trial
@@ -21,7 +65,7 @@ It is byte-compatible with `Engine IO.dll` 1.0.0. The shared-memory layout is do
   through this library
 - Run your program in the **same Windows session and at the same elevation** as Factory I/O
 
-## Usage
+### Usage
 
 ```java
 try (MemoryMap map = MemoryMap.open()) {
@@ -60,7 +104,7 @@ java --enable-native-access=com.toddysoft.engineio ...   # module path
 java --enable-native-access=ALL-UNNAMED ...                    # class path
 ```
 
-### Threading model
+#### Threading model
 
 - Getters, setters, lookups and listener registration are thread-safe and never block on shared
   memory. A set racing an `update()` is written by that update or the next; no write is lost.
@@ -72,7 +116,7 @@ java --enable-native-access=ALL-UNNAMED ...                    # class path
 - On Windows the default timer granularity is about 15.6 ms, so poll intervals below that are
   effectively rounded up.
 
-### Failure behaviour
+#### Failure behaviour
 
 Errors are exceptions, not silent no-ops:
 - `MemoryMapTimeoutException` if the mutex isn't acquired within the lock timeout (default 1000 ms).
@@ -83,13 +127,13 @@ Errors are exceptions, not silent no-ops:
 - A mutex abandoned by a crashed process is treated as acquired and reported via
   `abandonedCount()` and an optional handler.
 
-### Testing without Windows
+#### Testing without Windows
 
 `HeapSharedMemory` is an in-memory stand-in for the shared memory, and `RawMemoryAccess` reads and
 writes points the way Factory I/O does. Together they let you test code built on `MemoryMap` on
 any OS (see `FakeFactoryIoExampleTest`).
 
-## Demos
+### Demos
 
 Build once (no Maven installation needed):
 
@@ -118,7 +162,7 @@ rendered frame, a median of 16.97 ms at full speed (see [docs/LAYOUT.md](docs/LA
 It busy-polls one CPU core while it runs. The median interval between changes of an analog sensor is
 Factory I/O's simulation step period.
 
-## Limitations
+### Limitations
 
 - Windows only at runtime. The objects live in the session-local namespace, so a Windows service
   (session 0) can't see a desktop Factory I/O.
