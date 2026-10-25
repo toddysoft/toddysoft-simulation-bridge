@@ -202,12 +202,12 @@ PLC4X refuses to start ("Multiple driver implementations available for protocol 
 another implementation, remove the bundled one from `drivers/` first.
 
 **ToddySoft Connect drivers.** `./mvnw -pl factory-io-bridge-dist -am package -Ptsc-drivers` builds
-`factory-io-bridge-<version>-tsc.zip`, which has ToddySoft Connect's S7, ADS and Modbus drivers (version
-`tsc.version` in the root POM) instead of PLC4X's. They use the same protocol codes (`s7`, `ads`,
-`modbus-tcp`, …), so connection strings stay the same. OPC UA stays PLC4X's, because ToddySoft
-Connect's OPC UA artifact registers no PLC4X driver. The ToddySoft Connect artifacts must be in your
-local Maven repository (they are not on Maven Central). They are commercial and check their licence at
-run time; the zip's `NOTICE` says so.
+`factory-io-bridge-<version>-tsc.zip`, which has ToddySoft Connect's S7, ADS, Modbus and OPC UA drivers
+(version `tsc.version` in the root POM, at least 1.3.0) instead of PLC4X's. They use the same protocol
+codes (`s7`, `ads`, `modbus-tcp`, `opcua`, …), so connection strings stay the same. The ToddySoft
+Connect artifacts must be in your local Maven repository (they are not on Maven Central). They are
+licensed under the ToddySoft Proprietary License and check their licence at run time; the zip's
+`NOTICE` says so.
 
 ## Unattended start
 

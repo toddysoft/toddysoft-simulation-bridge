@@ -18,17 +18,17 @@ Ms-PL (LICENSE-Ms-PL).
 
 ToddySoft Connect drivers
 -------------------------
-drivers/toddysoft-connect-*.jar (S7, ADS and Modbus drivers and the libraries
-they need) are ToddySoft Connect, Copyright (c) ToddySoft. They are not open
-source and are licensed separately; the drivers check their licence at run
-time (a trial licence is included in the jars). They contain shaded copies of
-Bouncy Castle (MIT style, see META-INF/LICENSE.md in the jars) and TrueLicense.
+drivers/toddysoft-connect-*.jar (S7, ADS, Modbus and OPC UA drivers and the
+libraries they need) are ToddySoft Connect, Copyright (c) 2024-2026 ToddySoft.
+They are not open source: they are licensed under the ToddySoft Proprietary
+License, which permits use only under a separate commercial agreement with
+ToddySoft (info@toddysoft.com). The drivers check their licence at run time.
+The licence text is META-INF/LICENSE in each driver jar.
 
-TODO(owner): replace this paragraph with the ToddySoft Connect licence terms
-that apply to this distribution, before it is given to anyone.
-
-OPC UA uses the Apache PLC4X driver: the ToddySoft Connect OPC UA artifact
-registers no PLC4X driver (up to version 1.3.0-SNAPSHOT).
+The driver jars contain relocated copies of third-party code, each under its
+own licence (see META-INF/NOTICE and META-INF/licenses/ in the jars):
+TrueLicense and Fun I/O (Apache License 2.0) in every driver jar, and Bouncy
+Castle (MIT) in the S7 driver jar.
 
 Third-party libraries
 ---------------------
@@ -38,7 +38,7 @@ META-INF/NOTICE*). Licence texts not contained in a jar are in licenses/.
   Library                                     Licence
   ------------------------------------------  ----------------------------------
   Apache PLC4X (plc4j-*)                      Apache License 2.0
-  Apache Commons Codec, Lang                  Apache License 2.0
+  Apache Commons Lang                         Apache License 2.0
   Jackson (core, databind, annotations,
     dataformat-xml, dataformat-yaml)          Apache License 2.0
   Woodstox                                    Apache License 2.0
@@ -47,14 +47,10 @@ META-INF/NOTICE*). Licence texts not contained in a jar are in licenses/.
     promise, component annotations            Apache License 2.0
   jSerialComm                                 Apache License 2.0 (dual-licensed
                                               with LGPL 3; used under Apache 2.0)
-  JNA                                         Apache License 2.0 (dual-licensed
-                                              with LGPL 2.1; used under Apache 2.0)
   Stax2 API                                   BSD 2-Clause
   Bouncy Castle (bcprov, bcpkix, bctls,
     bcutil)                                   Bouncy Castle Licence (MIT style)
   SLF4J (api, simple)                         MIT
-  Pcap4J (core, packetfactory-static)         MIT (licenses/MIT.txt;
-                                              https://github.com/kaitoy/pcap4j)
 
 This project is not affiliated with or endorsed by Real Games.
 Factory I/O is a trademark of its owner.

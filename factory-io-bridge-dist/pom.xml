@@ -117,26 +117,13 @@
                     <groupId>com.toddysoft.connect</groupId>
                     <artifactId>toddysoft-connect-java-driver-modbus</artifactId>
                 </dependency>
-                <!-- TSC's OPC UA artifact (up to 1.3.0-SNAPSHOT) registers no PLC4X driver; PLC4X's is used. -->
                 <dependency>
-                    <groupId>org.apache.plc4x</groupId>
-                    <artifactId>plc4j-driver-opcua</artifactId>
+                    <groupId>com.toddysoft.connect</groupId>
+                    <artifactId>toddysoft-connect-java-driver-opcua</artifactId>
                 </dependency>
                 <dependency>
                     <groupId>com.toddysoft.connect</groupId>
                     <artifactId>toddysoft-connect-java-driver-ads</artifactId>
-                </dependency>
-                <!-- Needed at run time by the TSC drivers but not declared in their POMs: the licence check,
-                     and the event pump of the S7 and Modbus drivers (found with jdeps - -missing-deps). -->
-                <dependency>
-                    <groupId>com.toddysoft.connect</groupId>
-                    <artifactId>toddysoft-connect-java-license-api</artifactId>
-                    <scope>runtime</scope>
-                </dependency>
-                <dependency>
-                    <groupId>com.toddysoft.connect</groupId>
-                    <artifactId>toddysoft-connect-java-tools-event-pump</artifactId>
-                    <scope>runtime</scope>
                 </dependency>
             </dependencies>
         </profile>
