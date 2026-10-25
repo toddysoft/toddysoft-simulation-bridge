@@ -16,11 +16,14 @@
 
 package com.toddysoft.factoryio.bridge.model;
 
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -61,6 +64,7 @@ public final class ConfigValidator {
             if (c.connectionString() == null || c.connectionString().isBlank()) {
                 throw ValidationException.invalid("connection '" + c.name() + "' needs a connection string");
             }
+            checkConnectionString(c);
             if (c.pollIntervalMs() < 1 || c.pollIntervalMs() > 60_000) {
                 throw ValidationException.invalid("poll interval of '" + c.name() + "' must be 1-60000 ms, not "
                     + c.pollIntervalMs());
@@ -111,6 +115,29 @@ public final class ConfigValidator {
             }
         }
         checkLoops(config.mappings());
+    }
+
+    /**
+     * PLC4X's driver manager reads a connection string as a {@code java.net.URI} and takes the protocol from
+     * its scheme; a string it cannot read would only fail later, at every connection attempt. The message
+     * leaves the string out (it may hold a password).
+     */
+    private static void checkConnectionString(ConnectionConfig c) {
+        String reason = null;
+        try {
+            URI uri = new URI(c.connectionString().strip());
+            if (uri.getScheme() == null) {
+                reason = "it does not start with a protocol";
+            }
+        } catch (URISyntaxException e) {
+            reason = e.getReason().equals("Expected authority")
+                ? "nothing follows '//' (give the host or address after it)"
+                : e.getReason().toLowerCase(Locale.ROOT) + (e.getIndex() >= 0 ? " at position " + (e.getIndex() + 1) : "");
+        }
+        if (reason != null) {
+            throw ValidationException.invalid("the connection string of '" + c.name() + "' is not valid: " + reason
+                + " (it looks like protocol://host or protocol:transport://host, e.g. s7://192.168.0.10)");
+        }
     }
 
     /** A mapping must not close a loop: following targets as sources must never come back. */

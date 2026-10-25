@@ -162,4 +162,27 @@ class ApiConnectionsMappingsTest {
         assertEquals(1.5, mapping.get("state").get("targetValue").asDouble());
         assertEquals(404, api.delete("/api/mappings/nope").statusCode());
     }
+
+    @Test
+    void connectionStringsPlc4xCannotParseAreRefused() throws Exception {
+        for (String bad : new String[] {"factory-io-shm://", "s7://", "no protocol", "memory://cf a"}) {
+            HttpResponse<String> response = api.post("/api/connections",
+                "{\"name\":\"X\",\"role\":\"plc\",\"connectionString\":\"" + bad + "\"}");
+            assertEquals(400, response.statusCode(), bad + ": " + response.body());
+            assertTrue(response.body().contains("connection string"), response.body());
+            if (bad.endsWith("://")) {
+                assertTrue(response.body().contains("nothing follows '//'"), response.body());
+            }
+        }
+        HttpResponse<String> secret = api.post("/api/connections",
+            "{\"name\":\"X\",\"role\":\"plc\",\"connectionString\":\"memory://u:hunter2@x?a b\"}");
+        assertEquals(400, secret.statusCode(), secret.body());
+        assertFalse(secret.body().contains("hunter2"), secret.body());
+        for (String good : new String[] {"factory-io-shm://localhost", "simulated:plc1", "opcua:tcp://10.0.0.1:4840",
+            "factory-io-web://10.211.55.8?allow-insecure=true"}) {
+            HttpResponse<String> response = api.post("/api/connections",
+                "{\"name\":\"" + good.hashCode() + "\",\"role\":\"plc\",\"connectionString\":\"" + good + "\"}");
+            assertEquals(201, response.statusCode(), good + ": " + response.body());
+        }
+    }
 }

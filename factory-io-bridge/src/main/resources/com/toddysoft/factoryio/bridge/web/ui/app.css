@@ -123,3 +123,11 @@ body.login { display: flex; align-items: center; justify-content: center; min-he
     border: 1px solid var(--line); border-radius: 8px; }
 .login-box h1 { font-size: 18px; margin: 0; }
 .login-box label { display: flex; flex-direction: column; gap: 4px; }
+
+/* Connection dialog: how the scene is reached */
+dialog fieldset { border: 1px solid var(--line); border-radius: 6px; margin: 8px 0; padding: 4px 10px 8px; }
+dialog legend { color: var(--muted); font-size: 12px; padding: 0 4px; }
+dialog label.choice { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 6px; margin: 6px 0; }
+dialog label.choice .hint { flex-basis: 100%; margin-left: 22px; }
+dialog .indent { margin-left: 22px; }
+dialog label.disabled { opacity: 0.5; }

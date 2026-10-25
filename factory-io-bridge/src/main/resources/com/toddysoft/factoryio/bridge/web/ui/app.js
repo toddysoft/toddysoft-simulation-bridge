@@ -482,7 +482,8 @@ async function deleteConnection(c) {
 // ------------------------------------------------------------------------------------------------
 
 function wireHeader() {
-    $('add-connection').addEventListener('click', () => connectionDialog(null));
+    $('add-connection').addEventListener('click',
+        () => connectionDialog(null, [...store.connections.values()].some(c => c.role === 'scene')));
     $('pause').addEventListener('click', async () => {
         try {
             await api('POST', store.bridge.paused ? '/api/bridge/resume' : '/api/bridge/pause');
