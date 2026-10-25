@@ -1,0 +1,136 @@
+/*
+ * Copyright 2026 Christofer Dutz
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.toddysoft.factoryio.bridge.state;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
+import java.util.function.UnaryOperator;
+
+/**
+ * The bridge's runtime state as immutable values, shared by the engine (which writes it) and the HTTP
+ * layer (which reads snapshots and listens for changes). Thread-safe; listeners are called on the thread
+ * making the change and must not block; a throwing listener does not affect others.
+ */
+public final class StateStore {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(StateStore.class);
+
+    /** Everything at one moment. */
+    public record Snapshot(BridgeState bridge, List<ConnectionState> connections, Map<String, List<TagInfo>> tags,
+                           List<MappingState> mappings) {
+    }
+
+    private volatile BridgeState bridge = new BridgeState(false, null, null);
+    private final Map<String, ConnectionState> connections = new ConcurrentHashMap<>();
+    private final Map<String, List<TagInfo>> tags = new ConcurrentHashMap<>();
+    private final Map<String, MappingState> mappings = new ConcurrentHashMap<>();
+    private final List<Consumer<StateEvent>> listeners = new CopyOnWriteArrayList<>();
+
+    public Snapshot snapshot() {
+        return new Snapshot(bridge, List.copyOf(connections.values()), Map.copyOf(tags), List.copyOf(mappings.values()));
+    }
+
+    public BridgeState bridge() {
+        return bridge;
+    }
+
+    public Optional<ConnectionState> connection(String id) {
+        return Optional.ofNullable(connections.get(id));
+    }
+
+    public List<TagInfo> tags(String connectionId) {
+        return tags.getOrDefault(connectionId, List.of());
+    }
+
+    public Optional<MappingState> mapping(String id) {
+        return Optional.ofNullable(mappings.get(id));
+    }
+
+    public void bridge(BridgeState state) {
+        bridge = state;
+        fire(new StateEvent("bridge", null, state));
+    }
+
+    public void connection(ConnectionState state) {
+        connections.put(state.connectionId(), state);
+        fire(new StateEvent("connection", state.connectionId(), state));
+    }
+
+    public void tags(String connectionId, List<TagInfo> list) {
+        tags.put(connectionId, List.copyOf(list));
+        fire(new StateEvent("tags", connectionId, Map.of("connectionId", connectionId, "tags", tags.get(connectionId))));
+    }
+
+    public void removeConnection(String id) {
+        connections.remove(id);
+        tags.remove(id);
+        fire(new StateEvent("connection", id, null));
+    }
+
+    public void mapping(MappingState state) {
+        mappings.put(state.mappingId(), state);
+        fire(new StateEvent("mapping", state.mappingId(), state));
+    }
+
+    /** Atomically updates a mapping's state; ignored if the mapping is unknown (removed meanwhile). */
+    public void updateMapping(String id, UnaryOperator<MappingState> update) {
+        MappingState result = mappings.computeIfPresent(id, (k, old) -> update.apply(old));
+        if (result != null) {
+            fire(new StateEvent("mapping", id, result));
+        }
+    }
+
+    public void removeMapping(String id) {
+        mappings.remove(id);
+        fire(new StateEvent("mapping", id, null));
+    }
+
+    /** Announces a configuration change (the UI reloads its view of the configuration). */
+    public void configChanged() {
+        fire(new StateEvent("config", null, null));
+    }
+
+    public void addListener(Consumer<StateEvent> listener) {
+        listeners.add(listener);
+    }
+
+    public void removeListener(Consumer<StateEvent> listener) {
+        listeners.remove(listener);
+    }
+
+    public int listenerCount() {
+        return listeners.size();
+    }
+
+    private void fire(StateEvent event) {
+        for (Consumer<StateEvent> listener : new ArrayList<>(listeners)) {
+            try {
+                listener.accept(event);
+            } catch (RuntimeException e) {
+                LOGGER.warn("state listener failed: {}", e.toString());
+            }
+        }
+    }
+}

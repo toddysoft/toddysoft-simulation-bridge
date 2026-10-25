@@ -1,0 +1,118 @@
+/*
+ * Copyright 2026 Christofer Dutz
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+:root {
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --text: #1d2330;
+    --muted: #6b7280;
+    --line: #d7dbe2;
+    --ok: #16a34a;
+    --waiting: #9ca3af;
+    --limited: #d97706;
+    --failing: #dc2626;
+    --accent: #2563eb;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 14px;
+    color: var(--text);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); height: 100vh; display: flex; flex-direction: column; }
+[hidden] { display: none !important; }
+
+.bar { display: flex; align-items: center; gap: 10px; padding: 8px 14px; background: var(--panel);
+       border-bottom: 1px solid var(--line); }
+.bar h1 { font-size: 16px; margin: 0 8px 0 0; }
+.spacer { flex: 1; }
+button, .button { font: inherit; padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px;
+                  background: var(--panel); cursor: pointer; }
+button:hover, .button:hover { border-color: var(--accent); }
+button.danger { color: var(--failing); }
+.badge { padding: 2px 8px; border-radius: 10px; background: #e8f5ec; color: var(--ok); font-size: 12px; }
+.badge.paused, .badge.muted { background: #eef0f3; color: var(--muted); }
+.badge.failing { background: #fdecec; color: var(--failing); }
+
+.banner { padding: 8px 14px; }
+.banner.error { background: #fdecec; color: var(--failing); }
+
+#board { position: relative; flex: 1; display: grid; grid-template-columns: minmax(280px, 1fr) 160px minmax(280px, 1fr);
+         min-height: 0; }
+.column { display: flex; flex-direction: column; min-height: 0; background: var(--panel); }
+#plc-column { grid-column: 1; border-right: 1px solid var(--line); }
+#scene-column { grid-column: 3; border-left: 1px solid var(--line); }
+.column-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.column-head h2 { font-size: 14px; margin: 0; flex: 0 0 auto; }
+.column-head input { flex: 1; font: inherit; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; }
+.list { overflow: auto; flex: 1; padding-bottom: 20px; }
+#lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+#lines path { fill: none; stroke-width: 2; pointer-events: stroke; cursor: pointer; }
+#lines path.ok { stroke: var(--ok); }
+#lines path.waiting, #lines path.disabled, #lines path.paused { stroke: var(--waiting); stroke-dasharray: 4 3; }
+#lines path.limited { stroke: var(--limited); }
+#lines path.failing { stroke: var(--failing); }
+#lines path.selected { stroke-width: 4; }
+#lines path.hit { stroke: transparent; stroke-width: 12; }
+#lines path.drag { stroke: var(--accent); stroke-dasharray: 6 4; pointer-events: none; }
+#lines circle.marker { fill: var(--panel); stroke: var(--muted); stroke-width: 1.5; }
+#lines text.edge { font-size: 11px; fill: var(--muted); }
+
+.group-title { font-size: 12px; text-transform: uppercase; color: var(--muted); padding: 8px 10px 2px; }
+.connection { border-bottom: 1px solid var(--line); }
+.connection-head { display: flex; align-items: center; gap: 6px; padding: 6px 10px; cursor: pointer; }
+.connection-head .name { font-weight: 600; flex: 1; }
+.connection-head .status { font-size: 12px; }
+.status.CONNECTED { color: var(--ok); }
+.status.CONNECTING { color: var(--muted); }
+.status.FAILING, .status.DRIVER_MISSING { color: var(--failing); }
+.connection .error-text { color: var(--failing); font-size: 12px; padding: 0 10px 4px; }
+.connection.collapsed .tags { display: none; }
+
+.tag { display: flex; align-items: center; gap: 6px; padding: 2px 10px; min-height: 24px; }
+.tag:hover { background: #f1f4fa; }
+.tag .label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tag .address { color: var(--muted); font-family: ui-monospace, monospace; font-size: 12px; }
+.tag .value { font-family: ui-monospace, monospace; font-size: 12px; min-width: 60px; text-align: right; }
+.dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--accent); background: var(--panel);
+       flex: 0 0 auto; cursor: crosshair; touch-action: none; }
+.dot.mapped { background: var(--accent); }
+.dot.disabled { border-color: var(--line); cursor: not-allowed; }
+.tag.drop-ok { background: #e8f0fe; }
+.tag.drop-no { opacity: 0.4; }
+#scene-column .tag { flex-direction: row-reverse; }
+#scene-column .tag .value { text-align: left; }
+.add-tag { display: flex; gap: 6px; padding: 4px 10px 8px; }
+.add-tag input { flex: 1; font: inherit; padding: 2px 6px; border: 1px solid var(--line); border-radius: 6px; }
+
+.details { background: var(--panel); border-top: 1px solid var(--line); padding: 10px 14px; max-height: 40vh; overflow: auto; }
+.details h3 { margin: 0 0 6px; font-size: 14px; }
+.details .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 4px 0; }
+.details label { display: inline-flex; gap: 4px; align-items: center; }
+.details input[type=number] { width: 90px; }
+.details input[type=text] { width: 260px; }
+.details .error { color: var(--failing); }
+.details .muted { color: var(--muted); }
+
+dialog { border: 1px solid var(--line); border-radius: 8px; padding: 16px; min-width: 420px; }
+dialog label { display: flex; flex-direction: column; gap: 3px; margin: 8px 0; }
+dialog input, dialog select { font: inherit; padding: 4px 6px; }
+dialog menu { display: flex; justify-content: flex-end; gap: 8px; padding: 0; margin: 12px 0 0; }
+.hint { color: var(--muted); font-size: 12px; margin: 0; }
+p.error { color: var(--failing); margin: 4px 0; min-height: 1em; }
+
+.toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #1d2330; color: #fff;
+         padding: 8px 14px; border-radius: 6px; max-width: 80vw; }
+.toast.error { background: var(--failing); }

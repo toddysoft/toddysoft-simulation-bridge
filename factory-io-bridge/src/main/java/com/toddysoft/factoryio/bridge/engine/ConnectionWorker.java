@@ -1,0 +1,564 @@
+/*
+ * Copyright 2026 Christofer Dutz
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.toddysoft.factoryio.bridge.engine;
+
+import com.toddysoft.factoryio.bridge.model.ConnectionConfig;
+import com.toddysoft.factoryio.bridge.model.Role;
+import com.toddysoft.factoryio.bridge.state.ConnectionState;
+import com.toddysoft.factoryio.bridge.state.StateStore;
+import com.toddysoft.factoryio.bridge.state.TagInfo;
+import org.apache.plc4x.java.api.PlcConnection;
+import org.apache.plc4x.java.api.exceptions.PlcConnectionException;
+import org.apache.plc4x.java.api.messages.PlcBrowseItem;
+import org.apache.plc4x.java.api.messages.PlcBrowseResponse;
+import org.apache.plc4x.java.api.messages.PlcReadRequest;
+import org.apache.plc4x.java.api.messages.PlcReadResponse;
+import org.apache.plc4x.java.api.messages.PlcSubscriptionEvent;
+import org.apache.plc4x.java.api.messages.PlcSubscriptionRequest;
+import org.apache.plc4x.java.api.messages.PlcSubscriptionResponse;
+import org.apache.plc4x.java.api.messages.PlcWriteRequest;
+import org.apache.plc4x.java.api.messages.PlcWriteResponse;
+import org.apache.plc4x.java.api.metadata.PlcConnectionMetadata;
+import org.apache.plc4x.java.api.model.PlcSubscriptionHandle;
+import org.apache.plc4x.java.api.model.PlcTag;
+import org.apache.plc4x.java.api.types.PlcResponseCode;
+import org.apache.plc4x.java.api.types.PlcValueType;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+
+/**
+ * Owns one PLC4X connection (research R4): connects and reconnects with back-off, browses, reads its
+ * source tags (change-of-state subscription plus a verification read once per second, or polling), and
+ * writes its target tags from a coalescing {@link WriteQueue}. All PLC4X calls of the connection happen on
+ * this worker's platform thread; the other methods only hand over work and are thread-safe.
+ */
+final class ConnectionWorker implements AutoCloseable {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(ConnectionWorker.class);
+    private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(5);
+    private static final Duration VERIFY_INTERVAL = Duration.ofSeconds(1);
+    private static final Duration IDLE_PING = Duration.ofSeconds(2);
+    private static final Object WAKE = new Object();
+
+    private final ConnectionConfig config;
+    private final Drivers drivers;
+    private final StateStore state;
+    private final Router router;
+    private final Backoff backoff;
+    private final Thread thread;
+    private final LinkedBlockingQueue<Object> commands = new LinkedBlockingQueue<>();
+    private final WriteQueue writes = new WriteQueue();
+    private final Set<String> refresh = ConcurrentHashMap.newKeySet();
+    private final Map<String, PlcValueType> types = new ConcurrentHashMap<>();
+
+    private volatile boolean running = true;
+    private volatile Set<String> sources = Set.of();
+    private volatile List<String> addedTags;
+
+    // Worker-thread state.
+    private PlcConnection connection;
+    private ConnectionState.Capabilities capabilities = ConnectionState.Capabilities.NONE;
+    private Set<String> subscribed = Set.of();
+    private List<PlcSubscriptionHandle> handles = List.of();
+    private boolean subscriptions;
+    private long nextPoll;
+    private long nextVerify;
+    private long lastActivity;
+    private long nextAttempt;
+    private int failures;
+    private String lastError;
+    private Instant failingSince;
+
+    ConnectionWorker(ConnectionConfig config, List<String> addedTags, Drivers drivers, StateStore state, Router router,
+                     Backoff backoff) {
+        this.config = config;
+        this.addedTags = List.copyOf(addedTags);
+        this.drivers = drivers;
+        this.state = state;
+        this.router = router;
+        this.backoff = backoff;
+        this.thread = Thread.ofPlatform().daemon().name("bridge-" + config.name()).unstarted(this::loop);
+    }
+
+    void start() {
+        state.connection(ConnectionState.connecting(config.id()));
+        thread.start();
+    }
+
+    ConnectionConfig config() {
+        return config;
+    }
+
+    /** The addresses of this connection that are sources of mappings. */
+    void sources(Set<String> addresses) {
+        sources = Set.copyOf(addresses);
+        wake();
+    }
+
+    /** Tags the user added by address. */
+    void addedTags(List<String> addresses) {
+        addedTags = List.copyOf(addresses);
+        commands.offer(Command.RELIST);
+    }
+
+    /** Reads these source addresses as soon as possible and propagates their values even if unchanged. */
+    void refresh(Collection<String> addresses) {
+        refresh.addAll(addresses);
+        wake();
+    }
+
+    /** Queues a write; replaces a pending write of the same address. */
+    void write(String address, Object value, String mappingId) {
+        writes.put(address, value, mappingId);
+        wake();
+    }
+
+    /** The value type of an address, if known (browsed, parsed or read). */
+    Optional<PlcValueType> type(String address) {
+        PlcValueType type = types.get(address);
+        return type == null || type == PlcValueType.NULL ? Optional.empty() : Optional.of(type);
+    }
+
+    boolean isConnected() {
+        return state.connection(config.id()).map(s -> s.status() == ConnectionState.Status.CONNECTED).orElse(false);
+    }
+
+    private void wake() {
+        commands.offer(WAKE);
+    }
+
+    private enum Command {
+        RELIST
+    }
+
+    /** Work that needs the PLC4X connection, run on the worker's thread. */
+    private record Call<T>(java.util.function.Function<PlcConnection, T> work, java.util.concurrent.CompletableFuture<T> result) {
+        void run(PlcConnection connection) {
+            if (connection == null) {
+                result.completeExceptionally(new IllegalStateException("not connected"));
+                return;
+            }
+            try {
+                result.complete(work.apply(connection));
+            } catch (RuntimeException e) {
+                result.completeExceptionally(e);
+            }
+        }
+    }
+
+    /** Runs work with the connection on the worker's thread; fails if not connected. */
+    <T> java.util.concurrent.CompletableFuture<T> call(java.util.function.Function<PlcConnection, T> work) {
+        java.util.concurrent.CompletableFuture<T> result = new java.util.concurrent.CompletableFuture<>();
+        commands.offer(new Call<>(work, result));
+        return result;
+    }
+
+    /** Lists the tags again (browse plus added tags). */
+    void relist() {
+        commands.offer(Command.RELIST);
+    }
+
+    @Override
+    public void close() {
+        running = false;
+        thread.interrupt();
+        try {
+            thread.join(REQUEST_TIMEOUT.toMillis() * 2);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        disconnect();
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // The loop
+    // ---------------------------------------------------------------------------------------------
+
+    private void loop() {
+        while (running) {
+            try {
+                if (connection == null) {
+                    if (System.nanoTime() >= nextAttempt) {
+                        connect();
+                    }
+                } else {
+                    work();
+                }
+                waitForWork();
+            } catch (InterruptedException e) {
+                if (!running) {
+                    return;
+                }
+            } catch (RuntimeException e) {
+                LOGGER.error("connection '{}': unexpected error", config.name(), e);
+                failed("internal error: " + e);
+            }
+        }
+    }
+
+    private void waitForWork() throws InterruptedException {
+        long now = System.nanoTime();
+        long until;
+        if (connection == null) {
+            until = nextAttempt;
+        } else {
+            until = Math.min(nextPoll, nextVerify);
+            until = Math.min(until, lastActivity + IDLE_PING.toNanos());
+        }
+        long wait = Math.max(0, until - now);
+        if (!writes.isEmpty() || !refresh.isEmpty()) {
+            wait = 0;
+        }
+        Object command = wait == 0 ? commands.poll() : commands.poll(wait, TimeUnit.NANOSECONDS);
+        while (command != null) {
+            if (command == Command.RELIST && connection != null) {
+                listTags();
+            } else if (command instanceof Call<?> call) {
+                call.run(connection);
+            }
+            command = commands.poll();
+        }
+    }
+
+    private void connect() {
+        try {
+            connection = drivers.open(config.connectionString());
+        } catch (DriverMissingException e) {
+            connection = null;
+            state.connection(new ConnectionState(config.id(), ConnectionState.Status.DRIVER_MISSING, e.getMessage(),
+                Instant.now(), null, ConnectionState.Capabilities.NONE));
+            router.connectionFailing(config.id(), e.getMessage());
+            nextAttempt = System.nanoTime() + Duration.ofSeconds(30).toNanos();
+            return;
+        } catch (PlcConnectionException | RuntimeException e) {
+            connection = null;
+            failed(message(e));
+            return;
+        }
+        PlcConnectionMetadata metadata = connection.getMetadata();
+        capabilities = new ConnectionState.Capabilities(metadata.isReadSupported(), metadata.isWriteSupported(),
+            metadata.isSubscribeSupported(), metadata.isBrowseSupported());
+        subscriptions = capabilities.subscribe();
+        subscribed = Set.of();
+        handles = List.of();
+        failures = 0;
+        failingSince = null;
+        LOGGER.info("connection '{}' connected ({}; read={}, write={}, subscribe={}, browse={})", config.name(),
+            Drivers.protocolOf(config.connectionString()), capabilities.read(), capabilities.write(),
+            capabilities.subscribe(), capabilities.browse());
+        listTags();
+        state.connection(new ConnectionState(config.id(), ConnectionState.Status.CONNECTED, null, Instant.now(), null,
+            capabilities));
+        lastActivity = System.nanoTime();
+        nextPoll = System.nanoTime();
+        nextVerify = System.nanoTime() + VERIFY_INTERVAL.toNanos();
+        refresh.addAll(sources);
+        router.connected(config.id());
+    }
+
+    private void work() {
+        if (!connection.isConnected()) {
+            failed("the connection was lost");
+            return;
+        }
+        long now = System.nanoTime();
+        if (!writes.isEmpty()) {
+            flushWrites();
+            if (connection == null) {
+                return;
+            }
+        }
+        Set<String> wanted = sources;
+        if (subscriptions && !wanted.equals(subscribed)) {
+            resubscribe(wanted);
+            if (connection == null) {
+                return;
+            }
+        }
+        if (!refresh.isEmpty()) {
+            List<String> addresses = new ArrayList<>(refresh);
+            refresh.removeAll(addresses);
+            addresses.retainAll(wanted);
+            if (!addresses.isEmpty()) {
+                read(addresses, true);
+            }
+        } else if (!subscriptions && now >= nextPoll && !wanted.isEmpty()) {
+            read(wanted, false);
+            nextPoll = now + Duration.ofMillis(config.pollIntervalMs()).toNanos();
+        } else if (subscriptions && now >= nextVerify && !wanted.isEmpty()) {
+            read(wanted, false);
+            nextVerify = now + VERIFY_INTERVAL.toNanos();
+        } else if (!subscriptions && wanted.isEmpty()) {
+            nextPoll = now + Duration.ofMillis(config.pollIntervalMs()).toNanos();
+        }
+        if (connection != null && System.nanoTime() - lastActivity > IDLE_PING.toNanos()) {
+            ping();
+        }
+        if (subscriptions) {
+            nextPoll = Long.MAX_VALUE / 2;
+        }
+        if (wanted.isEmpty()) {
+            nextVerify = System.nanoTime() + VERIFY_INTERVAL.toNanos();
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Tags
+    // ---------------------------------------------------------------------------------------------
+
+    private void listTags() {
+        Map<String, TagInfo> tags = new LinkedHashMap<>();
+        if (capabilities.browse() && config.browse()) {
+            try {
+                PlcBrowseResponse response = connection.browseRequestBuilder().addQuery("all", config.browseQuery())
+                    .build().execute().get(REQUEST_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
+                if (response.getResponseCode("all") == PlcResponseCode.OK) {
+                    for (PlcBrowseItem item : response.getValues("all")) {
+                        String address = item.getTag().getAddressString();
+                        PlcValueType type = item.getTag().getPlcValueType();
+                        if (type != null && type != PlcValueType.NULL) {
+                            types.put(address, type);
+                        }
+                        tags.putIfAbsent(address, new TagInfo(address, item.getName(), typeName(type), item.isReadable(),
+                            item.isWritable(), TagInfo.BROWSED));
+                    }
+                } else {
+                    LOGGER.warn("connection '{}': browsing answered {}", config.name(), response.getResponseCode("all"));
+                }
+            } catch (Exception e) {
+                LOGGER.warn("connection '{}': browsing failed: {}", config.name(), message(e));
+            }
+        }
+        if (config.role() == Role.PLC) {
+            for (String address : addedTags) {
+                if (tags.containsKey(address)) {
+                    continue;
+                }
+                PlcValueType type = connection.parseTagAddress(address).map(PlcTag::getPlcValueType).orElse(null);
+                if (type != null && type != PlcValueType.NULL) {
+                    types.put(address, type);
+                }
+                tags.put(address, new TagInfo(address, null, typeName(type), true, true, TagInfo.ADDED));
+            }
+        }
+        state.tags(config.id(), new ArrayList<>(tags.values()));
+    }
+
+    private static String typeName(PlcValueType type) {
+        return type == null || type == PlcValueType.NULL ? null : type.name();
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Reading
+    // ---------------------------------------------------------------------------------------------
+
+    private void read(Collection<String> addresses, boolean force) {
+        PlcReadRequest.Builder builder = connection.readRequestBuilder();
+        for (String address : addresses) {
+            builder.addTagAddress(address, address);
+        }
+        PlcReadResponse response;
+        try {
+            response = builder.build().execute().get(REQUEST_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
+        } catch (Exception e) {
+            failed("read failed: " + message(e));
+            return;
+        }
+        lastActivity = System.nanoTime();
+        for (String address : addresses) {
+            deliver(address, response.getResponseCode(address),
+                response.getResponseCode(address) == PlcResponseCode.OK ? response.getPlcValue(address) : null, force);
+        }
+    }
+
+    private void deliver(String address, PlcResponseCode code, org.apache.plc4x.java.api.value.PlcValue value,
+                         boolean force) {
+        if (code == PlcResponseCode.OK && value != null) {
+            if (value.getPlcValueType() != null && value.getPlcValueType() != PlcValueType.NULL) {
+                types.putIfAbsent(address, value.getPlcValueType());
+            }
+            router.source(config.id(), address, SourceValue.of(value), force);
+        } else {
+            router.sourceFailed(config.id(), address, code);
+        }
+    }
+
+    private void resubscribe(Set<String> wanted) {
+        if (!handles.isEmpty()) {
+            try {
+                connection.unsubscriptionRequestBuilder().addHandles(handles).build().execute()
+                    .get(REQUEST_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
+            } catch (Exception e) {
+                LOGGER.debug("connection '{}': unsubscribe failed: {}", config.name(), message(e));
+            }
+            handles = List.of();
+        }
+        subscribed = Set.copyOf(wanted);
+        if (wanted.isEmpty()) {
+            return;
+        }
+        PlcSubscriptionRequest.Builder builder = connection.subscriptionRequestBuilder();
+        for (String address : wanted) {
+            builder.addChangeOfStateTagAddress(address, address);
+        }
+        builder.setConsumer(this::event);
+        try {
+            PlcSubscriptionResponse response = builder.build().execute()
+                .get(REQUEST_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
+            List<PlcSubscriptionHandle> list = new ArrayList<>();
+            for (String address : wanted) {
+                if (response.getResponseCode(address) == PlcResponseCode.OK) {
+                    list.add(response.getSubscriptionHandle(address));
+                } else {
+                    router.sourceFailed(config.id(), address, response.getResponseCode(address));
+                }
+            }
+            handles = list;
+        } catch (Exception e) {
+            LOGGER.warn("connection '{}': subscribing failed ({}), polling instead", config.name(), message(e));
+            subscriptions = false;
+            nextPoll = System.nanoTime();
+        }
+    }
+
+    /** Called by the driver's subscription thread. */
+    private void event(PlcSubscriptionEvent event) {
+        if (!running) {
+            return;
+        }
+        for (String address : event.getTagNames()) {
+            if (sources.contains(address)) {
+                PlcResponseCode code = event.getResponseCode(address);
+                deliver(address, code, code == PlcResponseCode.OK ? event.getPlcValue(address) : null, false);
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Writing
+    // ---------------------------------------------------------------------------------------------
+
+    private void flushWrites() {
+        Map<String, WriteQueue.Pending> batch = writes.drain();
+        if (batch.isEmpty()) {
+            return;
+        }
+        PlcWriteRequest.Builder builder = connection.writeRequestBuilder();
+        for (Map.Entry<String, WriteQueue.Pending> entry : batch.entrySet()) {
+            builder.addTagAddress(entry.getKey(), entry.getKey(), entry.getValue().value());
+        }
+        PlcWriteResponse response;
+        try {
+            response = builder.build().execute().get(REQUEST_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
+        } catch (Exception e) {
+            for (WriteQueue.Pending p : batch.values()) {
+                router.written(p.mappingId(), p.value(), PlcResponseCode.REMOTE_ERROR, message(e));
+            }
+            failed("write failed: " + message(e));
+            return;
+        }
+        lastActivity = System.nanoTime();
+        for (Map.Entry<String, WriteQueue.Pending> entry : batch.entrySet()) {
+            router.written(entry.getValue().mappingId(), entry.getValue().value(),
+                response.getResponseCode(entry.getKey()), null);
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Health
+    // ---------------------------------------------------------------------------------------------
+
+    private void ping() {
+        try {
+            connection.ping().get(REQUEST_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
+            lastActivity = System.nanoTime();
+        } catch (ExecutionException e) {
+            // Drivers without ping answer "not supported": that is not a failure.
+            if (message(e).toLowerCase().contains("not supported")) {
+                lastActivity = System.nanoTime();
+            } else {
+                failed("ping failed: " + message(e));
+            }
+        } catch (TimeoutException e) {
+            failed("ping timed out");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    private void failed(String error) {
+        disconnect();
+        failures++;
+        Duration delay = backoff.delay(failures);
+        nextAttempt = System.nanoTime() + delay.toNanos();
+        if (failingSince == null) {
+            failingSince = Instant.now();
+        }
+        if (!error.equals(lastError) || failures == 1) {
+            LOGGER.warn("connection '{}' failing: {} (next attempt in {} ms)", config.name(), error, delay.toMillis());
+        }
+        lastError = error;
+        state.connection(new ConnectionState(config.id(), ConnectionState.Status.FAILING, error, failingSince,
+            Instant.now().plus(delay), ConnectionState.Capabilities.NONE));
+        router.connectionFailing(config.id(), error);
+    }
+
+    private void disconnect() {
+        PlcConnection c = connection;
+        connection = null;
+        subscribed = Set.of();
+        handles = List.of();
+        if (c != null) {
+            try {
+                c.close();
+            } catch (Exception e) {
+                LOGGER.debug("connection '{}': closing failed: {}", config.name(), message(e));
+            }
+        }
+    }
+
+    static String message(Throwable t) {
+        Throwable root = t;
+        while ((root instanceof ExecutionException || root instanceof java.util.concurrent.CompletionException)
+            && root.getCause() != null) {
+            root = root.getCause();
+        }
+        String message = root.getMessage();
+        return message == null ? root.getClass().getSimpleName() : message;
+    }
+
+    /** Sorted unique addresses, for logs. */
+    static Set<String> sorted(Collection<String> addresses) {
+        return new LinkedHashSet<>(new java.util.TreeSet<>(addresses));
+    }
+}

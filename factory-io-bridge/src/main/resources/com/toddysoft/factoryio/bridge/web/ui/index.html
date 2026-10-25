@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<!--
+  Copyright 2026 Christofer Dutz
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      https://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Factory I/O bridge</title>
+    <link rel="stylesheet" href="/ui/app.css">
+    <script type="module" src="/ui/app.js"></script>
+</head>
+<body>
+<header class="bar">
+    <h1>Factory I/O bridge</h1>
+    <span id="bridge-state" class="badge">…</span>
+    <button id="pause" type="button">Pause</button>
+    <span id="scene-state" class="badge muted">scene: unknown</span>
+    <span class="spacer"></span>
+    <button id="add-connection" type="button">+ Connection</button>
+    <button id="export" type="button">Export</button>
+    <label class="button">Import<input id="import" type="file" accept=".json,application/json" hidden></label>
+</header>
+<div id="config-error" class="banner error" hidden></div>
+<main id="board">
+    <section class="column" id="plc-column">
+        <div class="column-head">
+            <h2>PLCs</h2>
+            <input id="plc-search" type="search" placeholder="search name or address">
+        </div>
+        <div id="plc-list" class="list"></div>
+    </section>
+    <svg id="lines" aria-hidden="true"></svg>
+    <section class="column" id="scene-column">
+        <div class="column-head">
+            <h2 id="scene-title">Factory I/O</h2>
+            <input id="scene-search" type="search" placeholder="search name or address">
+        </div>
+        <div id="scene-list" class="list"></div>
+    </section>
+</main>
+<section id="details" class="details" hidden></section>
+<div id="toast" class="toast" hidden></div>
+
+<dialog id="connection-dialog">
+    <form method="dialog" id="connection-form">
+        <h3 id="connection-dialog-title">Connection</h3>
+        <label>Name <input name="name" required maxlength="64" autocomplete="off"></label>
+        <label>Role
+            <select name="role">
+                <option value="plc">PLC</option>
+                <option value="scene">Factory I/O scene</option>
+            </select>
+        </label>
+        <label>Connection string <input name="connectionString" required list="protocols" autocomplete="off"
+                                        placeholder="s7://192.168.0.10, factory-io-web://localhost"></label>
+        <datalist id="protocols"></datalist>
+        <p class="hint" id="protocol-hint"></p>
+        <label>Poll interval (ms) <input name="pollIntervalMs" type="number" min="1" max="60000"></label>
+        <label>Browse query <input name="browseQuery" placeholder="*"></label>
+        <p class="error" id="connection-error"></p>
+        <menu>
+            <button value="cancel" type="button" id="connection-cancel">Cancel</button>
+            <button value="ok" type="submit">Save</button>
+        </menu>
+    </form>
+</dialog>
+
+<dialog id="confirm-dialog">
+    <form method="dialog">
+        <h3 id="confirm-title">Are you sure?</h3>
+        <div id="confirm-text"></div>
+        <menu>
+            <button value="cancel">Cancel</button>
+            <button value="ok" class="danger">Continue</button>
+        </menu>
+    </form>
+</dialog>
+</body>
+</html>
