@@ -11,6 +11,8 @@ directory contains the full text of its licence in its LICENSE file.
   factory-io-web-driver       Apache License, Version 2.0
   factory-io-shm-driver       Apache License, Version 2.0
   factory-io-probe            Apache License, Version 2.0
+  factory-io-bridge           Apache License, Version 2.0
+  factory-io-bridge-dist      Apache License, Version 2.0
 
 Engine I/O modules (factory-io-engineio, factory-io-engineio-demos)
 -------------------------------------------------------------------
@@ -23,7 +25,7 @@ Microsoft Public License (Ms-PL). The port is a derivative work and is likewise
 distributed under the Ms-PL.
 
 Apache 2.0 modules (factory-io-web-driver, factory-io-shm-driver,
-factory-io-probe)
+factory-io-probe, factory-io-bridge, factory-io-bridge-dist)
 -----------------------------------------------------------------
 These modules are written from scratch and are not derived from the Factory
 I/O SDK. factory-io-shm-driver uses factory-io-engineio as a binary dependency only.
@@ -38,6 +40,14 @@ The jar also bundles third-party libraries: Apache PLC4X, Apache Commons Lang,
 Jackson, Woodstox, SnakeYAML and OSGi annotations (Apache License 2.0) and
 SLF4J (MIT); their notices are merged into META-INF/NOTICE and their licence
 files are kept (META-INF/LICENSE.txt and the other *LICENSE files).
+
+The factory-io-bridge distribution zip (factory-io-bridge-dist) likewise
+bundles code under both licences: drivers/factory-io-engineio-*.jar under the
+Ms-PL, the bridge and the Factory I/O drivers under the Apache License, Version
+2.0, and third-party libraries (Apache PLC4X and its dependencies, Jackson,
+SLF4J, Bouncy Castle, Pcap4J and others). Both licence texts are in the zip
+(LICENSE, LICENSE-Ms-PL); its NOTICE lists every bundled library with its
+licence.
 
 This project is not affiliated with or endorsed by Real Games.
 Factory I/O is a trademark of its owner.

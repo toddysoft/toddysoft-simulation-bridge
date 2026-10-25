@@ -68,6 +68,8 @@ final class ConnectionWorker implements AutoCloseable {
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(5);
     private static final Duration VERIFY_INTERVAL = Duration.ofSeconds(1);
     private static final Duration IDLE_PING = Duration.ofSeconds(2);
+    /** The scene's tags are listed again this often, so renamed, added and removed tags show (FR-008a). */
+    private static final Duration SCENE_RELIST = Duration.ofSeconds(5);
     private static final Object WAKE = new Object();
 
     private final ConnectionConfig config;
@@ -80,6 +82,8 @@ final class ConnectionWorker implements AutoCloseable {
     private final WriteQueue writes = new WriteQueue();
     private final Set<String> refresh = ConcurrentHashMap.newKeySet();
     private final Map<String, PlcValueType> types = new ConcurrentHashMap<>();
+    /** The scene's run-state tag (read besides the sources), or {@code null}. */
+    private final String runStateTag;
 
     private volatile boolean running = true;
     private volatile Set<String> sources = Set.of();
@@ -95,6 +99,7 @@ final class ConnectionWorker implements AutoCloseable {
     private long nextVerify;
     private long lastActivity;
     private long nextAttempt;
+    private long nextRelist = Long.MAX_VALUE / 2;
     private int failures;
     private String lastError;
     private Instant failingSince;
@@ -107,6 +112,7 @@ final class ConnectionWorker implements AutoCloseable {
         this.state = state;
         this.router = router;
         this.backoff = backoff;
+        this.runStateTag = config.role() == Role.SCENE ? config.runStateTag() : null;
         this.thread = Thread.ofPlatform().daemon().name("bridge-" + config.name()).unstarted(this::loop);
     }
 
@@ -188,8 +194,20 @@ final class ConnectionWorker implements AutoCloseable {
         commands.offer(Command.RELIST);
     }
 
+    /** The addresses this worker reads: the mapping sources plus the run-state tag. */
+    private Set<String> readSet() {
+        Set<String> wanted = sources;
+        if (runStateTag == null || wanted.contains(runStateTag)) {
+            return wanted;
+        }
+        Set<String> all = new java.util.HashSet<>(wanted);
+        all.add(runStateTag);
+        return Set.copyOf(all);
+    }
+
     @Override
     public void close() {
+        boolean wasRunning = running;
         running = false;
         thread.interrupt();
         try {
@@ -198,6 +216,10 @@ final class ConnectionWorker implements AutoCloseable {
             Thread.currentThread().interrupt();
         }
         disconnect();
+        sceneRunning(null);
+        if (wasRunning) {
+            LOGGER.info("connection '{}' closed", config.name());
+        }
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -234,6 +256,7 @@ final class ConnectionWorker implements AutoCloseable {
         } else {
             until = Math.min(nextPoll, nextVerify);
             until = Math.min(until, lastActivity + IDLE_PING.toNanos());
+            until = Math.min(until, nextRelist);
         }
         long wait = Math.max(0, until - now);
         if (!writes.isEmpty() || !refresh.isEmpty()) {
@@ -262,7 +285,7 @@ final class ConnectionWorker implements AutoCloseable {
             return;
         } catch (PlcConnectionException | RuntimeException e) {
             connection = null;
-            failed(message(e));
+            failed(scrub(message(e)));
             return;
         }
         PlcConnectionMetadata metadata = connection.getMetadata();
@@ -282,7 +305,8 @@ final class ConnectionWorker implements AutoCloseable {
         lastActivity = System.nanoTime();
         nextPoll = System.nanoTime();
         nextVerify = System.nanoTime() + VERIFY_INTERVAL.toNanos();
-        refresh.addAll(sources);
+        nextRelist = config.role() == Role.SCENE ? System.nanoTime() + SCENE_RELIST.toNanos() : Long.MAX_VALUE / 2;
+        refresh.addAll(readSet());
         router.connected(config.id());
     }
 
@@ -298,7 +322,7 @@ final class ConnectionWorker implements AutoCloseable {
                 return;
             }
         }
-        Set<String> wanted = sources;
+        Set<String> wanted = readSet();
         if (subscriptions && !wanted.equals(subscribed)) {
             resubscribe(wanted);
             if (connection == null) {
@@ -320,6 +344,10 @@ final class ConnectionWorker implements AutoCloseable {
             nextVerify = now + VERIFY_INTERVAL.toNanos();
         } else if (!subscriptions && wanted.isEmpty()) {
             nextPoll = now + Duration.ofMillis(config.pollIntervalMs()).toNanos();
+        }
+        if (connection != null && System.nanoTime() >= nextRelist) {
+            listTags();
+            nextRelist = System.nanoTime() + SCENE_RELIST.toNanos();
         }
         if (connection != null && System.nanoTime() - lastActivity > IDLE_PING.toNanos()) {
             ping();
@@ -356,7 +384,7 @@ final class ConnectionWorker implements AutoCloseable {
                     LOGGER.warn("connection '{}': browsing answered {}", config.name(), response.getResponseCode("all"));
                 }
             } catch (Exception e) {
-                LOGGER.warn("connection '{}': browsing failed: {}", config.name(), message(e));
+                LOGGER.warn("connection '{}': browsing failed: {}", config.name(), scrub(message(e)));
             }
         }
         if (config.role() == Role.PLC) {
@@ -391,18 +419,28 @@ final class ConnectionWorker implements AutoCloseable {
         try {
             response = builder.build().execute().get(REQUEST_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
         } catch (Exception e) {
-            failed("read failed: " + message(e));
+            failed("read failed: " + scrub(message(e)));
             return;
         }
-        lastActivity = System.nanoTime();
+        // Only a good value shows the endpoint is alive: drivers such as factory-io-web answer every tag
+        // with an error code when the server is gone, and then the idle ping must find out.
         for (String address : addresses) {
-            deliver(address, response.getResponseCode(address),
-                response.getResponseCode(address) == PlcResponseCode.OK ? response.getPlcValue(address) : null, force);
+            PlcResponseCode code = response.getResponseCode(address);
+            if (code == PlcResponseCode.OK) {
+                lastActivity = System.nanoTime();
+            }
+            deliver(address, code, code == PlcResponseCode.OK ? response.getPlcValue(address) : null, force);
         }
     }
 
     private void deliver(String address, PlcResponseCode code, org.apache.plc4x.java.api.value.PlcValue value,
                          boolean force) {
+        if (address.equals(runStateTag)) {
+            sceneRunning(code == PlcResponseCode.OK && value != null ? value.getBoolean() : null);
+            if (!sources.contains(address)) {
+                return;
+            }
+        }
         if (code == PlcResponseCode.OK && value != null) {
             if (value.getPlcValueType() != null && value.getPlcValueType() != PlcValueType.NULL) {
                 types.putIfAbsent(address, value.getPlcValueType());
@@ -445,7 +483,7 @@ final class ConnectionWorker implements AutoCloseable {
             }
             handles = list;
         } catch (Exception e) {
-            LOGGER.warn("connection '{}': subscribing failed ({}), polling instead", config.name(), message(e));
+            LOGGER.warn("connection '{}': subscribing failed ({}), polling instead", config.name(), scrub(message(e)));
             subscriptions = false;
             nextPoll = System.nanoTime();
         }
@@ -457,7 +495,7 @@ final class ConnectionWorker implements AutoCloseable {
             return;
         }
         for (String address : event.getTagNames()) {
-            if (sources.contains(address)) {
+            if (sources.contains(address) || address.equals(runStateTag)) {
                 PlcResponseCode code = event.getResponseCode(address);
                 deliver(address, code, code == PlcResponseCode.OK ? event.getPlcValue(address) : null, false);
             }
@@ -482,9 +520,9 @@ final class ConnectionWorker implements AutoCloseable {
             response = builder.build().execute().get(REQUEST_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
         } catch (Exception e) {
             for (WriteQueue.Pending p : batch.values()) {
-                router.written(p.mappingId(), p.value(), PlcResponseCode.REMOTE_ERROR, message(e));
+                router.written(p.mappingId(), p.value(), PlcResponseCode.REMOTE_ERROR, scrub(message(e)));
             }
-            failed("write failed: " + message(e));
+            failed("write failed: " + scrub(message(e)));
             return;
         }
         lastActivity = System.nanoTime();
@@ -507,7 +545,7 @@ final class ConnectionWorker implements AutoCloseable {
             if (message(e).toLowerCase().contains("not supported")) {
                 lastActivity = System.nanoTime();
             } else {
-                failed("ping failed: " + message(e));
+                failed("ping failed: " + scrub(message(e)));
             }
         } catch (TimeoutException e) {
             failed("ping timed out");
@@ -518,6 +556,7 @@ final class ConnectionWorker implements AutoCloseable {
 
     private void failed(String error) {
         disconnect();
+        sceneRunning(null);
         failures++;
         Duration delay = backoff.delay(failures);
         nextAttempt = System.nanoTime() + delay.toNanos();
@@ -545,6 +584,18 @@ final class ConnectionWorker implements AutoCloseable {
                 LOGGER.debug("connection '{}': closing failed: {}", config.name(), message(e));
             }
         }
+    }
+
+    /** The scene's run state from its run-state tag; {@code null} when unknown. */
+    private void sceneRunning(Boolean running) {
+        if (runStateTag != null) {
+            state.updateBridge(b -> b.withSceneRunning(running));
+        }
+    }
+
+    /** Removes this connection's secrets from a driver's message. */
+    private String scrub(String text) {
+        return com.toddysoft.factoryio.bridge.web.Secrets.scrub(text, config.connectionString());
     }
 
     static String message(Throwable t) {

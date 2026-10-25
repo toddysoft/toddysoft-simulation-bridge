@@ -19,6 +19,7 @@ package com.toddysoft.factoryio.bridge.config;
 import com.toddysoft.factoryio.bridge.engine.Engine;
 import com.toddysoft.factoryio.bridge.model.Config;
 import com.toddysoft.factoryio.bridge.model.ConfigValidator;
+import com.toddysoft.factoryio.bridge.state.BridgeState;
 import com.toddysoft.factoryio.bridge.state.StateStore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -70,15 +71,24 @@ public final class ConfigService {
         return next;
     }
 
-    /** Replaces the whole configuration (import); a damaged file is kept as a copy. */
-    public synchronized Config replace(Config next, String description) throws ConfigException {
+    /**
+     * Replaces the whole configuration (import); a damaged file is kept as a copy, and the bridge works
+     * again.
+     *
+     * @param check extra checks of the candidate, may be {@code null}
+     */
+    public synchronized Config replace(Config next, Consumer<Config> check, String description) throws ConfigException {
         ConfigValidator.validate(next);
+        if (check != null) {
+            check.accept(next);
+        }
         if (store.isDamaged()) {
             store.replaceDamaged(next);
         } else {
             store.save(next);
         }
         engine.apply(next);
+        state.updateBridge(b -> new BridgeState(b.paused(), b.sceneRunning(), null));
         LOGGER.info("configuration: {}", description);
         state.configChanged();
         return next;

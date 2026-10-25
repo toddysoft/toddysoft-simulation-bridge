@@ -91,6 +91,28 @@ public final class Secrets {
         return sb.toString();
     }
 
+    /**
+     * Removes a connection string's secrets from a text, e.g. a driver's error message that quotes the
+     * connection string: the string itself is replaced by its masked form, any remaining secret value by
+     * the mask.
+     */
+    public static String scrub(String text, String connectionString) {
+        if (text == null || connectionString == null) {
+            return text;
+        }
+        String result = text.replace(connectionString, mask(connectionString));
+        Matcher user = USER_INFO.matcher(connectionString);
+        if (user.find() && !user.group(2).isEmpty()) {
+            result = result.replace(user.group(2), MASK);
+        }
+        for (Map.Entry<String, String> param : params(connectionString).entrySet()) {
+            if (SECRET_NAME.matcher(param.getKey()).matches() && !param.getValue().isEmpty()) {
+                result = result.replace(param.getValue(), MASK);
+            }
+        }
+        return result;
+    }
+
     private static Map<String, String> params(String connectionString) {
         Map<String, String> map = new LinkedHashMap<>();
         int q = connectionString.indexOf('?');

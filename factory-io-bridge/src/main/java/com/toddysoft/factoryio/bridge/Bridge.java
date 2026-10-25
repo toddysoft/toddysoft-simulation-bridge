@@ -27,14 +27,23 @@ import com.toddysoft.factoryio.bridge.model.Config;
 import com.toddysoft.factoryio.bridge.state.BridgeState;
 import com.toddysoft.factoryio.bridge.state.StateStore;
 import com.toddysoft.factoryio.bridge.web.Api;
+import com.toddysoft.factoryio.bridge.web.Auth;
 import com.toddysoft.factoryio.bridge.web.Server;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import javax.net.ssl.KeyManagerFactory;
+import javax.net.ssl.SSLContext;
 import java.io.IOException;
+import java.io.InputStream;
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.URI;
+import java.net.UnknownHostException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.GeneralSecurityException;
+import java.security.KeyStore;
 import java.util.concurrent.CountDownLatch;
 
 /**
@@ -83,11 +92,13 @@ public final class Bridge implements AutoCloseable {
         if (port >= 0) {
             settings = settings.withPort(port);
         }
+        SSLContext tls = access(dataDir, settings);
         StateStore state = new StateStore();
         Drivers drivers = new Drivers(dataDir.resolve("drivers"));
         Engine engine = new Engine(drivers, state);
         ConfigStore configStore = new ConfigStore(dataDir);
-        Server server = new Server(settings.http().bind(), settings.http().port(), settings.remote().isEnabled(), null);
+        Server server = new Server(settings.http().bind(), settings.http().port(), settings.remote().isEnabled(), tls);
+        Auth auth = settings.remote().isEnabled() ? new Auth(dataDir, settings) : null;
         Bridge bridge = new Bridge(dataDir, settings, state, drivers, engine, configStore, server);
         try {
             Config config = configStore.load().orElse(Config.empty());
@@ -98,9 +109,60 @@ public final class Bridge implements AutoCloseable {
             LOGGER.error("configuration not loaded, bridging stopped: {}", e.getMessage());
             state.bridge(new BridgeState(false, null, e.getMessage()));
         }
-        Api.register(server, bridge.configService, engine, state);
+        Api.register(server, bridge.configService, engine, state, auth);
         server.start();
         return bridge;
+    }
+
+    /**
+     * Checks the access settings (FR-024/024a): local only unless remote access is enabled; remote
+     * access needs a password and HTTPS, plain HTTP only as an explicit, warned downgrade.
+     *
+     * @return the TLS context, or {@code null} for HTTP
+     */
+    private static SSLContext access(Path dataDir, Settings settings) throws ConfigException {
+        String bind = settings.http().bind();
+        if (!settings.remote().isEnabled()) {
+            if (!isLoopback(bind)) {
+                throw new ConfigException("http.bind is " + bind + " but remote access is off; set remote.enabled "
+                    + "(with a password and HTTPS) to accept connections from other machines");
+            }
+            return null;
+        }
+        if (settings.auth().passwordHash() == null) {
+            throw new ConfigException("remote.enabled needs a password: run 'factory-io-bridge set-password' first");
+        }
+        if (settings.tls().keyStore() == null) {
+            if (!settings.remote().isAllowHttp()) {
+                throw new ConfigException("remote.enabled needs HTTPS: set tls.keyStore and tls.keyStorePassword, or "
+                    + "allow plain HTTP explicitly with remote.allowHttp");
+            }
+            LOGGER.warn("remote access without HTTPS (remote.allowHttp): the password and all values cross the "
+                + "network unencrypted");
+            return null;
+        }
+        Path keyStore = dataDir.resolve(settings.tls().keyStore());
+        try (InputStream in = Files.newInputStream(keyStore)) {
+            char[] password = settings.tls().keyStorePassword() == null ? new char[0]
+                : settings.tls().keyStorePassword().toCharArray();
+            KeyStore store = KeyStore.getInstance(settings.tls().keyStoreType());
+            store.load(in, password);
+            KeyManagerFactory kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
+            kmf.init(store, password);
+            SSLContext context = SSLContext.getInstance("TLS");
+            context.init(kmf.getKeyManagers(), null, null);
+            return context;
+        } catch (IOException | GeneralSecurityException e) {
+            throw new ConfigException("cannot use the key store " + keyStore + ": " + e.getMessage(), e);
+        }
+    }
+
+    private static boolean isLoopback(String bind) throws ConfigException {
+        try {
+            return InetAddress.getByName(bind).isLoopbackAddress();
+        } catch (UnknownHostException e) {
+            throw new ConfigException("http.bind: unknown address " + bind, e);
+        }
     }
 
     public URI uri() {
@@ -168,8 +230,7 @@ public final class Bridge implements AutoCloseable {
         }
         try {
             if (command.equals("set-password")) {
-                System.err.println("error: set-password is not available yet");
-                return 1;
+                return BridgeCommands.setPassword(data);
             }
             Bridge bridge = start(data, port);
             CountDownLatch stopped = new CountDownLatch(1);
@@ -194,8 +255,9 @@ public final class Bridge implements AutoCloseable {
 
     static String usage() {
         return """
-            Usage: java -jar factory-io-bridge.jar [run] [--data <dir>] [--port <n>]
-                   java -jar factory-io-bridge.jar set-password [--data <dir>]
+            Usage: factory-io-bridge [run] [--data <dir>] [--port <n>]
+                   factory-io-bridge set-password [--data <dir>]
+            (or: java --enable-native-access=ALL-UNNAMED -cp "lib/*:drivers/*" com.toddysoft.factoryio.bridge.Bridge ...)
 
               --data <dir>  data directory with config.json, settings.json and drivers/ (default ./bridge-data)
               --port <n>    HTTP port (default from settings.json, 8085)

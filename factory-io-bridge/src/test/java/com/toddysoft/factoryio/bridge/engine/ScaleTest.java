@@ -83,7 +83,7 @@ class ScaleTest {
             }
         }
         bridge = Fixtures.startBridge(dir);
-        bridge.configService().replace(config, "scale test");
+        bridge.configService().replace(config, null, "scale test");
         for (ConnectionConfig c : connections) {
             Await.connected(bridge, c.id());
         }

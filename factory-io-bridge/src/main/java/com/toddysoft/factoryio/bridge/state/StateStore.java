@@ -69,8 +69,21 @@ public final class StateStore {
     }
 
     public void bridge(BridgeState state) {
-        bridge = state;
-        fire(new StateEvent("bridge", null, state));
+        updateBridge(old -> state);
+    }
+
+    /** Atomically updates the bridge state; fires an event only if it changed. */
+    public void updateBridge(UnaryOperator<BridgeState> update) {
+        BridgeState before;
+        BridgeState after;
+        synchronized (this) {
+            before = bridge;
+            after = update.apply(before);
+            bridge = after;
+        }
+        if (!after.equals(before)) {
+            fire(new StateEvent("bridge", null, after));
+        }
     }
 
     public void connection(ConnectionState state) {
@@ -78,8 +91,12 @@ public final class StateStore {
         fire(new StateEvent("connection", state.connectionId(), state));
     }
 
+    /** Sets the tag list of a connection; fires an event only if it changed. */
     public void tags(String connectionId, List<TagInfo> list) {
-        tags.put(connectionId, List.copyOf(list));
+        List<TagInfo> copy = List.copyOf(list);
+        if (copy.equals(tags.put(connectionId, copy))) {
+            return;
+        }
         fire(new StateEvent("tags", connectionId, Map.of("connectionId", connectionId, "tags", tags.get(connectionId))));
     }
 

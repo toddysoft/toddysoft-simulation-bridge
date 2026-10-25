@@ -253,7 +253,8 @@ function updateMappingValues(panel, m) {
 function mappingValuesText(m) {
     const s = m.state;
     return `source ${format(s.sourceValue)} → target ${format(s.targetValue)} · ${s.status}`
-        + (s.cause ? ` (${s.cause})` : '') + (s.lastTransfer ? ` · last ${new Date(s.lastTransfer).toLocaleTimeString()}` : '')
+        + (s.cause ? ` (${s.cause})` : '') + (s.since ? ` since ${new Date(s.since).toLocaleTimeString()}` : '')
+        + (s.lastTransfer ? ` · last ${new Date(s.lastTransfer).toLocaleTimeString()}` : '')
         + ` · ${s.transfers} transfers`;
 }
 
@@ -427,7 +428,9 @@ function renderConnectionDetails(panel, c) {
         + ` · poll ${c.pollIntervalMs} ms · ${c.tagCount} tags`;
     const error = document.createElement('div');
     error.className = 'row error';
-    error.textContent = c.state.error || '';
+    error.textContent = c.state.error
+        ? c.state.error + (c.state.nextAttempt ? ` · next attempt ${new Date(c.state.nextAttempt).toLocaleTimeString()}` : '')
+        : '';
     const edit = document.createElement('button');
     edit.textContent = 'Edit';
     edit.addEventListener('click', () => connectionDialog(c));

@@ -26,12 +26,19 @@ public final class Api {
     private Api() {
     }
 
-    public static void register(Server server, ConfigService config, Engine engine, StateStore state) {
+    /** @param auth the login check when remote access is enabled, else {@code null} */
+    public static void register(Server server, ConfigService config, Engine engine, StateStore state, Auth auth) {
+        if (auth != null) {
+            server.authenticator(auth);
+            new LoginApi(auth).register(server);
+        }
         StateApi stateApi = new StateApi(config, engine, state);
         stateApi.register(server);
         new EventsApi(state, stateApi).register(server);
         new ConnectionsApi(config, state).register(server);
         new MappingsApi(config, engine, state).register(server);
         new TagsApi(config, engine, state).register(server);
+        new ConfigApi(config, engine).register(server);
+        new BridgeApi(config, state).register(server);
     }
 }

@@ -19,12 +19,14 @@ package com.toddysoft.factoryio.bridge.web;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import com.sun.net.httpserver.HttpsConfigurator;
+import com.sun.net.httpserver.HttpsParameters;
 import com.sun.net.httpserver.HttpsServer;
 import com.toddysoft.factoryio.bridge.config.Json;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.net.ssl.SSLContext;
+import javax.net.ssl.SSLParameters;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetAddress;
@@ -89,7 +91,14 @@ public final class Server implements AutoCloseable {
         InetSocketAddress address = new InetSocketAddress(InetAddress.getByName(bind), port);
         if (tls != null) {
             HttpsServer httpsServer = HttpsServer.create(address, 0);
-            httpsServer.setHttpsConfigurator(new HttpsConfigurator(tls));
+            httpsServer.setHttpsConfigurator(new HttpsConfigurator(tls) {
+                @Override
+                public void configure(HttpsParameters params) {
+                    SSLParameters parameters = tls.getDefaultSSLParameters();
+                    parameters.setProtocols(new String[] {"TLSv1.3", "TLSv1.2"});
+                    params.setSSLParameters(parameters);
+                }
+            });
             server = httpsServer;
         } else {
             server = HttpServer.create(address, 0);

@@ -16,9 +16,12 @@
 
 package com.toddysoft.factoryio.bridge.model;
 
+import com.toddysoft.factoryio.bridge.transform.Parser;
+import com.toddysoft.factoryio.bridge.transform.TransformException;
+
 /**
  * Structural rules of a transformation (contracts/transformations.md); the expression itself is checked
- * by the transformation compiler.
+ * by the transformation compiler, except for its syntax.
  */
 public final class TransformationRules {
 
@@ -34,6 +37,13 @@ public final class TransformationRules {
         }
         if (t.isExpression() && t.expression().isBlank()) {
             throw ValidationException.invalid("the expression is empty");
+        }
+        if (t.isExpression()) {
+            try {
+                Parser.check(t.expression());
+            } catch (TransformException e) {
+                throw ValidationException.invalid("expression: " + e.getMessage());
+            }
         }
         if (t.scale() != null && t.scale().in1() == t.scale().in2()) {
             throw ValidationException.invalid("scaling needs two different input points (both are " + t.scale().in1() + ")");

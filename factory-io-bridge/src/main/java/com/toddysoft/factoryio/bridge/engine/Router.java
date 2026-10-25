@@ -20,6 +20,8 @@ import com.toddysoft.factoryio.bridge.model.MappingConfig;
 import com.toddysoft.factoryio.bridge.model.TagRef;
 import com.toddysoft.factoryio.bridge.state.MappingState;
 import com.toddysoft.factoryio.bridge.state.StateStore;
+import com.toddysoft.factoryio.bridge.transform.TransformException;
+import com.toddysoft.factoryio.bridge.transform.Transformations;
 import com.toddysoft.factoryio.bridge.values.Conversion;
 import org.apache.plc4x.java.api.types.PlcResponseCode;
 import org.apache.plc4x.java.api.types.PlcValueType;
@@ -58,6 +60,10 @@ final class Router {
     private final Map<String, Object> queued = new ConcurrentHashMap<>();
     /** Mappings whose source or connection failed; the next good value is propagated even if unchanged. */
     private final Set<String> needRefresh = ConcurrentHashMap.newKeySet();
+    /** Compiled transformations per mapping. */
+    private volatile Map<String, Transformations.Compiled> transformations = Map.of();
+    /** Per mapping: which limit applied to the value last queued, if any. */
+    private final Map<String, String> limited = new ConcurrentHashMap<>();
 
     Router(Engine engine, StateStore state) {
         this.engine = engine;
@@ -74,6 +80,13 @@ final class Router {
             sources.computeIfAbsent(m.source(), k -> new ArrayList<>()).add(m);
             ids.put(m.id(), m);
         }
+        Map<String, Transformations.Compiled> compiled = new HashMap<>();
+        for (MappingConfig m : mappings) {
+            if (m.transformation() != null) {
+                compiled.put(m.id(), Transformations.compile(m.transformation()));
+            }
+        }
+        transformations = Map.copyOf(compiled);
         bySource = Map.copyOf(sources);
         byId = Map.copyOf(ids);
         paused = nowPaused;
@@ -83,6 +96,7 @@ final class Router {
                 propagated.remove(id);
                 queued.remove(id);
                 needRefresh.remove(id);
+                limited.remove(id);
                 state.removeMapping(id);
             }
         }
@@ -135,11 +149,29 @@ final class Router {
 
     private void propagate(MappingConfig m, SourceValue value) {
         PlcValueType targetType = engine.typeOf(m.target()).orElse(null);
-        Conversion.Result result = Conversion.convert(value.plcValue(), targetType);
         propagated.put(m.id(), value);
+        Object input = value.plcValue();
+        String limit = null;
+        Transformations.Compiled transformation = transformations.get(m.id());
+        if (transformation != null) {
+            try {
+                Transformations.Outcome outcome = transformation.apply(value.object());
+                input = outcome.value();
+                limit = outcome.limited();
+            } catch (TransformException e) {
+                fail(m.id(), "transformation failed: " + e.getMessage());
+                return;
+            }
+        }
+        Conversion.Result result = Conversion.convert(input, targetType);
         if (!result.ok()) {
             fail(m.id(), "conversion failed: " + result.message());
             return;
+        }
+        if (limit != null) {
+            limited.put(m.id(), limit);
+        } else {
+            limited.remove(m.id());
         }
         queued.put(m.id(), result.value());
         engine.write(m.target(), result.value(), m.id());
@@ -151,10 +183,13 @@ final class Router {
             return;
         }
         if (code == PlcResponseCode.OK) {
-            state.updateMapping(mappingId, s -> s.transferred(plain(value), MappingState.Status.OK, null));
+            String limit = limited.get(mappingId);
+            state.updateMapping(mappingId, s -> s.transferred(plain(value),
+                limit != null ? MappingState.Status.LIMITED : MappingState.Status.OK, limit));
         } else {
             needRefresh.add(mappingId);
-            fail(mappingId, error != null ? "write failed: " + error : "write refused (" + code + ")");
+            fail(mappingId, error != null ? "write failed: " + error
+                : code == PlcResponseCode.NOT_FOUND ? "target not found" : "write refused (" + code + ")");
         }
     }
 

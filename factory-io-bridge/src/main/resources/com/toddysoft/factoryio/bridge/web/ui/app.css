@@ -116,3 +116,10 @@ p.error { color: var(--failing); margin: 4px 0; min-height: 1em; }
 .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #1d2330; color: #fff;
          padding: 8px 14px; border-radius: 6px; max-width: 80vw; }
 .toast.error { background: var(--failing); }
+
+/* Login page */
+body.login { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+.login-box { display: flex; flex-direction: column; gap: 12px; padding: 24px; min-width: 280px; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 8px; }
+.login-box h1 { font-size: 18px; margin: 0; }
+.login-box label { display: flex; flex-direction: column; gap: 4px; }

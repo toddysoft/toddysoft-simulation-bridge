@@ -24,4 +24,12 @@ package com.toddysoft.factoryio.bridge.state;
  * @param configError  why {@code config.json} could not be read (bridging is stopped), or {@code null}
  */
 public record BridgeState(boolean paused, Boolean sceneRunning, String configError) {
+
+    public BridgeState withPaused(boolean value) {
+        return new BridgeState(value, sceneRunning, configError);
+    }
+
+    public BridgeState withSceneRunning(Boolean value) {
+        return new BridgeState(paused, value, configError);
+    }
 }

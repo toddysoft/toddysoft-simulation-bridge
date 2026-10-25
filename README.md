@@ -14,6 +14,9 @@ Java access to [Factory I/O](https://factoryio.com)'s simulation I/O:
     engineio): the Factory I/O machine only, fastest.
 - **[factory-io-probe](factory-io-probe/README.md)**: one jar that checks whether both drivers see the
   running scene the same way, tests a write through each and times the Web API.
+- **[factory-io-bridge](factory-io-bridge/README.md)**: a service with a web UI that drives one scene
+  from several PLCs (any PLC4X driver): draw lines from tag to tag, optionally with scaling or an
+  expression; shipped as a zip by `factory-io-bridge-dist`.
 
 > **Unofficial.** Not affiliated with or endorsed by Real Games. The Engine I/O modules are an
 > independent Java port of the Engine I/O library from the
@@ -29,6 +32,8 @@ Java access to [Factory I/O](https://factoryio.com)'s simulation I/O:
 | `factory-io-web-driver` | [Apache 2.0](factory-io-web-driver/LICENSE) | PLC4X driver `factory-io-web` (Java 21+) |
 | `factory-io-shm-driver` | [Apache 2.0](factory-io-shm-driver/LICENSE) | PLC4X driver `factory-io-shm` (Java 22+, Windows) |
 | `factory-io-probe` | [Apache 2.0](factory-io-probe/LICENSE) | the probe; its jar bundles both licences and the NOTICE |
+| `factory-io-bridge` | [Apache 2.0](factory-io-bridge/LICENSE) | the multi-PLC bridge (Java 22+); depends on `plc4j-api` only |
+| `factory-io-bridge-dist` | [Apache 2.0](factory-io-bridge-dist/LICENSE) | the bridge's zip with drivers; bundles both licences and a NOTICE; not deployed |
 
 The Engine I/O modules (`factory-io-engineio`, `factory-io-engineio-demos`) are derived from the
 Factory I/O SDK and therefore Ms-PL; the other modules are written from scratch and Apache 2.0. The

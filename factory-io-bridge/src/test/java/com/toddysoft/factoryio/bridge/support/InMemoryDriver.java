@@ -72,7 +72,8 @@ import java.util.regex.Pattern;
 /**
  * A PLC4X driver for tests, protocol code {@code memory}: devices live in this JVM.
  *
- * <p>Connection string {@code memory://<device>?browse=true&subscribe=true&poll-ms=5}. Tag addresses
+ * <p>Connection string {@code memory://<device>?browse=true&subscribe=true&poll-ms=5} ({@code echo-error=true}:
+ * connecting fails with the connection string in the message). Tag addresses
  * are {@code <name>:<TYPE>}, e.g. {@code level:REAL}; any address exists (value 0/false/"") unless
  * the device marks it missing. Tests control and inspect a device through {@link #device(String)}:
  * values, read-only tags, refused writes, delays, failures, counters and write times.
@@ -239,6 +240,10 @@ public class InMemoryDriver extends DriverBase {
                 String[] kv = pair.split("=", 2);
                 params.put(kv[0], kv.length > 1 ? kv[1] : "");
             }
+        }
+        if ("true".equals(params.get("echo-error"))) {
+            // Like drivers that put the whole connection string, secrets included, into their errors.
+            throw new PlcConnectionException("cannot connect to " + connectionString);
         }
         return new MemoryConnection(device(uri.getHost()), !"false".equals(params.get("browse")),
             !"false".equals(params.get("subscribe")), Long.parseLong(params.getOrDefault("poll-ms", "5")));

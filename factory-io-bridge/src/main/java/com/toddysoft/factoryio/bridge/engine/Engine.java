@@ -23,11 +23,12 @@ import com.toddysoft.factoryio.bridge.model.MappingConfig;
 import com.toddysoft.factoryio.bridge.model.Role;
 import com.toddysoft.factoryio.bridge.model.TagRef;
 import com.toddysoft.factoryio.bridge.model.ValidationException;
-import com.toddysoft.factoryio.bridge.state.BridgeState;
 import com.toddysoft.factoryio.bridge.state.ConnectionState;
 import com.toddysoft.factoryio.bridge.state.StateStore;
 import com.toddysoft.factoryio.bridge.state.TagInfo;
+import com.toddysoft.factoryio.bridge.transform.Transformations;
 import com.toddysoft.factoryio.bridge.values.Conversion;
+import com.toddysoft.factoryio.bridge.values.TypeClass;
 import org.apache.plc4x.java.api.types.PlcValueType;
 
 import java.util.Collection;
@@ -98,7 +99,7 @@ public final class Engine implements AutoCloseable {
         for (Map.Entry<String, ConnectionWorker> entry : workers.entrySet()) {
             entry.getValue().sources(sources.getOrDefault(entry.getKey(), Set.of()));
         }
-        state.bridge(new BridgeState(next.paused(), state.bridge().sceneRunning(), state.bridge().configError()));
+        state.updateBridge(b -> b.withPaused(next.paused()));
     }
 
     private static boolean restartNeeded(ConnectionConfig a, ConnectionConfig b) {
@@ -197,11 +198,18 @@ public final class Engine implements AutoCloseable {
             .or(() -> typeOf(m.source())).orElse(null);
         PlcValueType targetType = targetTag.map(TagInfo::valueType).map(PlcValueType::valueOf)
             .or(() -> typeOf(m.target())).orElse(null);
-        if (m.transformation() == null) {
-            Conversion.compatible(sourceType, targetType).ifPresent(reason -> {
-                throw ValidationException.invalid(reason);
-            });
+        PlcValueType reaching = sourceType;
+        if (m.transformation() != null) {
+            // The transformation decides what reaches the conversion: a number (checked as LREAL) or a boolean.
+            reaching = switch (Transformations.validate(m.transformation(), TypeClass.of(sourceType))) {
+                case NUMBER -> PlcValueType.LREAL;
+                case BOOLEAN -> PlcValueType.BOOL;
+                case UNKNOWN -> null;
+            };
         }
+        Conversion.compatible(reaching, targetType).ifPresent(reason -> {
+            throw ValidationException.invalid(m.transformation() == null ? reason : "after the transformation: " + reason);
+        });
     }
 
     /** The tag if listed; refuses unlisted tags on connected connections. */
