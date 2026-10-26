@@ -23,7 +23,7 @@ libraries they need) are ToddySoft Connect, Copyright (c) 2024-2026 ToddySoft.
 They are not open source: they are licensed under the ToddySoft Proprietary
 License, which permits use only under a separate commercial agreement with
 ToddySoft (info@toddysoft.com). The drivers check their licence at run time.
-The licence text is META-INF/LICENSE in each driver jar.
+The licence text is META-INF/LICENSE in each of these jars.
 
 The driver jars contain relocated copies of third-party code, each under its
 own licence (see META-INF/NOTICE and META-INF/licenses/ in the jars):
