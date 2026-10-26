@@ -19,7 +19,8 @@ package com.toddysoft.factoryio.bridge.state;
 /**
  * A change of state, delivered to listeners (and from there to the UI's event stream).
  *
- * @param type    {@code bridge}, {@code connection}, {@code tags}, {@code mapping} or {@code config}
+ * @param type    {@code bridge}, {@code connection}, {@code tags}, {@code tagValue}, {@code mapping} or
+ *                {@code config}
  * @param id      the connection or mapping id, or {@code null}
  * @param payload the new state object, or {@code null} if it was removed
  */

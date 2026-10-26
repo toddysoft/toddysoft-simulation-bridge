@@ -50,7 +50,7 @@ export async function api(method, path, body) {
 /** Opens the event stream; calls handler(type, data) for every event. Reconnects by itself. */
 export function events(handler) {
     const source = new EventSource('/api/events', {withCredentials: true});
-    for (const type of ['snapshot', 'connection', 'tags', 'values', 'bridge', 'config']) {
+    for (const type of ['snapshot', 'connection', 'tags', 'values', 'tagValues', 'bridge', 'config']) {
         source.addEventListener(type, event => handler(type, JSON.parse(event.data)));
     }
     source.onerror = () => handler('disconnected', null);

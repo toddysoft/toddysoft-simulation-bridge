@@ -52,6 +52,7 @@ final class StateApi {
         body.put("bridge", state.bridge());
         body.put("connections", c.connections().stream().map(x -> Views.connection(x, state)).toList());
         body.put("mappings", c.mappings().stream().map(m -> Views.mapping(m, state)).toList());
+        body.put("tagValues", state.tagValues());
         return body;
     }
 

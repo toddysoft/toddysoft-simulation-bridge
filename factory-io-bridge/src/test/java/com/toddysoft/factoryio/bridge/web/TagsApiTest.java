@@ -129,6 +129,44 @@ class TagsApiTest {
     }
 
     @Test
+    void sceneTagValuesAreShownWithoutAMapping() throws Exception {
+        String level = sceneAddress("Level meter");
+        String fill = sceneAddress("Fill valve");
+        fake.setValue("Level meter", 3.5f);
+        fake.setValue("Fill valve", 2.25f);
+        Await.until("scene input value", () -> near(bridge.state().tagValues(scene).get(level), 3.5));
+        Await.until("scene output value", () -> near(bridge.state().tagValues(scene).get(fill), 2.25));
+        fake.setValue("Level meter", 4.5f);
+        Await.until("changed value", () -> near(bridge.state().tagValues(scene).get(level), 4.5));
+        JsonNode values = Await.json(api.get("/api/state")).get("tagValues");
+        assertEquals(4.5, values.get(scene).get(level).asDouble(), 1e-6, String.valueOf(values));
+        assertTrue(bridge.state().tagValues(plc).isEmpty(), "PLC tags are only read for mappings");
+    }
+
+    @Test
+    void sceneTagValuesAreStreamed() throws Exception {
+        String level = sceneAddress("Level meter");
+        try (com.toddysoft.factoryio.bridge.support.EventStream events =
+                 new com.toddysoft.factoryio.bridge.support.EventStream(bridge.uri())) {
+            events.await("snapshot", java.time.Duration.ofSeconds(5));
+            fake.setValue("Level meter", 7.25f);
+            com.toddysoft.factoryio.bridge.support.EventStream.Event event = events.await(e -> e.type().equals("tagValues")
+                && e.data().toString().contains("\"address\":\"" + level + "\",\"value\":7.25"),
+                java.time.Duration.ofSeconds(5));
+            assertTrue(event.data().isArray(), event.data().toString());
+        }
+    }
+
+    private String sceneAddress(String name) {
+        Await.until("scene tag " + name, () -> bridge.state().tags(scene).stream().anyMatch(t -> name.equals(t.name())));
+        return bridge.state().tags(scene).stream().filter(t -> name.equals(t.name())).findFirst().orElseThrow().address();
+    }
+
+    private static boolean near(Object value, double expected) {
+        return value instanceof Number n && Math.abs(n.doubleValue() - expected) < 1e-6;
+    }
+
+    @Test
     void filterAndPage() throws Exception {
         JsonNode all = Await.json(api.get("/api/connections/" + plc + "/tags"));
         assertEquals(1000, all.get("total").asInt());

@@ -46,7 +46,7 @@ function matches(tag, query) {
     return tag.address.toLowerCase().includes(q) || (tag.name || '').toLowerCase().includes(q);
 }
 
-/** Value shown next to a tag: from the mappings it is source or target of. */
+/** Value shown next to a tag: from the mappings it is source or target of, else as read for display. */
 function valueOf(store, connectionId, address) {
     for (const m of store.mappings.values()) {
         if (m.source.connectionId === connectionId && m.source.address === address) {
@@ -56,7 +56,7 @@ function valueOf(store, connectionId, address) {
             return m.state.targetValue;
         }
     }
-    return undefined;
+    return store.tagValues?.get(connectionId)?.get(address);
 }
 
 function mapped(store, connectionId, address) {

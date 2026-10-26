@@ -46,6 +46,8 @@ public final class StateStore {
     private final Map<String, ConnectionState> connections = new ConcurrentHashMap<>();
     private final Map<String, List<TagInfo>> tags = new ConcurrentHashMap<>();
     private final Map<String, MappingState> mappings = new ConcurrentHashMap<>();
+    /** Current values of tags that are read for display (the scene's tags): connection → address → value. */
+    private final Map<String, Map<String, Object>> tagValues = new ConcurrentHashMap<>();
     private final List<Consumer<StateEvent>> listeners = new CopyOnWriteArrayList<>();
 
     public Snapshot snapshot() {
@@ -62,6 +64,48 @@ public final class StateStore {
 
     public List<TagInfo> tags(String connectionId) {
         return tags.getOrDefault(connectionId, List.of());
+    }
+
+    /** The values read for display of a connection's tags (address → value); empty if none are read. */
+    public Map<String, Object> tagValues(String connectionId) {
+        Map<String, Object> values = tagValues.get(connectionId);
+        return values == null ? Map.of() : Map.copyOf(values);
+    }
+
+    /** All values read for display, by connection. */
+    public Map<String, Map<String, Object>> tagValues() {
+        Map<String, Map<String, Object>> all = new java.util.LinkedHashMap<>();
+        tagValues.forEach((id, values) -> all.put(id, Map.copyOf(values)));
+        return all;
+    }
+
+    /**
+     * Sets the value read for display of a tag ({@code null}: not readable now); fires a {@code tagValue}
+     * event only if it changed.
+     */
+    public void tagValue(String connectionId, String address, Object value) {
+        Map<String, Object> values = tagValues.computeIfAbsent(connectionId, k -> new ConcurrentHashMap<>());
+        Object before = value == null ? values.remove(address) : values.put(address, value);
+        if (java.util.Objects.equals(before, value)) {
+            return;
+        }
+        Map<String, Object> payload = new java.util.LinkedHashMap<>();
+        payload.put("connectionId", connectionId);
+        payload.put("address", address);
+        payload.put("value", value);
+        fire(new StateEvent("tagValue", connectionId + "|" + address, payload));
+    }
+
+    /** Forgets the display values of a connection's tags that are no longer read. */
+    public void retainTagValues(String connectionId, java.util.Set<String> addresses) {
+        Map<String, Object> values = tagValues.get(connectionId);
+        if (values != null) {
+            for (String address : List.copyOf(values.keySet())) {
+                if (!addresses.contains(address)) {
+                    tagValue(connectionId, address, null);
+                }
+            }
+        }
     }
 
     public Optional<MappingState> mapping(String id) {
@@ -103,6 +147,7 @@ public final class StateStore {
     public void removeConnection(String id) {
         connections.remove(id);
         tags.remove(id);
+        tagValues.remove(id);
         fire(new StateEvent("connection", id, null));
     }
 

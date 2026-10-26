@@ -92,6 +92,8 @@ final class ConnectionWorker implements AutoCloseable {
     private volatile List<String> addedTags;
     /** Elements the bridge lists for browsed arrays without element items: element address → element. */
     private volatile Map<String, Element> elements = Map.of();
+    /** Tags read only to show their values (the scene's readable tags); empty for PLC connections. */
+    private volatile Set<String> displayed = Set.of();
 
     // Worker-thread state.
     private PlcConnection connection;
@@ -204,14 +206,18 @@ final class ConnectionWorker implements AutoCloseable {
         commands.offer(Command.RELIST);
     }
 
-    /** The addresses this worker reads: the mapping sources plus the run-state tag. */
+    /** The addresses this worker reads: the mapping sources, the run-state tag and the tags shown with values. */
     private Set<String> readSet() {
         Set<String> wanted = sources;
-        if (runStateTag == null || wanted.contains(runStateTag)) {
+        Set<String> shown = displayed;
+        if ((runStateTag == null || wanted.contains(runStateTag)) && wanted.containsAll(shown)) {
             return wanted;
         }
         Set<String> all = new java.util.HashSet<>(wanted);
-        all.add(runStateTag);
+        if (runStateTag != null) {
+            all.add(runStateTag);
+        }
+        all.addAll(shown);
         return Set.copyOf(all);
     }
 
@@ -227,6 +233,7 @@ final class ConnectionWorker implements AutoCloseable {
         }
         disconnect();
         sceneRunning(null);
+        state.retainTagValues(config.id(), Set.of());
         if (wasRunning) {
             LOGGER.info("connection '{}' closed", config.name());
         }
@@ -507,6 +514,14 @@ final class ConnectionWorker implements AutoCloseable {
                 tags.put(address, new TagInfo(address, null, typeName(type), true, true, TagInfo.ADDED, null, false));
             }
         }
+        if (config.role() == Role.SCENE) {
+            Set<String> shown = new java.util.HashSet<>();
+            tags.values().stream().filter(TagInfo::readable).forEach(t -> shown.add(t.address()));
+            if (!shown.equals(displayed)) {
+                displayed = Set.copyOf(shown);
+                state.retainTagValues(config.id(), displayed);
+            }
+        }
         if (!found.equals(elements)) {
             elements = Map.copyOf(found);
             subscribed = Set.of(); // the arrays to subscribe to may have changed
@@ -572,11 +587,14 @@ final class ConnectionWorker implements AutoCloseable {
                 value = null;
             }
         }
+        if (displayed.contains(address)) {
+            state.tagValue(config.id(), address, code == PlcResponseCode.OK && value != null ? value.getObject() : null);
+        }
         if (address.equals(runStateTag)) {
             sceneRunning(code == PlcResponseCode.OK && value != null ? value.getBoolean() : null);
-            if (!sources.contains(address)) {
-                return;
-            }
+        }
+        if (!sources.contains(address)) {
+            return;
         }
         if (code == PlcResponseCode.OK && value != null) {
             if (value.getPlcValueType() != null && value.getPlcValueType() != PlcValueType.NULL) {
@@ -709,6 +727,7 @@ final class ConnectionWorker implements AutoCloseable {
     private void failed(String error) {
         disconnect();
         sceneRunning(null);
+        state.retainTagValues(config.id(), Set.of());
         failures++;
         Duration delay = backoff.delay(failures);
         nextAttempt = System.nanoTime() + delay.toNanos();

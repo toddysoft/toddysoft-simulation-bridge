@@ -38,8 +38,8 @@ import java.util.function.Consumer;
 /**
  * {@code GET /api/events}: the UI's live view as Server-Sent Events (research R1). Starts with a
  * {@code snapshot}; then {@code connection}, {@code tags}, {@code bridge} and {@code config} events as
- * they happen, and the changed mapping states as one {@code values} event every 250 ms (FR-017: at least
- * twice a second). One virtual thread per open window; a client that has gone away is noticed on the
+ * they happen, and the changed mapping states as one {@code values} event and the changed values of the
+ * tags read for display as one {@code tagValues} event every 250 ms (FR-017: at least twice a second). One virtual thread per open window; a client that has gone away is noticed on the
  * next write (at the latest the 15-second heartbeat) and its listener removed.
  */
 final class EventsApi {
@@ -83,9 +83,12 @@ final class EventsApi {
                     queue.drainTo(batch);
                 }
                 Map<String, Object> mappings = new LinkedHashMap<>();
+                Map<String, Object> tagValues = new LinkedHashMap<>();
                 Map<String, StateEvent> others = new LinkedHashMap<>();
                 for (StateEvent event : batch) {
-                    if (event.type().equals("mapping")) {
+                    if (event.type().equals("tagValue")) {
+                        tagValues.put(event.id(), event.payload());
+                    } else if (event.type().equals("mapping")) {
                         if (event.payload() instanceof MappingState m) {
                             mappings.put(event.id(), m);
                         } else {
@@ -101,6 +104,9 @@ final class EventsApi {
                 }
                 if (!mappings.isEmpty()) {
                     send(out, "values", new ArrayList<>(mappings.values()));
+                }
+                if (!tagValues.isEmpty()) {
+                    send(out, "tagValues", new ArrayList<>(tagValues.values()));
                 }
                 if (!batch.isEmpty()) {
                     lastWrite = System.currentTimeMillis();

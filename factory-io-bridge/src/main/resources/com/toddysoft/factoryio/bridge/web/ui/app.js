@@ -25,6 +25,7 @@ const store = {
     bridge: {paused: false},
     connections: new Map(),
     tags: new Map(),
+    tagValues: new Map(),    // connection id → Map(address → value), for tags read for display (the scene's)
     mappings: new Map(),
     selected: null,          // mapping id
     selectedConnection: null,
@@ -43,6 +44,8 @@ function applySnapshot(snapshot) {
     store.bridge = snapshot.bridge || {};
     store.connections = new Map(snapshot.connections.map(c => [c.id, c]));
     store.mappings = new Map(snapshot.mappings.map(m => [m.id, m]));
+    store.tagValues = new Map(Object.entries(snapshot.tagValues || {})
+        .map(([id, values]) => [id, new Map(Object.entries(values))]));
     for (const id of [...store.tags.keys()]) {
         if (!store.connections.has(id)) {
             store.tags.delete(id);
@@ -110,6 +113,19 @@ function onEvent(type, data) {
                 const m = store.mappings.get(state.mappingId);
                 if (m && !state.removed) {
                     m.state = state;
+                }
+            }
+            scheduleRender(false);
+            break;
+        case 'tagValues':
+            for (const {connectionId, address, value} of data) {
+                if (!store.tagValues.has(connectionId)) {
+                    store.tagValues.set(connectionId, new Map());
+                }
+                if (value === null || value === undefined) {
+                    store.tagValues.get(connectionId).delete(address);
+                } else {
+                    store.tagValues.get(connectionId).set(address, value);
                 }
             }
             scheduleRender(false);
