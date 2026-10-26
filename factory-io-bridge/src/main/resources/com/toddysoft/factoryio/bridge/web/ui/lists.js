@@ -69,24 +69,145 @@ function mapped(store, connectionId, address) {
     return false;
 }
 
-function tagRow(store, connection, tag, onDragStart) {
-    const row = el('div', 'tag');
+/** Value types that are no single value: a tag of such a type gets no connector. */
+const COMPOUND = new Set(['Struct', 'List']);
+
+function mappable(tag) {
+    return !COMPOUND.has(tag.valueType);
+}
+
+const INDENT = 14;
+
+function tagRow(store, connection, tag, label, depth, onDragStart) {
+    const row = el('div', 'row' + (mappable(tag) ? ' tag' : ''));
+    row.style.paddingLeft = (10 + depth * INDENT) + 'px';
     row.dataset.conn = connection.id;
     row.dataset.address = tag.address;
+    const text = el('span', 'label');
+    if (label) {
+        text.append(el('span', null, label + ' '));
+    }
+    text.append(el('span', 'address', tag.address + (tag.valueType ? ' · ' + tag.valueType : '')));
+    if (!mappable(tag)) {
+        row.title = 'a ' + tag.valueType + ' cannot be mapped as a whole';
+        row.append(text, el('span', 'value'), el('span', 'dot-space'));
+        return row;
+    }
     const dot = el('span', 'dot' + (mapped(store, connection.id, tag.address) ? ' mapped' : ''));
     dot.title = 'drag to another tag to create a mapping';
     dot.dataset.conn = connection.id;
     dot.dataset.address = tag.address;
     dot.addEventListener('pointerdown', event => onDragStart(event, connection, tag, dot));
-    const label = el('span', 'label');
-    if (tag.name) {
-        label.append(el('span', null, tag.name + ' '));
-    }
-    label.append(el('span', 'address', tag.address + (tag.valueType ? ' · ' + tag.valueType : '')));
     const value = el('span', 'value', format(valueOf(store, connection.id, tag.address)));
     value.dataset.valueFor = connection.id + '|' + tag.address;
-    row.append(label, value, dot);
+    row.append(text, value, dot);
     return row;
+}
+
+/**
+ * Builds the tag tree from the tags' browse paths. A node is a folder if it has children; a folder may
+ * have a tag of its own (a structure). Tags without a path (added by address) are top-level leaves.
+ */
+function tree(tags) {
+    const root = {children: new Map()};
+    for (const tag of tags) {
+        const path = tag.path && tag.path.length > 0 ? tag.path : null;
+        if (!path) {
+            root.children.set('\u0000' + tag.address, {name: tag.name, tag, children: new Map(), path: []});
+            continue;
+        }
+        let node = root;
+        for (let i = 0; i < path.length; i++) {
+            let child = node.children.get(path[i]);
+            if (!child) {
+                child = {name: path[i], children: new Map(), path: path.slice(0, i + 1)};
+                node.children.set(path[i], child);
+            }
+            node = child;
+        }
+        if (!node.tag) {
+            node.tag = tag;
+        } else {
+            // a second tag with the same path: listed next to the first
+            const parent = path.length === 1 ? root : find(root, path.slice(0, -1));
+            parent.children.set(path[path.length - 1] + '\u0000' + tag.address,
+                {name: path[path.length - 1], tag, children: new Map(), path});
+        }
+    }
+    return root;
+}
+
+function find(root, path) {
+    let node = root;
+    for (const name of path) {
+        node = node.children.get(name);
+    }
+    return node;
+}
+
+function countTags(node) {
+    let n = 0;
+    for (const child of node.children.values()) {
+        n += (child.tag ? 1 : 0) + countTags(child);
+    }
+    return n;
+}
+
+function containsMapped(store, connection, node) {
+    for (const child of node.children.values()) {
+        if ((child.tag && mapped(store, connection.id, child.tag.address)) || containsMapped(store, connection, child)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/** Appends a tree's nodes; folders are collapsed unless opened (or a search is active). */
+function renderTree(store, connection, node, depth, container, handlers, searching) {
+    for (const child of node.children.values()) {
+        if (child.children.size === 0) {
+            container.append(tagRow(store, connection, child.tag, child.name, depth, handlers.dragStart));
+            continue;
+        }
+        const key = connection.id + '|' + child.path.join('\u0001');
+        const open = searching || store.open.has(key);
+        const folder = el('div', 'folder' + (open ? '' : ' collapsed'));
+        const head = el('div', 'row folder-head');
+        head.style.paddingLeft = (10 + depth * INDENT) + 'px';
+        const text = el('span', 'label');
+        text.append(el('span', 'caret', open ? '▾' : '▸'), el('span', null, child.name + ' '));
+        const details = (child.tag ? child.tag.address + (child.tag.valueType ? ' · ' + child.tag.valueType : '') + ' · ' : '')
+            + countTags(child) + (countTags(child) === 1 ? ' tag' : ' tags');
+        text.append(el('span', 'address', details));
+        const marker = el('span', 'dot-space' + (!open && containsMapped(store, connection, child) ? ' mapped-inside' : ''));
+        head.append(text, el('span', 'value'), marker);
+        head.addEventListener('click', () => handlers.toggleFolder(key));
+        const children = el('div', 'folder-children');
+        if (open) {
+            renderTree(store, connection, child, depth + 1, children, handlers, searching);
+        } else {
+            // collapsed: only the connectors, so that mapping lines can end at the folder
+            for (const tag of hiddenMapped(store, connection, child)) {
+                const dot = el('span', 'dot');
+                dot.dataset.conn = connection.id;
+                dot.dataset.address = tag.address;
+                children.append(dot);
+            }
+        }
+        folder.append(head, children);
+        container.append(folder);
+    }
+}
+
+function hiddenMapped(store, connection, node) {
+    const found = [];
+    for (const child of node.children.values()) {
+        if (child.tag && mapped(store, connection.id, child.tag.address)) {
+            found.push(child.tag);
+        }
+        found.push(...hiddenMapped(store, connection, child));
+    }
+    return found;
 }
 
 /** Renders the left column (PLC connections). */
@@ -114,9 +235,8 @@ export function renderPlcs(store, container, handlers) {
             box.append(el('div', 'error-text', c.state.error));
         }
         const tags = el('div', 'tags');
-        for (const tag of (store.tags.get(c.id) || []).filter(t => matches(t, query))) {
-            tags.append(tagRow(store, c, tag, handlers.dragStart));
-        }
+        const matching = (store.tags.get(c.id) || []).filter(t => matches(t, query));
+        renderTree(store, c, tree(matching), 0, tags, handlers, !!query);
         const add = el('form', 'add-tag');
         const input = el('input');
         input.placeholder = 'add tag by address, e.g. %DB1.DBD0:REAL';
@@ -154,9 +274,7 @@ export function renderScene(store, container, title, handlers) {
     const tags = (store.tags.get(scene.id) || []).filter(t => matches(t, query));
     for (const [title, writable] of [['Inputs (sensors)', false], ['Outputs (actuators)', true]]) {
         container.append(el('div', 'group-title', title));
-        for (const tag of tags.filter(t => t.writable === writable)) {
-            container.append(tagRow(store, scene, tag, handlers.dragStart));
-        }
+        renderTree(store, scene, tree(tags.filter(t => t.writable === writable)), 0, container, handlers, !!query);
     }
 }
 

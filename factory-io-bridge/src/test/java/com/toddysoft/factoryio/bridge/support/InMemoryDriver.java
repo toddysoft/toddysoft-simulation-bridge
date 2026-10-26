@@ -441,15 +441,27 @@ public class InMemoryDriver extends DriverBase {
                 Map<String, PlcResponseCode> codes = new LinkedHashMap<>();
                 Map<String, List<PlcBrowseItem>> values = new LinkedHashMap<>();
                 for (String query : request.getQueryNames()) {
+                    // A name with a dot ("Motor.speed") is browsed as a container without a tag ("Motor"),
+                    // whose child ("speed") has the tag, as drivers such as S7 report a data block's members.
                     List<PlcBrowseItem> items = new ArrayList<>();
+                    Map<String, Map<String, PlcBrowseItem>> containers = new java.util.TreeMap<>();
                     device.types.forEach((name, type) -> {
                         if (!device.missing.contains(name)) {
-                            items.add(new DefaultPlcBrowseItem(new MemoryTag(name, type), name, true,
-                                !device.readOnly.contains(name),
+                            int dot = name.indexOf('.');
+                            PlcBrowseItem item = new DefaultPlcBrowseItem(new MemoryTag(name, type),
+                                dot < 0 ? name : name.substring(dot + 1), true, !device.readOnly.contains(name),
                                 Set.of(PlcSubscriptionType.CHANGE_OF_STATE, PlcSubscriptionType.CYCLIC), false,
-                                List.of(), Map.of(), Map.of()));
+                                List.of(), Map.of(), Map.of());
+                            if (dot < 0) {
+                                items.add(item);
+                            } else {
+                                containers.computeIfAbsent(name.substring(0, dot), k -> new java.util.TreeMap<>())
+                                    .put(item.getName(), item);
+                            }
                         }
                     });
+                    containers.forEach((name, children) -> items.add(new DefaultPlcBrowseItem(null, name, false,
+                        false, Set.of(), false, List.of(), children, Map.of())));
                     items.sort((a, b) -> a.getName().compareTo(b.getName()));
                     codes.put(query, PlcResponseCode.OK);
                     values.put(query, items);

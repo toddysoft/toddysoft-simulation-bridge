@@ -16,6 +16,8 @@
 
 package com.toddysoft.factoryio.bridge.state;
 
+import java.util.List;
+
 /**
  * A tag of a connection as the UI lists it.
  *
@@ -23,8 +25,15 @@ package com.toddysoft.factoryio.bridge.state;
  * @param name      browse name (scene: Factory I/O tag name), or {@code null}
  * @param valueType PLC4X value type name, or {@code null} if unknown
  * @param origin    {@code browsed} or {@code added}
+ * @param path      browse names from the top down to this tag (one name for a top-level tag), or {@code null} if
+ *                  not browsed
  */
-public record TagInfo(String address, String name, String valueType, boolean readable, boolean writable, String origin) {
+public record TagInfo(String address, String name, String valueType, boolean readable, boolean writable, String origin,
+                      List<String> path) {
+
+    public TagInfo {
+        path = path == null ? null : List.copyOf(path);
+    }
 
     public static final String BROWSED = "browsed";
     public static final String ADDED = "added";

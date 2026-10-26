@@ -379,6 +379,44 @@ final class ConnectionWorker implements AutoCloseable {
     // Tags
     // ---------------------------------------------------------------------------------------------
 
+    /** How deep {@link #browsed} follows children; deeper items are not listed. */
+    private static final int MAX_BROWSE_DEPTH = 32;
+
+    /**
+     * Lists a browsed item and its children. An item without a tag (a folder, a data block) is no tag itself,
+     * only its children are; a child is named by its path from the top ("Motor.speed").
+     */
+    private void browsed(PlcBrowseItem item, List<String> parent, Map<String, TagInfo> tags, int depth) {
+        List<String> path = new ArrayList<>(parent);
+        String name = item.getName();
+        String prefix = String.join(".", parent) + ".";
+        if (name != null && !parent.isEmpty() && name.startsWith(prefix)) {
+            // some drivers name children by their full path
+            name = name.substring(prefix.length());
+        }
+        if (name != null && !name.isEmpty()) {
+            path.add(name);
+        }
+        PlcTag tag = item.getTag();
+        if (tag != null && tag.getAddressString() != null) {
+            String address = tag.getAddressString();
+            PlcValueType type = tag.getPlcValueType();
+            if (type != null && type != PlcValueType.NULL) {
+                types.put(address, type);
+            }
+            tags.putIfAbsent(address, new TagInfo(address, path.isEmpty() ? null : String.join(".", path),
+                typeName(type), item.isReadable(), item.isWritable(), TagInfo.BROWSED, path.isEmpty() ? null : path));
+        }
+        Map<String, PlcBrowseItem> children = item.getChildren();
+        if (children != null && depth < MAX_BROWSE_DEPTH) {
+            for (PlcBrowseItem child : children.values()) {
+                if (child != null) {
+                    browsed(child, path, tags, depth + 1);
+                }
+            }
+        }
+    }
+
     private void listTags() {
         Map<String, TagInfo> tags = new LinkedHashMap<>();
         if (capabilities.browse() && config.browse()) {
@@ -387,13 +425,7 @@ final class ConnectionWorker implements AutoCloseable {
                     .build().execute().get(REQUEST_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
                 if (response.getResponseCode("all") == PlcResponseCode.OK) {
                     for (PlcBrowseItem item : response.getValues("all")) {
-                        String address = item.getTag().getAddressString();
-                        PlcValueType type = item.getTag().getPlcValueType();
-                        if (type != null && type != PlcValueType.NULL) {
-                            types.put(address, type);
-                        }
-                        tags.putIfAbsent(address, new TagInfo(address, item.getName(), typeName(type), item.isReadable(),
-                            item.isWritable(), TagInfo.BROWSED));
+                        browsed(item, List.of(), tags, 0);
                     }
                 } else {
                     LOGGER.warn("connection '{}': browsing answered {}", config.name(), response.getResponseCode("all"));
@@ -411,7 +443,7 @@ final class ConnectionWorker implements AutoCloseable {
                 if (type != null && type != PlcValueType.NULL) {
                     types.put(address, type);
                 }
-                tags.put(address, new TagInfo(address, null, typeName(type), true, true, TagInfo.ADDED));
+                tags.put(address, new TagInfo(address, null, typeName(type), true, true, TagInfo.ADDED, null));
             }
         }
         state.tags(config.id(), new ArrayList<>(tags.values()));

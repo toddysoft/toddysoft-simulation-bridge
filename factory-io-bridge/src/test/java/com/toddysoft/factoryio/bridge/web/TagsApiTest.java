@@ -112,6 +112,23 @@ class TagsApiTest {
     }
 
     @Test
+    void nestedBrowseItemsAreListedByTheirPath() throws Exception {
+        InMemoryDriver.device("tags").define("Motor.speed", PlcValueType.REAL).define("Motor.on", PlcValueType.BOOL);
+        assertEquals(204, api.post("/api/connections/" + plc + "/browse", null).statusCode());
+        Await.until("nested tags after re-browse", () -> bridge.state().tags(plc).stream()
+            .anyMatch(t -> t.address().equals("Motor.speed:REAL") && "Motor.speed".equals(t.name())));
+        assertTrue(bridge.state().tags(plc).stream().anyMatch(t -> t.address().equals("Motor.on:BOOL")));
+        assertTrue(bridge.state().tags(plc).stream().anyMatch(t -> t.address().equals("tag0001:DINT")),
+            "the other tags are still listed");
+        assertTrue(bridge.state().tags(plc).stream().noneMatch(t -> "Motor".equals(t.name())),
+            "a container without a tag is not a tag");
+        JsonNode speed = Await.json(api.get("/api/connections/" + plc + "/tags?query=motor.speed")).get("tags").get(0);
+        assertEquals("[\"Motor\",\"speed\"]", speed.get("path").toString(), "the UI builds its tree from the path");
+        JsonNode top = Await.json(api.get("/api/connections/" + plc + "/tags?query=tag0001")).get("tags").get(0);
+        assertEquals("[\"tag0001\"]", top.get("path").toString());
+    }
+
+    @Test
     void filterAndPage() throws Exception {
         JsonNode all = Await.json(api.get("/api/connections/" + plc + "/tags"));
         assertEquals(1000, all.get("total").asInt());

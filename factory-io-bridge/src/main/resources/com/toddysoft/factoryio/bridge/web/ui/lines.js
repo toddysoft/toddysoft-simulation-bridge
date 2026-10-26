@@ -29,10 +29,14 @@ function anchor(dots, svgRect, connectionId, address, column) {
     const listRect = list.getBoundingClientRect();
     const columnRect = column.getBoundingClientRect();
     const edgeX = column.id === 'plc-column' ? columnRect.right - svgRect.left : columnRect.left - svgRect.left;
-    if (!dot || dot.offsetParent === null) {
+    let target = dot;
+    if (target && target.offsetParent === null) {
+        target = folderMarker(target);
+    }
+    if (!target) {
         return {x: edgeX, y: listRect.top - svgRect.top + 8, hidden: true};
     }
-    const r = dot.getBoundingClientRect();
+    const r = target.getBoundingClientRect();
     let y = r.top + r.height / 2;
     let hidden = false;
     if (y < listRect.top) {
@@ -45,6 +49,17 @@ function anchor(dots, svgRect, connectionId, address, column) {
     return {x: hidden ? edgeX : r.left + r.width / 2 - svgRect.left, y: y - svgRect.top, hidden};
 }
 
+/** The marker of the outermost visible collapsed folder that hides a connector, or null. */
+function folderMarker(dot) {
+    for (let folder = dot.closest('.folder.collapsed'); folder; folder = folder.parentElement.closest('.folder.collapsed')) {
+        const marker = folder.querySelector(':scope > .folder-head > .dot-space');
+        if (marker && marker.offsetParent !== null) {
+            return marker;
+        }
+    }
+    return null;
+}
+
 function curve(a, b, plcToPlc) {
     if (plcToPlc) {
         const bulge = 60 + Math.min(80, Math.abs(b.y - a.y) / 4);
@@ -52,6 +67,31 @@ function curve(a, b, plcToPlc) {
     }
     const dx = (b.x - a.x) / 2;
     return `M ${a.x} ${a.y} C ${a.x + dx} ${a.y}, ${b.x - dx} ${b.y}, ${b.x} ${b.y}`;
+}
+
+/** The directions data can flow in, by source and target role. */
+const FLOWS = {'plc-scene': 'PLC → scene', 'scene-plc': 'scene → PLC', 'plc-plc': 'PLC → PLC'};
+
+/** Arrowheads per line colour; the tip stops short of the line's end so the target's connector stays visible. */
+function arrowheads() {
+    const defs = document.createElementNS(SVG, 'defs');
+    for (const colour of [...Object.keys(FLOWS), 'failing', 'limited']) {
+        const marker = document.createElementNS(SVG, 'marker');
+        marker.setAttribute('id', 'arrow-' + colour);
+        marker.setAttribute('class', colour);
+        marker.setAttribute('viewBox', '0 0 10 10');
+        marker.setAttribute('refX', '17');
+        marker.setAttribute('refY', '5');
+        marker.setAttribute('markerWidth', '10');
+        marker.setAttribute('markerHeight', '10');
+        marker.setAttribute('markerUnits', 'userSpaceOnUse');
+        marker.setAttribute('orient', 'auto');
+        const head = document.createElementNS(SVG, 'polygon');
+        head.setAttribute('points', '0,0 10,5 0,10 2,5');
+        marker.append(head);
+        defs.append(marker);
+    }
+    return defs;
 }
 
 /** Draws all mapping lines. */
@@ -71,7 +111,7 @@ export function drawLines(store, svg, onSelect) {
         }
     };
     const keep = svg.querySelector('path.drag');
-    svg.replaceChildren();
+    svg.replaceChildren(arrowheads());
     if (keep) {
         svg.append(keep);
     }
@@ -88,9 +128,13 @@ export function drawLines(store, svg, onSelect) {
         const path = document.createElementNS(SVG, 'path');
         path.setAttribute('d', curve(a, b, source.role === 'plc' && target.role === 'plc'));
         const status = (m.enabled === false ? 'DISABLED' : m.state.status).toLowerCase();
-        path.setAttribute('class', status + (store.selected === m.id ? ' selected' : ''));
+        const flow = source.role + '-' + target.role;
+        path.setAttribute('class', `${flow} ${status}` + (store.selected === m.id ? ' selected' : ''));
+        // a problem colours the line and its arrowhead; otherwise the colour says which way data flows
+        const colour = status === 'failing' || status === 'limited' ? status : flow;
+        path.setAttribute('marker-end', `url(#arrow-${colour})`);
         const title = document.createElementNS(SVG, 'title');
-        title.textContent = `${m.source.address} → ${m.target.address}: ${m.state.status}`
+        title.textContent = `${FLOWS[flow]}: ${m.source.address} → ${m.target.address}: ${m.state.status}`
             + (m.state.cause ? ` (${m.state.cause})` : '');
         path.append(title);
         // A wide invisible stroke makes the line easy to hit; lines are redrawn with every value batch,

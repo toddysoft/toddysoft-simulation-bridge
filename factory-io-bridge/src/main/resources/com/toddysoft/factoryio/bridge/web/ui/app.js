@@ -29,6 +29,7 @@ const store = {
     selected: null,          // mapping id
     selectedConnection: null,
     collapsed: new Set(),
+    open: new Set(),         // opened tag folders: connection id | path
     search: {plc: '', scene: ''},
 };
 
@@ -144,6 +145,14 @@ const handlers = {
             store.collapsed.delete(id);
         } else {
             store.collapsed.add(id);
+        }
+        render();
+    },
+    toggleFolder: key => {
+        if (store.open.has(key)) {
+            store.open.delete(key);
+        } else {
+            store.open.add(key);
         }
         render();
     },
