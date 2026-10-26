@@ -82,8 +82,8 @@ function arrowheads() {
         marker.setAttribute('viewBox', '0 0 10 10');
         marker.setAttribute('refX', '17');
         marker.setAttribute('refY', '5');
-        marker.setAttribute('markerWidth', '10');
-        marker.setAttribute('markerHeight', '10');
+        marker.setAttribute('markerWidth', '13');
+        marker.setAttribute('markerHeight', '13');
         marker.setAttribute('markerUnits', 'userSpaceOnUse');
         marker.setAttribute('orient', 'auto');
         const head = document.createElementNS(SVG, 'polygon');
