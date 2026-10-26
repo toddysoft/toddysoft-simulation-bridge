@@ -18,12 +18,12 @@ package com.toddysoft.factoryio.bridge.engine;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Pending writes of one connection: the latest value per target address (FR-013). A new value replaces a
  * pending one, so a slow target is always written its most recent value last and memory stays bounded;
- * {@link #drain()} takes everything pending for one batched write request (FR-014). Thread-safe.
+ * {@link #drain()} takes everything pending for one batched write request (FR-014); {@link #putAll} adds
+ * values that changed together so that no drain splits them. Thread-safe.
  */
 final class WriteQueue {
 
@@ -31,29 +31,29 @@ final class WriteQueue {
     record Pending(Object value, String mappingId) {
     }
 
-    private final Map<String, Pending> pending = new ConcurrentHashMap<>();
+    private final Map<String, Pending> pending = new LinkedHashMap<>();
 
-    void put(String address, Object value, String mappingId) {
+    synchronized void put(String address, Object value, String mappingId) {
         pending.put(address, new Pending(value, mappingId));
     }
 
-    boolean isEmpty() {
+    /** Adds several writes at once (address → pending): a concurrent {@link #drain()} takes all or none. */
+    synchronized void putAll(Map<String, Pending> writes) {
+        pending.putAll(writes);
+    }
+
+    synchronized boolean isEmpty() {
         return pending.isEmpty();
     }
 
-    /** Removes and returns all pending writes (address → pending), in no particular order. */
-    Map<String, Pending> drain() {
-        Map<String, Pending> batch = new LinkedHashMap<>();
-        for (String address : pending.keySet()) {
-            Pending p = pending.remove(address);
-            if (p != null) {
-                batch.put(address, p);
-            }
-        }
+    /** Removes and returns all pending writes (address → pending), in the order they were first queued. */
+    synchronized Map<String, Pending> drain() {
+        Map<String, Pending> batch = new LinkedHashMap<>(pending);
+        pending.clear();
         return batch;
     }
 
-    void clear() {
+    synchronized void clear() {
         pending.clear();
     }
 }

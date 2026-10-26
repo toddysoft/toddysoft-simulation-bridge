@@ -149,6 +149,12 @@ final class ConnectionWorker implements AutoCloseable {
         wake();
     }
 
+    /** Queues writes that belong together (address → pending), so that they go out in one request. */
+    void writeAll(Map<String, WriteQueue.Pending> batch) {
+        writes.putAll(batch);
+        wake();
+    }
+
     /** The value type of an address, if known (browsed, parsed or read). */
     Optional<PlcValueType> type(String address) {
         PlcValueType type = types.get(address);
@@ -433,13 +439,15 @@ final class ConnectionWorker implements AutoCloseable {
         }
         // Only a good value shows the endpoint is alive: drivers such as factory-io-web answer every tag
         // with an error code when the server is gone, and then the idle ping must find out.
-        for (String address : addresses) {
-            PlcResponseCode code = response.getResponseCode(address);
-            if (code == PlcResponseCode.OK) {
-                lastActivity = System.nanoTime();
+        router.together(() -> {
+            for (String address : addresses) {
+                PlcResponseCode code = response.getResponseCode(address);
+                if (code == PlcResponseCode.OK) {
+                    lastActivity = System.nanoTime();
+                }
+                deliver(address, code, code == PlcResponseCode.OK ? response.getPlcValue(address) : null, force);
             }
-            deliver(address, code, code == PlcResponseCode.OK ? response.getPlcValue(address) : null, force);
-        }
+        });
     }
 
     private void deliver(String address, PlcResponseCode code, org.apache.plc4x.java.api.value.PlcValue value,
@@ -503,12 +511,14 @@ final class ConnectionWorker implements AutoCloseable {
         if (!running) {
             return;
         }
-        for (String address : event.getTagNames()) {
-            if (sources.contains(address) || address.equals(runStateTag)) {
-                PlcResponseCode code = event.getResponseCode(address);
-                deliver(address, code, code == PlcResponseCode.OK ? event.getPlcValue(address) : null, false);
+        router.together(() -> {
+            for (String address : event.getTagNames()) {
+                if (sources.contains(address) || address.equals(runStateTag)) {
+                    PlcResponseCode code = event.getResponseCode(address);
+                    deliver(address, code, code == PlcResponseCode.OK ? event.getPlcValue(address) : null, false);
+                }
             }
-        }
+        });
     }
 
     // ---------------------------------------------------------------------------------------------

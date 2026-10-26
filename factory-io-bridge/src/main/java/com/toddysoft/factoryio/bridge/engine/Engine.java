@@ -135,6 +135,13 @@ public final class Engine implements AutoCloseable {
         }
     }
 
+    void writeAll(String connectionId, Map<String, WriteQueue.Pending> batch) {
+        ConnectionWorker worker = workers.get(connectionId);
+        if (worker != null) {
+            worker.writeAll(batch);
+        }
+    }
+
     void refresh(String connectionId, Collection<String> addresses) {
         ConnectionWorker worker = workers.get(connectionId);
         if (worker != null) {

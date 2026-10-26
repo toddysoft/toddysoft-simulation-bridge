@@ -31,6 +31,7 @@ import org.slf4j.LoggerFactory;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -64,6 +65,8 @@ final class Router {
     private volatile Map<String, Transformations.Compiled> transformations = Map.of();
     /** Per mapping: which limit applied to the value last queued, if any. */
     private final Map<String, String> limited = new ConcurrentHashMap<>();
+    /** Writes collected on this thread by {@link #together}: target connection → address → pending. */
+    private final ThreadLocal<Map<String, Map<String, WriteQueue.Pending>>> collecting = new ThreadLocal<>();
 
     Router(Engine engine, StateStore state) {
         this.engine = engine;
@@ -130,6 +133,27 @@ final class Router {
         return result;
     }
 
+    /**
+     * Runs {@code deliveries} (calls of {@link #source} for values read or reported together) and then queues
+     * the writes they caused, per target connection at once, so that they share one write request (FR-014).
+     */
+    void together(Runnable deliveries) {
+        if (collecting.get() != null) {
+            deliveries.run();
+            return;
+        }
+        Map<String, Map<String, WriteQueue.Pending>> writes = new LinkedHashMap<>();
+        collecting.set(writes);
+        try {
+            deliveries.run();
+        } finally {
+            collecting.remove();
+            for (Map.Entry<String, Map<String, WriteQueue.Pending>> entry : writes.entrySet()) {
+                engine.writeAll(entry.getKey(), entry.getValue());
+            }
+        }
+    }
+
     /** A source value arrived; {@code force} propagates it even if unchanged (initial and refresh reads). */
     void source(String connectionId, String address, SourceValue value, boolean force) {
         TagRef ref = new TagRef(connectionId, address);
@@ -174,7 +198,13 @@ final class Router {
             limited.remove(m.id());
         }
         queued.put(m.id(), result.value());
-        engine.write(m.target(), result.value(), m.id());
+        Map<String, Map<String, WriteQueue.Pending>> writes = collecting.get();
+        if (writes != null) {
+            writes.computeIfAbsent(m.target().connectionId(), k -> new LinkedHashMap<>())
+                .put(m.target().address(), new WriteQueue.Pending(result.value(), m.id()));
+        } else {
+            engine.write(m.target(), result.value(), m.id());
+        }
     }
 
     /** The result of writing a mapping's value. */
