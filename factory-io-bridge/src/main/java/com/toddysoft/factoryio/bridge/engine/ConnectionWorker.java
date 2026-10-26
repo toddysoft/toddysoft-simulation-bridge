@@ -33,10 +33,12 @@ import org.apache.plc4x.java.api.messages.PlcSubscriptionResponse;
 import org.apache.plc4x.java.api.messages.PlcWriteRequest;
 import org.apache.plc4x.java.api.messages.PlcWriteResponse;
 import org.apache.plc4x.java.api.metadata.PlcConnectionMetadata;
+import org.apache.plc4x.java.api.model.ArrayInfo;
 import org.apache.plc4x.java.api.model.PlcSubscriptionHandle;
 import org.apache.plc4x.java.api.model.PlcTag;
 import org.apache.plc4x.java.api.types.PlcResponseCode;
 import org.apache.plc4x.java.api.types.PlcValueType;
+import org.apache.plc4x.java.api.value.PlcValue;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -88,6 +90,8 @@ final class ConnectionWorker implements AutoCloseable {
     private volatile boolean running = true;
     private volatile Set<String> sources = Set.of();
     private volatile List<String> addedTags;
+    /** Elements the bridge lists for browsed arrays without element items: element address → element. */
+    private volatile Map<String, Element> elements = Map.of();
 
     // Worker-thread state.
     private PlcConnection connection;
@@ -381,12 +385,25 @@ final class ConnectionWorker implements AutoCloseable {
 
     /** How deep {@link #browsed} follows children; deeper items are not listed. */
     private static final int MAX_BROWSE_DEPTH = 32;
+    /** Arrays with more elements than this get no element tags (they would swamp the list). */
+    private static final int MAX_ARRAY_ELEMENTS = 1024;
+
+    /**
+     * An element of a browsed array, read out of the array's value. PLC4X has no driver-neutral address
+     * for an element, so the bridge cannot write one; drivers that can list their elements as items.
+     *
+     * @param array  the array's address
+     * @param offset the element's position in the array's value (index minus lower bound)
+     */
+    private record Element(String array, int offset) {
+    }
 
     /**
      * Lists a browsed item and its children. An item without a tag (a folder, a data block) is no tag itself,
      * only its children are; a child is named by its path from the top ("Motor.speed").
      */
-    private void browsed(PlcBrowseItem item, List<String> parent, Map<String, TagInfo> tags, int depth) {
+    private void browsed(PlcBrowseItem item, List<String> parent, Map<String, TagInfo> tags,
+                         Map<String, Element> found, int depth) {
         List<String> path = new ArrayList<>(parent);
         String name = item.getName();
         String prefix = String.join(".", parent) + ".";
@@ -405,27 +422,71 @@ final class ConnectionWorker implements AutoCloseable {
                 types.put(address, type);
             }
             tags.putIfAbsent(address, new TagInfo(address, path.isEmpty() ? null : String.join(".", path),
-                typeName(type), item.isReadable(), item.isWritable(), TagInfo.BROWSED, path.isEmpty() ? null : path));
+                typeName(type), item.isReadable(), item.isWritable(), TagInfo.BROWSED, path.isEmpty() ? null : path,
+                item.isArray() || !tag.getArrayInfo().isEmpty()));
+            if (item.getChildren() == null || item.getChildren().isEmpty()) {
+                elements(item, tag, path, tags, found);
+            }
         }
         Map<String, PlcBrowseItem> children = item.getChildren();
         if (children != null && depth < MAX_BROWSE_DEPTH) {
             for (PlcBrowseItem child : children.values()) {
                 if (child != null) {
-                    browsed(child, path, tags, depth + 1);
+                    browsed(child, path, tags, found, depth + 1);
                 }
             }
         }
     }
 
+    /**
+     * Lists the elements of a one-dimensional array that the driver lists without element items, as
+     * {@code <array address>[i]}, read-only.
+     */
+    private void elements(PlcBrowseItem item, PlcTag tag, List<String> path, Map<String, TagInfo> tags,
+                          Map<String, Element> found) {
+        List<ArrayInfo> dimensions = item.getArrayInformation();
+        if (dimensions == null || dimensions.isEmpty()) {
+            dimensions = tag.getArrayInfo();
+        }
+        if (dimensions == null || dimensions.size() != 1 || path.isEmpty()) {
+            return;
+        }
+        ArrayInfo info = dimensions.get(0);
+        int lower = info.getLowerBound();
+        int upper = info.getUpperBound();
+        if (upper < lower || (long) upper - lower + 1 > MAX_ARRAY_ELEMENTS) {
+            return;
+        }
+        String address = tag.getAddressString();
+        PlcValueType type = tag.getPlcValueType();
+        String elementType = type == PlcValueType.List || type == PlcValueType.Struct ? null : typeName(type);
+        String name = String.join(".", path);
+        for (int i = lower; i <= upper; i++) {
+            String element = address + "[" + i + "]";
+            if (tags.containsKey(element)) {
+                continue;
+            }
+            List<String> elementPath = new ArrayList<>(path);
+            elementPath.add("[" + i + "]");
+            if (elementType != null) {
+                types.put(element, type);
+            }
+            found.put(element, new Element(address, i - lower));
+            tags.put(element, new TagInfo(element, name + "[" + i + "]", elementType, item.isReadable(), false,
+                TagInfo.BROWSED, elementPath, false));
+        }
+    }
+
     private void listTags() {
         Map<String, TagInfo> tags = new LinkedHashMap<>();
+        Map<String, Element> found = new LinkedHashMap<>();
         if (capabilities.browse() && config.browse()) {
             try {
                 PlcBrowseResponse response = connection.browseRequestBuilder().addQuery("all", config.browseQuery())
                     .build().execute().get(REQUEST_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
                 if (response.getResponseCode("all") == PlcResponseCode.OK) {
                     for (PlcBrowseItem item : response.getValues("all")) {
-                        browsed(item, List.of(), tags, 0);
+                        browsed(item, List.of(), tags, found, 0);
                     }
                 } else {
                     LOGGER.warn("connection '{}': browsing answered {}", config.name(), response.getResponseCode("all"));
@@ -443,10 +504,25 @@ final class ConnectionWorker implements AutoCloseable {
                 if (type != null && type != PlcValueType.NULL) {
                     types.put(address, type);
                 }
-                tags.put(address, new TagInfo(address, null, typeName(type), true, true, TagInfo.ADDED, null));
+                tags.put(address, new TagInfo(address, null, typeName(type), true, true, TagInfo.ADDED, null, false));
             }
         }
+        if (!found.equals(elements)) {
+            elements = Map.copyOf(found);
+            subscribed = Set.of(); // the arrays to subscribe to may have changed
+        }
         state.tags(config.id(), new ArrayList<>(tags.values()));
+    }
+
+    /** The addresses to ask the driver for (an element's array), each with the addresses it serves. */
+    private Map<String, List<String>> physical(Collection<String> addresses) {
+        Map<String, Element> known = elements;
+        Map<String, List<String>> physical = new LinkedHashMap<>();
+        for (String address : addresses) {
+            Element element = known.get(address);
+            physical.computeIfAbsent(element == null ? address : element.array(), k -> new ArrayList<>()).add(address);
+        }
+        return physical;
     }
 
     private static String typeName(PlcValueType type) {
@@ -458,8 +534,9 @@ final class ConnectionWorker implements AutoCloseable {
     // ---------------------------------------------------------------------------------------------
 
     private void read(Collection<String> addresses, boolean force) {
+        Map<String, List<String>> physical = physical(addresses);
         PlcReadRequest.Builder builder = connection.readRequestBuilder();
-        for (String address : addresses) {
+        for (String address : physical.keySet()) {
             builder.addTagAddress(address, address);
         }
         PlcReadResponse response;
@@ -472,18 +549,29 @@ final class ConnectionWorker implements AutoCloseable {
         // Only a good value shows the endpoint is alive: drivers such as factory-io-web answer every tag
         // with an error code when the server is gone, and then the idle ping must find out.
         router.together(() -> {
-            for (String address : addresses) {
-                PlcResponseCode code = response.getResponseCode(address);
+            for (Map.Entry<String, List<String>> entry : physical.entrySet()) {
+                PlcResponseCode code = response.getResponseCode(entry.getKey());
                 if (code == PlcResponseCode.OK) {
                     lastActivity = System.nanoTime();
                 }
-                deliver(address, code, code == PlcResponseCode.OK ? response.getPlcValue(address) : null, force);
+                PlcValue value = code == PlcResponseCode.OK ? response.getPlcValue(entry.getKey()) : null;
+                for (String address : entry.getValue()) {
+                    deliver(address, code, value, force);
+                }
             }
         });
     }
 
-    private void deliver(String address, PlcResponseCode code, org.apache.plc4x.java.api.value.PlcValue value,
-                         boolean force) {
+    private void deliver(String address, PlcResponseCode code, PlcValue value, boolean force) {
+        Element element = elements.get(address);
+        if (element != null && code == PlcResponseCode.OK && value != null) {
+            if (value.isList() && element.offset() < value.getLength()) {
+                value = value.getIndex(element.offset());
+            } else {
+                code = PlcResponseCode.INVALID_ADDRESS;
+                value = null;
+            }
+        }
         if (address.equals(runStateTag)) {
             sceneRunning(code == PlcResponseCode.OK && value != null ? value.getBoolean() : null);
             if (!sources.contains(address)) {
@@ -514,8 +602,9 @@ final class ConnectionWorker implements AutoCloseable {
         if (wanted.isEmpty()) {
             return;
         }
+        Map<String, List<String>> physical = physical(wanted);
         PlcSubscriptionRequest.Builder builder = connection.subscriptionRequestBuilder();
-        for (String address : wanted) {
+        for (String address : physical.keySet()) {
             builder.addChangeOfStateTagAddress(address, address);
         }
         builder.setConsumer(this::event);
@@ -523,11 +612,12 @@ final class ConnectionWorker implements AutoCloseable {
             PlcSubscriptionResponse response = builder.build().execute()
                 .get(REQUEST_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
             List<PlcSubscriptionHandle> list = new ArrayList<>();
-            for (String address : wanted) {
-                if (response.getResponseCode(address) == PlcResponseCode.OK) {
-                    list.add(response.getSubscriptionHandle(address));
+            for (Map.Entry<String, List<String>> entry : physical.entrySet()) {
+                PlcResponseCode code = response.getResponseCode(entry.getKey());
+                if (code == PlcResponseCode.OK) {
+                    list.add(response.getSubscriptionHandle(entry.getKey()));
                 } else {
-                    router.sourceFailed(config.id(), address, response.getResponseCode(address));
+                    entry.getValue().forEach(address -> router.sourceFailed(config.id(), address, code));
                 }
             }
             handles = list;
@@ -543,11 +633,13 @@ final class ConnectionWorker implements AutoCloseable {
         if (!running) {
             return;
         }
+        Map<String, List<String>> physical = physical(readSet());
         router.together(() -> {
-            for (String address : event.getTagNames()) {
-                if (sources.contains(address) || address.equals(runStateTag)) {
-                    PlcResponseCode code = event.getResponseCode(address);
-                    deliver(address, code, code == PlcResponseCode.OK ? event.getPlcValue(address) : null, false);
+            for (String name : event.getTagNames()) {
+                PlcResponseCode code = event.getResponseCode(name);
+                PlcValue value = code == PlcResponseCode.OK ? event.getPlcValue(name) : null;
+                for (String address : physical.getOrDefault(name, List.of())) {
+                    deliver(address, code, value, false);
                 }
             }
         });
@@ -559,6 +651,15 @@ final class ConnectionWorker implements AutoCloseable {
 
     private void flushWrites() {
         Map<String, WriteQueue.Pending> batch = writes.drain();
+        Map<String, Element> known = elements;
+        batch.entrySet().removeIf(entry -> {
+            if (!known.containsKey(entry.getKey())) {
+                return false;
+            }
+            router.written(entry.getValue().mappingId(), entry.getValue().value(), PlcResponseCode.INVALID_ADDRESS,
+                "an element of an array cannot be written on its own");
+            return true;
+        });
         if (batch.isEmpty()) {
             return;
         }

@@ -27,9 +27,10 @@ import java.util.List;
  * @param origin    {@code browsed} or {@code added}
  * @param path      browse names from the top down to this tag (one name for a top-level tag), or {@code null} if
  *                  not browsed
+ * @param array     browsed as an array: the UI offers its elements (if listed) instead of the array
  */
 public record TagInfo(String address, String name, String valueType, boolean readable, boolean writable, String origin,
-                      List<String> path) {
+                      List<String> path, boolean array) {
 
     public TagInfo {
         path = path == null ? null : List.copyOf(path);

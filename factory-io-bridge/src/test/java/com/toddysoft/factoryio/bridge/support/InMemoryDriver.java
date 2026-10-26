@@ -42,6 +42,7 @@ import org.apache.plc4x.java.spi.config.Configuration;
 import org.apache.plc4x.java.spi.drivers.ConnectionBase;
 import org.apache.plc4x.java.spi.drivers.DriverBase;
 import org.apache.plc4x.java.spi.drivers.messages.DefaultPlcBrowseItem;
+import org.apache.plc4x.java.spi.drivers.model.DefaultArrayInfo;
 import org.apache.plc4x.java.spi.drivers.messages.DefaultPlcBrowseResponse;
 import org.apache.plc4x.java.spi.drivers.messages.DefaultPlcPingResponse;
 import org.apache.plc4x.java.spi.drivers.messages.DefaultPlcReadResponse;
@@ -51,6 +52,7 @@ import org.apache.plc4x.java.spi.drivers.messages.items.PlcResponseItem;
 import org.apache.plc4x.java.spi.drivers.tags.PlcTagHandler;
 import org.apache.plc4x.java.spi.transports.api.TransportInstance;
 import org.apache.plc4x.java.spi.values.DefaultPlcValueHandler;
+import org.apache.plc4x.java.spi.values.PlcList;
 import org.apache.plc4x.java.spi.values.PlcValueHandler;
 import org.apache.plc4x.java.utils.auditlog.api.AuditLog;
 import org.apache.plc4x.java.utils.subscriptionemulation.PollingSubscriptionConnectionBase;
@@ -98,6 +100,8 @@ public class InMemoryDriver extends DriverBase {
         final Map<String, PlcValue> values = new ConcurrentHashMap<>();
         final Map<String, PlcValueType> types = new ConcurrentHashMap<>();
         final Map<String, Long> writtenAt = new ConcurrentHashMap<>();
+        /** Array tags: name → number of elements (browsed with bounds 0 … size - 1, no element items). */
+        final Map<String, Integer> arrays = new ConcurrentHashMap<>();
         public final Set<String> readOnly = ConcurrentHashMap.newKeySet();
         public final Set<String> refuseWrites = ConcurrentHashMap.newKeySet();
         public final Set<String> missing = ConcurrentHashMap.newKeySet();
@@ -120,6 +124,25 @@ public class InMemoryDriver extends DriverBase {
             types.put(tagName, type);
             values.putIfAbsent(tagName, zero(new MemoryTag(tagName, type)));
             return this;
+        }
+
+        /** Declares an array tag of that element type (for browsing); its value is a list of zeros. */
+        public Device defineArray(String tagName, PlcValueType type, int size) {
+            types.put(tagName, type);
+            arrays.put(tagName, size);
+            MemoryTag tag = new MemoryTag(tagName, type);
+            values.put(tagName, new PlcList(java.util.Collections.nCopies(size, zero(tag))));
+            return this;
+        }
+
+        /** Sets an array's elements as the PLC program would. */
+        public void setArray(String tagName, Object... elements) {
+            MemoryTag tag = new MemoryTag(tagName, types.get(tagName));
+            List<PlcValue> list = new ArrayList<>();
+            for (Object element : elements) {
+                list.add(DefaultPlcValueHandler.of(tag, element));
+            }
+            values.put(tagName, new PlcList(list));
         }
 
         /** Sets a value as the PLC program would. */
@@ -448,10 +471,12 @@ public class InMemoryDriver extends DriverBase {
                     device.types.forEach((name, type) -> {
                         if (!device.missing.contains(name)) {
                             int dot = name.indexOf('.');
+                            Integer size = device.arrays.get(name);
                             PlcBrowseItem item = new DefaultPlcBrowseItem(new MemoryTag(name, type),
                                 dot < 0 ? name : name.substring(dot + 1), true, !device.readOnly.contains(name),
-                                Set.of(PlcSubscriptionType.CHANGE_OF_STATE, PlcSubscriptionType.CYCLIC), false,
-                                List.of(), Map.of(), Map.of());
+                                Set.of(PlcSubscriptionType.CHANGE_OF_STATE, PlcSubscriptionType.CYCLIC), size != null,
+                                size == null ? List.of() : List.of(new DefaultArrayInfo(0, size - 1)), Map.of(),
+                                Map.of());
                             if (dot < 0) {
                                 items.add(item);
                             } else {

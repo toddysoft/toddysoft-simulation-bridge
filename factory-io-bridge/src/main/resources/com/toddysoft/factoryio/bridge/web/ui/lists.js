@@ -69,11 +69,11 @@ function mapped(store, connectionId, address) {
     return false;
 }
 
-/** Value types that are no single value: a tag of such a type gets no connector. */
+/** Value types that are no single value: a tag of such a type, or an array, gets no connector. */
 const COMPOUND = new Set(['Struct', 'List']);
 
 function mappable(tag) {
-    return !COMPOUND.has(tag.valueType);
+    return !tag.array && !COMPOUND.has(tag.valueType);
 }
 
 const INDENT = 14;
@@ -89,7 +89,7 @@ function tagRow(store, connection, tag, label, depth, onDragStart) {
     }
     text.append(el('span', 'address', tag.address + (tag.valueType ? ' · ' + tag.valueType : '')));
     if (!mappable(tag)) {
-        row.title = 'a ' + tag.valueType + ' cannot be mapped as a whole';
+        row.title = (tag.array ? 'an array' : 'a ' + tag.valueType) + ' cannot be mapped as a whole';
         row.append(text, el('span', 'value'), el('span', 'dot-space'));
         return row;
     }
