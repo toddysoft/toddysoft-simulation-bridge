@@ -40,3 +40,4 @@ build/
 ### Build ###
 *.class
 dependency-reduced-pom.xml
+/.idea/
