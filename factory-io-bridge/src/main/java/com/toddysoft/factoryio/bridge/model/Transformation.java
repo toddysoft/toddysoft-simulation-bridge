@@ -20,7 +20,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 /**
- * A mapping's optional transformation (contracts/transformations.md): either an {@code expression}, or
+ * A mapping's optional transformation: either an {@code expression}, or
  * the structured steps {@code offset}, {@code scale}, {@code round}, {@code invert}; then optional
  * {@code limits}. Unset parts are {@code null}.
  */

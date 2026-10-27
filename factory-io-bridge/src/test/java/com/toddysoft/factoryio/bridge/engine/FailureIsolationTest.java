@@ -35,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** A failing connection only affects its own mappings and recovers by itself (spec US2 2, SC-004). */
+/** A failing connection only affects its own mappings and recovers by itself. */
 class FailureIsolationTest {
 
     @TempDir

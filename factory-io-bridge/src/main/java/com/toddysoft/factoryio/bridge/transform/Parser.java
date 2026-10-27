@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Recursive-descent parser for the grammar of contracts/transformations.md. */
+/** Recursive-descent parser for transformation expressions (see the bridge README). */
 public final class Parser {
 
     /** Longest expression accepted. */

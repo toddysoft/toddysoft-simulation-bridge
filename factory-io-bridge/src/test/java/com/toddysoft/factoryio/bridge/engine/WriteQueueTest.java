@@ -32,7 +32,7 @@ import java.time.Duration;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Coalescing writes: the last value always arrives, changes travel together, failures stay local (FR-013/014, SC-003). */
+/** Coalescing writes: the last value always arrives, changes travel together, failures stay local. */
 class WriteQueueTest {
 
     @TempDir

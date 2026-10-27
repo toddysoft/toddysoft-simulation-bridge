@@ -7,10 +7,10 @@ included in this repository; everything here is a description in our own words.
 
 ## Kernel objects
 
-| Object       | Name                           | Notes                                       |
-|--------------|--------------------------------|---------------------------------------------|
+| Object       | Name                           | Notes                                        |
+|--------------|--------------------------------|----------------------------------------------|
 | File mapping | `EngineIO.MemoryMappedFile.ID` | pagefile-backed, read/write, 1,297,152 bytes |
-| Mutex        | `EngineIO.Mutex.ID`            | not initially owned                         |
+| Mutex        | `EngineIO.Mutex.ID`            | not initially owned                          |
 
 - Neither name has a `Global\` or `Local\` prefix, so both live in the **session-local** namespace.
   A client must run in the same Windows session as Factory I/O (a Windows service in session 0
@@ -71,8 +71,8 @@ Used for every point's name and for string values.
 | Offset | Size | Content                                                                 |
 |--------|------|-------------------------------------------------------------------------|
 | +0     | 1    | payload length in **bytes** of UTF-16LE text, capped at 128 (0 = empty) |
-| +1     | 8    | unsigned 64-bit hash of the full string (0 for empty)                    |
-| +9     | 128  | UTF-16LE payload                                                         |
+| +1     | 8    | unsigned 64-bit hash of the full string (0 for empty)                   |
+| +9     | 128  | UTF-16LE payload                                                        |
 
 - Maximum length: 64 UTF-16 code units (128 bytes).
 - Hash, computed over the UTF-16 code units `c` of the string with 64-bit wrap-around:
@@ -139,8 +139,7 @@ names and values to empty/zero in shared memory.
 Factory I/O's Web API (used by the `factory-io-web` PLC4X driver) reports the same input and output
 points of type bit, int and float, with the same addresses as this layout (checked for the Filling
 Tank scene; the reserved points appear as tags named e.g. `FACTORY I/O (Running)`). It has no
-Memories and none of the other types. The observed wire format is recorded in the spec's
-"Web API Contract" ([specs/enforced/002-factory-io-drivers/spec.md](../specs/enforced/002-factory-io-drivers/spec.md)).
+Memories and none of the other types.
 
 ## Measured behaviour
 
@@ -151,11 +150,11 @@ every 580–700 ms. Real Games recommends about 60 FPS for stable physics.
 
 ### Test setup (2026-10-23/24)
 
-| Machine        | Details                                                                                       |
-|----------------|-----------------------------------------------------------------------------------------------|
-| Parallels VM   | Windows on ARM in Parallels (Apple Silicon) with 3D acceleration; Factory I/O runs smoothly, x64 emulated; native ARM64 JVM (Microsoft Build of OpenJDK 25.0.4.1) |
-| Intel VM       | Windows x64 VM on Proxmox (Intel), no GPU passthrough, ~2 FPS ("Low performance")             |
-| First run      | Machine not recorded (the first `rate` run, "Buffer Vel." scene)                               |
+| Machine      | Details                                                                                                                                                           |
+|--------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Parallels VM | Windows on ARM in Parallels (Apple Silicon) with 3D acceleration; Factory I/O runs smoothly, x64 emulated; native ARM64 JVM (Microsoft Build of OpenJDK 25.0.4.1) |
+| Intel VM     | Windows x64 VM on Proxmox (Intel), no GPU passthrough, ~2 FPS ("Low performance")                                                                                 |
+| First run    | Machine not recorded (the first `rate` run, "Buffer Vel." scene)                                                                                                  |
 
 Java 25, Factory I/O trial, driver set to **None** in all scenes. `./mvnw verify`, including the
 Windows-only tests, passes on both the Intel VM (x64) and the Parallels VM (ARM64).
@@ -192,15 +191,15 @@ opened (by hand in Factory I/O): "Level meter" (inputs float 0) changed 1,365 ti
 Times in µs. "Hold" is how long our `update()` holds the mutex (writing dirty points and copying and
 diffing all 1,297,152 bytes); "wait" is how long it waited to get the mutex.
 
-| Machine  | Polls/s | Wait p50 | Wait p99 | Wait max | Hold p50 | Hold p99 | Hold max |
-|----------|--------:|---------:|---------:|---------:|---------:|---------:|---------:|
-| First run |  1,000 |      0.4 |      6.4 |  243,377 |     31.4 |    3,065 |  268,589 |
-| Parallels VM, scene running | 1,000 | 0.6 | 63.6 | 855 | 28.5 | 123 | 1,869 |
-| Intel VM |   1,000 |      0.5 |      6.7 |   19,335 |     31.6 |      111 |   26,152 |
-| Intel VM |   1,000 |      0.5 |      7.4 |   31,746 |     32.6 |      147 |   32,269 |
-| Intel VM |  10,000 |      0.4 |      1.3 |   13,181 |     31.0 |       55 |   33,439 |
-| Intel VM, Factory I/O idle | 10,000 | 0.4 | 1.3 | 14,167 | 31.1 | 55 | 92,731 |
-| Intel VM |  10,000 |      0.4 |      1.3 |   25,476 |     31.0 |       56 |   36,170 |
+| Machine                     | Polls/s | Wait p50 | Wait p99 | Wait max | Hold p50 | Hold p99 | Hold max |
+|-----------------------------|--------:|---------:|---------:|---------:|---------:|---------:|---------:|
+| First run                   |   1,000 |      0.4 |      6.4 |  243,377 |     31.4 |    3,065 |  268,589 |
+| Parallels VM, scene running |   1,000 |      0.6 |     63.6 |      855 |     28.5 |      123 |    1,869 |
+| Intel VM                    |   1,000 |      0.5 |      6.7 |   19,335 |     31.6 |      111 |   26,152 |
+| Intel VM                    |   1,000 |      0.5 |      7.4 |   31,746 |     32.6 |      147 |   32,269 |
+| Intel VM                    |  10,000 |      0.4 |      1.3 |   13,181 |     31.0 |       55 |   33,439 |
+| Intel VM, Factory I/O idle  |  10,000 |      0.4 |      1.3 |   14,167 |     31.1 |       55 |   92,731 |
+| Intel VM                    |  10,000 |      0.4 |      1.3 |   25,476 |     31.0 |       56 |   36,170 |
 
 No timeouts and no abandoned mutex in any run.
 
@@ -208,7 +207,7 @@ No timeouts and no abandoned mutex in any run.
   tens of ms) come from the VM descheduling the thread. On the Parallels VM the maximum hold was only
   1.9 ms; its higher wait p99 (64 µs) is the real contention with a Factory I/O exchanging 60 times a
   second.
-- The hold p99 stays well under the 0.5 ms target of SC-003 on all machines except the first run.
+- The hold p99 stays well under the 0.5 ms target on all machines except the first run.
 - The share of time a client holds the mutex is poll rate × hold time: about 3 % at 1 kHz, but
   **31 % at 10 kHz**, during which Factory I/O has to wait. Clients should poll at a few hundred Hz
   at most.

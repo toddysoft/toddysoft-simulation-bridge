@@ -27,7 +27,7 @@ import com.toddysoft.factoryio.bridge.state.StateStore;
 
 import java.util.Map;
 
-/** Adding and removing tags by address, re-browsing, reading one value (contracts/http-api.md). */
+/** Adding and removing tags by address, re-browsing, reading one value. */
 final class TagsApi {
 
     private final ConfigService config;

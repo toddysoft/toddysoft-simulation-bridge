@@ -38,7 +38,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Carries source values along the mappings (research R4): for each mapping of a changed source it applies
+ * Carries source values along the mappings: for each mapping of a changed source it applies
  * the transformation and the type conversion and queues the result at the target's connection. Keeps the
  * mapping states. Thread-safe: values arrive from the workers' threads and the drivers' subscription
  * threads.
@@ -135,7 +135,7 @@ final class Router {
 
     /**
      * Runs {@code deliveries} (calls of {@link #source} for values read or reported together) and then queues
-     * the writes they caused, per target connection at once, so that they share one write request (FR-014).
+     * the writes they caused, per target connection at once, so that they share one write request.
      */
     void together(Runnable deliveries) {
         if (collecting.get() != null) {

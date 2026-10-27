@@ -36,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The cases of the Web API driver's ReadWriteTest, against simulated shared memory (spec US2). */
+/** The cases of the Web API driver's ReadWriteTest, against simulated shared memory. */
 class ReadWriteTest {
 
     private ShmFixture fixture;

@@ -41,7 +41,7 @@
     </licenses>
 
     <dependencies>
-        <!-- Constitution VII: the only PLC4X artifact the bridge's code uses. -->
+        <!-- The only PLC4X artifact the bridge's code uses. -->
         <dependency>
             <groupId>org.apache.plc4x</groupId>
             <artifactId>plc4j-api</artifactId>
@@ -73,8 +73,8 @@
             <artifactId>slf4j-simple</artifactId>
             <scope>test</scope>
         </dependency>
-        <!-- PLCs in tests: PLC4X's simulated driver and an in-memory test driver built on the SPI
-             (research R10); test scope only. -->
+        <!-- PLCs in tests: PLC4X's simulated driver and an in-memory test driver built on the SPI;
+             test scope only. -->
         <dependency>
             <groupId>org.apache.plc4x</groupId>
             <artifactId>plc4j-driver-simulated</artifactId>
@@ -181,7 +181,7 @@
                         </goals>
                         <configuration>
                             <rules>
-                                <!-- Constitution VII: no driver and no SPI at compile or run time;
+                                <!-- No driver and no SPI at compile or run time;
                                      drivers are found at runtime. Test scope stays allowed. -->
                                 <bannedDependencies>
                                     <excludes>
@@ -192,7 +192,7 @@
                                         <exclude>com.toddysoft.factoryio:*-driver:*:*:compile</exclude>
                                         <exclude>com.toddysoft.factoryio:*-driver:*:*:runtime</exclude>
                                     </excludes>
-                                    <message>factory-io-bridge must not depend on a PLC4X driver or the SPI outside test scope (constitution VII).</message>
+                                    <message>factory-io-bridge must not depend on a PLC4X driver or the SPI outside test scope.</message>
                                 </bannedDependencies>
                             </rules>
                         </configuration>

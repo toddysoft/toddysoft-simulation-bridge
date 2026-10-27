@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Spec user story 5: force, release and fault injection through the tag option {@code {mode: ...}}.
+ * Force, release and fault injection through the tag option {@code {mode: ...}}.
  * The fake answers like Factory I/O did on 2026-10-25: release takes ids and releases a force only;
  * always-on/always-off take a boolean switching the fault on or off.
  */

@@ -39,7 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Spec user story 3 for the shared-memory driver (the cases of the Web API driver's test). */
+/** Subscriptions for the shared-memory driver (the cases of the Web API driver's test). */
 class SubscriptionTest {
 
     private static final Duration WAIT = Duration.ofSeconds(3);

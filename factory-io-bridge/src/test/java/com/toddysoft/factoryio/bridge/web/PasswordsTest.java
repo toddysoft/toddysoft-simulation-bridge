@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The password of the one account (FR-024a): PBKDF2 hash, verification, the set-password command. */
+/** The password of the one account: PBKDF2 hash, verification, the set-password command. */
 class PasswordsTest {
 
     @TempDir

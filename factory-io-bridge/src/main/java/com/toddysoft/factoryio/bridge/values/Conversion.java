@@ -24,7 +24,7 @@ import java.math.BigInteger;
 import java.util.Optional;
 
 /**
- * Lossless conversion of values between PLC4X value types (spec FR-011, research R5): booleans to
+ * Lossless conversion of values between PLC4X value types: booleans to
  * booleans; integers to integers and floating point; floating point to integers only for whole numbers;
  * every number only if it fits the target's range; text to text; other types only to the same type.
  * Nothing is clamped, rounded or truncated.

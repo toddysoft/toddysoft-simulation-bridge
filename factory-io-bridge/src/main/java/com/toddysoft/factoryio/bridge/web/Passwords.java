@@ -24,7 +24,7 @@ import java.util.Arrays;
 import java.util.Base64;
 
 /**
- * Password hashes for the one account (research R8, FR-024a): PBKDF2 with HMAC-SHA256, 600,000
+ * Password hashes for the one account: PBKDF2 with HMAC-SHA256, 600,000
  * iterations, a random 16-byte salt, stored as {@code pbkdf2-sha256$<iterations>$<salt>$<hash>} (Base64).
  * Verification compares in constant time. Stateless and thread-safe.
  */

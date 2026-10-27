@@ -20,7 +20,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 /**
- * Server and access settings ({@code settings.json}, never exported; contracts/config-format.md).
+ * Server and access settings ({@code settings.json}, never exported).
  */
 @JsonInclude(JsonInclude.Include.ALWAYS)
 public record Settings(Http http, Remote remote, Tls tls, Auth auth) {

@@ -36,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The connections, tags, mappings, drivers and state endpoints of contracts/http-api.md. */
+/** The connections, tags, mappings, drivers and state endpoints of the HTTP API. */
 class ApiConnectionsMappingsTest {
 
     @TempDir

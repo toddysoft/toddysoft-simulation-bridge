@@ -17,7 +17,7 @@ package com.toddysoft.factoryio.bridge.transform;
 
 import com.toddysoft.factoryio.bridge.model.Transformation;
 
-/** The structured steps offset, scale, round and invert, in that order (contracts/transformations.md). */
+/** The structured steps offset, scale, round and invert, in that order. */
 final class Structured {
 
     private Structured() {

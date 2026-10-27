@@ -36,11 +36,11 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 /**
- * {@code GET /api/events}: the UI's live view as Server-Sent Events (research R1). Starts with a
+ * {@code GET /api/events}: the UI's live view as Server-Sent Events. Starts with a
  * {@code snapshot}; then {@code connection}, {@code tags}, {@code bridge} and {@code config} events as
  * they happen, and the changed mapping states as one {@code values} event and the changed values of the
- * tags read for display as one {@code tagValues} event every 250 ms (FR-017: at least twice a second). One virtual thread per open window; a client that has gone away is noticed on the
- * next write (at the latest the 15-second heartbeat) and its listener removed.
+ * tags read for display as one {@code tagValues} event every 250 ms. One virtual
+ * thread per open window; a client that has gone away is noticed on the next write (at the latest the 15-second heartbeat) and its listener removed.
  */
 final class EventsApi {
 

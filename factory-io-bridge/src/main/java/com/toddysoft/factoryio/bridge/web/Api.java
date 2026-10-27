@@ -20,7 +20,7 @@ import com.toddysoft.factoryio.bridge.config.ConfigService;
 import com.toddysoft.factoryio.bridge.engine.Engine;
 import com.toddysoft.factoryio.bridge.state.StateStore;
 
-/** Registers all API endpoints of contracts/http-api.md on the server. */
+/** Registers all endpoints of the HTTP API on the server. */
 public final class Api {
 
     private Api() {

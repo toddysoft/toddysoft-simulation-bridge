@@ -41,7 +41,7 @@ export function confirm(title, body) {
     });
 }
 
-// How the scene is reached. The bridge itself only sees a connection string (constitution VII); the
+// How the scene is reached. The bridge itself only sees a connection string; the
 // dialog builds the two Factory I/O forms and recognises them again when editing. Anything else is
 // "other", entered as it is.
 const SHM = 'factory-io-shm';

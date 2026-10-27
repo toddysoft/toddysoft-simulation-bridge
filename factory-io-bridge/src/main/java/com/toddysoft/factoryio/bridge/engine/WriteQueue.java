@@ -20,9 +20,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Pending writes of one connection: the latest value per target address (FR-013). A new value replaces a
+ * Pending writes of one connection: the latest value per target address. A new value replaces a
  * pending one, so a slow target is always written its most recent value last and memory stays bounded;
- * {@link #drain()} takes everything pending for one batched write request (FR-014); {@link #putAll} adds
+ * {@link #drain()} takes everything pending for one batched write request; {@link #putAll} adds
  * values that changed together so that no drain splits them. Thread-safe.
  */
 final class WriteQueue {

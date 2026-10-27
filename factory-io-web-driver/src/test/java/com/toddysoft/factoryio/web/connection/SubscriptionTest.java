@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Spec user story 3 for the Web API driver. */
+/** Subscriptions for the Web API driver. */
 class SubscriptionTest {
 
     private static final Duration WAIT = Duration.ofSeconds(3);

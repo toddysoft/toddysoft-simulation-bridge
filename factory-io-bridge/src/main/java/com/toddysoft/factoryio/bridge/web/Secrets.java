@@ -22,7 +22,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Masks the secret parts of connection strings for the UI and logs (FR-004): query parameters whose name
+ * Masks the secret parts of connection strings for the UI and logs: query parameters whose name
  * contains {@code password}, {@code passwd}, {@code pwd}, {@code secret}, {@code token} or {@code key}, and
  * the password in {@code user:password@} user information.
  */

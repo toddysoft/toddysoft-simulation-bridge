@@ -33,7 +33,7 @@ import java.time.Duration;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Spec user story 6: the configuration survives restarts and is on disk before a change is confirmed. */
+/** The configuration survives restarts and is on disk before a change is confirmed. */
 class RestartTest {
 
     @TempDir

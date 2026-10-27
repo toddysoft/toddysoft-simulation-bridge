@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Rules of data-model.md for connections, tags and mappings (structure only; runtime rules are the engine's). */
+/** Configuration rules for connections, tags and mappings (structure only; runtime rules are the engine's). */
 class ModelTest {
 
     private static ConnectionConfig plc(String name) {

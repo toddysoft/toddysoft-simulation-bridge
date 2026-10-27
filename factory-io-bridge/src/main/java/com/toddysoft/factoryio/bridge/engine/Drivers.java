@@ -36,8 +36,8 @@ import java.util.stream.Stream;
 
 /**
  * The installed PLC4X drivers: those on the bridge's class path plus every jar in the drivers
- * directory (research R3). Connections are opened only through PLC4X's driver manager, by connection
- * string (constitution VII). Thread-safe.
+ * directory. Connections are opened only through PLC4X's driver manager, by connection
+ * string; the bridge has no driver-specific code. Thread-safe.
  */
 public final class Drivers implements AutoCloseable {
 

@@ -19,8 +19,8 @@ package com.toddysoft.factoryio.bridge.engine;
 import java.time.Duration;
 
 /**
- * Reconnect delays: start, doubled per failure, capped (research R4: 1 s doubling up to 10 s, so that a
- * restart resumes within SC-007's 30 s).
+ * Reconnect delays: start, doubled per failure, capped (1 s doubling up to 10 s, so that a
+ * restarted endpoint is used again within 30 s).
  */
 public record Backoff(Duration initial, Duration max) {
 

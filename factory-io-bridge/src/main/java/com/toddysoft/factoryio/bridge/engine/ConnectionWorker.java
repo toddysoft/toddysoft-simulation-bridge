@@ -59,7 +59,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 /**
- * Owns one PLC4X connection (research R4): connects and reconnects with back-off, browses, reads its
+ * Owns one PLC4X connection: connects and reconnects with back-off, browses, reads its
  * source tags (change-of-state subscription plus a verification read once per second, or polling), and
  * writes its target tags from a coalescing {@link WriteQueue}. All PLC4X calls of the connection happen on
  * this worker's platform thread; the other methods only hand over work and are thread-safe.
@@ -70,7 +70,7 @@ final class ConnectionWorker implements AutoCloseable {
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(5);
     private static final Duration VERIFY_INTERVAL = Duration.ofSeconds(1);
     private static final Duration IDLE_PING = Duration.ofSeconds(2);
-    /** The scene's tags are listed again this often, so renamed, added and removed tags show (FR-008a). */
+    /** The scene's tags are listed again this often, so renamed, added and removed tags show. */
     private static final Duration SCENE_RELIST = Duration.ofSeconds(5);
     private static final Object WAKE = new Object();
 

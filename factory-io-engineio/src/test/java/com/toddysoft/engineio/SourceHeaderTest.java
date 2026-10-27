@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
-/** Every Java source file carries the Ms-PL / Real Games attribution header (constitution: Licensing). */
+/** Every Java source file carries the Ms-PL / Real Games attribution header. */
 class SourceHeaderTest {
 
     private static final String HEADER = """

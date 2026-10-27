@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Research R5 / spec FR-011: lossless conversion only, no clamping, no rounding. */
+/** Lossless conversion only, no clamping, no rounding. */
 class ConversionTest {
 
     @Test

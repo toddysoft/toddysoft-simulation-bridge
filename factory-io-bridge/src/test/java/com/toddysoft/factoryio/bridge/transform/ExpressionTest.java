@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The expression form of contracts/transformations.md. */
+/** The expression form of transformations. */
 class ExpressionTest {
 
     private static Object eval(String expression, Object x) {

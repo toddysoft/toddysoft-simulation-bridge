@@ -37,7 +37,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Spec user story 4 for the shared-memory driver. */
+/** Browsing with the shared-memory driver. */
 class BrowseTest {
 
     private ShmFixture fixture;

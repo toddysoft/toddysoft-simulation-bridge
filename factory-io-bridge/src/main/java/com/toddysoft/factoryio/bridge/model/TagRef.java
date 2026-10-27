@@ -18,7 +18,7 @@ package com.toddysoft.factoryio.bridge.model;
 
 import java.util.Objects;
 
-/** A tag on a connection; the address is the tag's identity (FR-008a). */
+/** A tag on a connection; the address is the tag's identity. */
 public record TagRef(String connectionId, String address) {
 
     public TagRef {

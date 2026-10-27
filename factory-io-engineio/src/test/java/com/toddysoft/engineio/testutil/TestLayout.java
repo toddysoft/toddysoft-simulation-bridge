@@ -5,7 +5,7 @@ package com.toddysoft.engineio.testutil;
 
 /**
  * Offsets recomputed independently from the layout table in docs/LAYOUT.md, so tests never rely on
- * the library's own layout constants (FR-052). Types and groups are given as indexes in layout order.
+ * the library's own layout constants. Types and groups are given as indexes in layout order.
  */
 public final class TestLayout {
 

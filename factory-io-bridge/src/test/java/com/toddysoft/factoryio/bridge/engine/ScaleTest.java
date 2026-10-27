@@ -42,7 +42,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * SC-002: 10 PLCs and 2,000 mappings under 200 changes per second; latency still within SC-001. Bounds
+ * 10 PLCs and 2,000 mappings under 200 changes per second; latency still 50 ms plus detection. Bounds
  * have headroom for a loaded build machine; the measured figures are printed for the record.
  */
 class ScaleTest {
@@ -122,7 +122,7 @@ class ScaleTest {
             double max = latencies[latencies.length - 1] / 1e6;
             System.out.printf(Locale.ROOT, "scale: 10 PLCs, 2000 mappings, 200 changes/s: median %.1f ms, max %.1f ms%n",
                 median, max);
-            // SC-001 is 50 ms plus detection (5 ms polling here); headroom for a loaded machine.
+            // 50 ms plus detection (5 ms polling here); headroom for a loaded machine.
             assertTrue(median < 100, "median " + median + " ms");
         } finally {
             running.set(false);

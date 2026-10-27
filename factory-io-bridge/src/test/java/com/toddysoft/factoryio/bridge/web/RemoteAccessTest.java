@@ -51,7 +51,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Remote access (FR-024/024a, SC-009): refused without protection, HTTPS and a password otherwise. */
+/** Remote access: refused without protection, HTTPS and a password otherwise. */
 class RemoteAccessTest {
 
     private static final String STORE_PASSWORD = "store-pass";

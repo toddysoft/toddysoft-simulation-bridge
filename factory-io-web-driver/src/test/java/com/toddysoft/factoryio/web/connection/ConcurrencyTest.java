@@ -33,7 +33,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** SC-003: no lost writes with 8 threads and at least 100,000 writes on one connection. */
+/** No lost writes with 8 threads and at least 100,000 writes on one connection. */
 class ConcurrencyTest {
 
     private static final int THREADS = 8;

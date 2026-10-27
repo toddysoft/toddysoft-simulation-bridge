@@ -29,8 +29,8 @@ import java.util.function.UnaryOperator;
 
 /**
  * Every configuration change goes through here, one at a time: compute the new configuration, validate
- * it (structure, then the engine's runtime checks), store it, apply it to the engine, log it (FR-025),
- * and only then report success (FR-021).
+ * it (structure, then the engine's runtime checks), store it, apply it to the engine, log it,
+ * and only then report success.
  */
 public final class ConfigService {
 

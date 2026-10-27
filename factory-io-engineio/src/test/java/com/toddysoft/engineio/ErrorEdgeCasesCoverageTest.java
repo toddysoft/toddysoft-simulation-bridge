@@ -16,11 +16,11 @@ import java.time.Duration;
 import org.junit.jupiter.api.Test;
 
 /**
- * SC-008: every edge case of the spec ends in a clear error or a documented report, never a silent
+ * Every known edge case ends in a clear error or a documented report, never a silent
  * no-op or a crash. Where each case is tested:
  *
  * <pre>
- * Edge case (spec)                          | Test
+ * Edge case                                 | Test
  * ------------------------------------------|---------------------------------------------------------
  * Factory I/O not running (all zero)        | MemoryMapReadTest.gettersBeforeAnyUpdateReturnDefaults,
  *                                           |   MemoryMapLifecycleTest.openingDoesNotModifySharedMemory

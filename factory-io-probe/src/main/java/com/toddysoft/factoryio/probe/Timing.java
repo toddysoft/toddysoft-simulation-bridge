@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
-/** Times full reads and write-plus-read cycles over the Web API (spec user story 6, scenario 3). */
+/** Times full reads and write-plus-read cycles over the Web API. */
 final class Timing {
 
     /** Median, 99th percentile and maximum in milliseconds. */

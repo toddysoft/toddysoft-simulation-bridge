@@ -102,7 +102,7 @@ Line colours: green is `ok`, dashed is `waiting`, `disabled` or `paused`, orange
 
 ## Values, types and transformations
 
-Values convert only when nothing is lost (contracts/transformations.md):
+Values convert only when nothing is lost:
 
 - booleans go to booleans, text to text, numbers to numbers;
 - an integer target takes only whole numbers inside its range, so `13851.648` into an `INT` fails

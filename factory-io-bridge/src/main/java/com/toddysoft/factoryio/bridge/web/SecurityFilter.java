@@ -24,7 +24,7 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * The rules every request passes (contracts/http-api.md, research R8): a loopback {@code Host} unless
+ * The rules every request passes: a loopback {@code Host} unless
  * remote access is enabled (DNS rebinding), and for changes the header {@code X-Bridge-Request: 1} and no
  * foreign {@code Origin} (other web pages). No CORS headers are ever sent.
  */

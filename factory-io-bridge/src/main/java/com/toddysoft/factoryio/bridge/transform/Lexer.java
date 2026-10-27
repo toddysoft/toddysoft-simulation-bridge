@@ -18,7 +18,7 @@ package com.toddysoft.factoryio.bridge.transform;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Splits an expression into tokens (contracts/transformations.md). Positions are 1-based characters. */
+/** Splits a transformation expression into tokens. Positions are 1-based characters. */
 final class Lexer {
 
     enum Kind {

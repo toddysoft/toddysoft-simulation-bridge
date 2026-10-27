@@ -32,7 +32,7 @@ import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Spec user story 7: pause and resume, disable and enable. */
+/** Pause and resume, disable and enable. */
 class PauseTest {
 
     @TempDir

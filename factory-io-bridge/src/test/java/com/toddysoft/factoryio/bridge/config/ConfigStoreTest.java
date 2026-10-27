@@ -35,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ConfigStoreTest {
 
-    /** The example of contracts/config-format.md. */
+    /** A complete example configuration. */
     static final String EXAMPLE = """
         {
           "version": 1,

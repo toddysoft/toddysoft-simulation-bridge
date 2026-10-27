@@ -37,7 +37,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Spec user story 4 for the Web API driver. */
+/** Browsing with the Web API driver. */
 class BrowseTest {
 
     private FakeFactoryIo fake;

@@ -45,7 +45,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The bridge's HTTP server: the UI's static files and the JSON API (contracts/http-api.md), on the JDK's
+ * The bridge's HTTP server: the UI's static files and the JSON API, on the JDK's
  * {@code HttpServer} (HTTPS when a TLS context is given). Requests run on virtual threads; every request
  * passes the {@link SecurityFilter} and, if an authenticator is set, the authentication check.
  */

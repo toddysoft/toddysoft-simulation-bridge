@@ -115,7 +115,7 @@ public final class Bridge implements AutoCloseable {
     }
 
     /**
-     * Checks the access settings (FR-024/024a): local only unless remote access is enabled; remote
+     * Checks the access settings: local only unless remote access is enabled; remote
      * access needs a password and HTTPS, plain HTTP only as an explicit, warned downgrade.
      *
      * @return the TLS context, or {@code null} for HTTP

@@ -42,7 +42,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * FR-014: HTTPS (for a TLS proxy in front of Factory I/O) with full verification by default. Key
+ * HTTPS (for a TLS proxy in front of Factory I/O) with full verification by default. Key
  * material is created with the JDK's keytool at test time; nothing is checked in.
  */
 class TlsTest {

@@ -35,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Direction, fan-in and type rules when a mapping is created (spec FR-008, FR-009, FR-011). */
+/** Direction, fan-in and type rules when a mapping is created. */
 class MappingRulesTest {
 
     @TempDir

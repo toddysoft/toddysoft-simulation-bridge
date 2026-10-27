@@ -32,7 +32,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * SC-001: the same request sequence against the fake Web API and simulated shared memory, seeded
+ * The same request sequence against the fake Web API and simulated shared memory, seeded
  * with the same scene, gives identical values and response codes.
  */
 class EquivalenceTest {

@@ -20,7 +20,7 @@ import com.toddysoft.factoryio.bridge.transform.Parser;
 import com.toddysoft.factoryio.bridge.transform.TransformException;
 
 /**
- * Structural rules of a transformation (contracts/transformations.md); the expression itself is checked
+ * Structural rules of a transformation; the expression itself is checked
  * by the transformation compiler, except for its syntax.
  */
 public final class TransformationRules {

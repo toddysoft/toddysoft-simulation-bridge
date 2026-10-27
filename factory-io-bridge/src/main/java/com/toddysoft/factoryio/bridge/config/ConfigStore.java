@@ -32,7 +32,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 
 /**
- * Reads and writes {@code config.json} in the data directory (contracts/config-format.md). Writes are
+ * Reads and writes {@code config.json} in the data directory. Writes are
  * atomic; a file that could not be read is never overwritten by {@link #save}, only replaced explicitly
  * by {@link #replaceDamaged}, which keeps a copy. Thread-safe.
  */

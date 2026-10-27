@@ -32,7 +32,7 @@ import java.util.Set;
 
 /**
  * Requires a login session for everything except the login page and its files when remote access is
- * enabled (FR-024a). The password hash is re-read when {@code settings.json} changes, and a changed
+ * enabled. The password hash is re-read when {@code settings.json} changes, and a changed
  * password ends every session. Thread-safe.
  */
 public final class Auth implements Server.Authenticator {

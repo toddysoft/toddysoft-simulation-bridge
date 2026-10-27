@@ -19,7 +19,7 @@ package com.toddysoft.factoryio.bridge.state;
 import java.time.Instant;
 
 /**
- * Runtime state of one connection (data-model.md "Connection" state). Immutable.
+ * Runtime state of one connection. Immutable.
  *
  * @param error       last error, while failing or driver-missing
  * @param since       when the current status began

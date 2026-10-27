@@ -41,7 +41,7 @@
     </licenses>
 
     <dependencies>
-        <!-- Constitution VII: tools compile against the PLC4X API only. -->
+        <!-- Tools compile against the PLC4X API only. -->
         <dependency>
             <groupId>org.apache.plc4x</groupId>
             <artifactId>plc4j-api</artifactId>
@@ -87,7 +87,7 @@
             <resource>
                 <directory>src/main/resources</directory>
             </resource>
-            <!-- The root NOTICE goes into the jar (FR-033). -->
+            <!-- The root NOTICE goes into the jar. -->
             <resource>
                 <directory>${project.basedir}/..</directory>
                 <includes>
@@ -139,7 +139,7 @@
                                 </transformer>
                                 <!-- Both drivers register through META-INF/services. -->
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
-                                <!-- FR-033: both licences and the NOTICE. -->
+                                <!-- Both licences and the NOTICE. -->
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.IncludeResourceTransformer">
                                     <resource>META-INF/LICENSE</resource>
                                     <file>${project.basedir}/LICENSE</file>
@@ -176,7 +176,7 @@
                 </executions>
                 <configuration>
                     <consoleOutput>true</consoleOutput>
-                    <!-- Only the Apache License 2.0 is accepted (FR-031): deny every other family RAT
+                    <!-- Only the Apache License 2.0 is accepted: deny every other family RAT
                          approves by default. -->
                     <licenseFamiliesDenied>BSD-3,CDDL1,MIT,OASIS,W3C,W3CD</licenseFamiliesDenied>
                     <inputExcludes>

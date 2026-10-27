@@ -23,7 +23,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * A configured mapping: the source tag's values are written to the target tag (data-model.md "Mapping").
+ * A configured mapping: the source tag's values are written to the target tag.
  *
  * @param enabled        default true
  * @param transformation optional, see {@link Transformation}

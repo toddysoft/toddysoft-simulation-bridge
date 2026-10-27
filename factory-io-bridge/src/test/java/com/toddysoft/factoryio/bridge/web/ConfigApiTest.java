@@ -37,7 +37,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Export and import of the configuration (FR-004, FR-022) and a damaged file at start. */
+/** Export and import of the configuration and a damaged file at start. */
 class ConfigApiTest {
 
     @TempDir

@@ -33,7 +33,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** What the bridge logs (spec FR-019): changes and transitions, not values, never secrets. */
+/** What the bridge logs: changes and transitions, not values, never secrets. */
 class LoggingTest {
 
     private static final String SECRET = "hunter2";

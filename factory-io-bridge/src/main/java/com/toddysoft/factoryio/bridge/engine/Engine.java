@@ -42,7 +42,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Runs a configuration: one {@link ConnectionWorker} per connection and the {@link Router} for the
  * mappings. {@link #apply(Config)} changes the running configuration without disturbing connections and
- * mappings that did not change (FR-019). Thread-safe.
+ * mappings that did not change. Thread-safe.
  */
 public final class Engine implements AutoCloseable {
 
@@ -163,7 +163,7 @@ public final class Engine implements AutoCloseable {
     }
 
     // ---------------------------------------------------------------------------------------------
-    // Rules that need the drivers (FR-008, FR-011)
+    // Rules that need the drivers
     // ---------------------------------------------------------------------------------------------
 
     /** The listed tag (browsed or added), if known. */

@@ -36,7 +36,7 @@ import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Tags: added by address, removed, re-browsed, read once, filtered and paged (US4, FR-005–FR-007). */
+/** Tags: added by address, removed, re-browsed, read once, filtered and paged. */
 class TagsApiTest {
 
     @TempDir

@@ -32,7 +32,7 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * Writes a test value through each driver, checks it through the other, and restores the original
- * value (spec user story 6, scenario 2). Only outputs are written.
+ * value. Only outputs are written.
  */
 final class WriteTest {
 

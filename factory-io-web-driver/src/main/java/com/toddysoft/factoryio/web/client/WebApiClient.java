@@ -78,7 +78,7 @@ public final class WebApiClient implements AutoCloseable {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(WebApiClient.class);
 
-    /** The only TLS versions offered (FR-014). */
+    /** The only TLS versions offered. */
     public static final String[] TLS_PROTOCOLS = {"TLSv1.3", "TLSv1.2"};
 
     private static final ObjectMapper JSON = new ObjectMapper();

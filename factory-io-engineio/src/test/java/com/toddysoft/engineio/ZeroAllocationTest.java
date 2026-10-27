@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import org.junit.jupiter.api.Test;
 
-/** SC-005: an update without changes allocates nothing in steady state. */
+/** An update without changes allocates nothing in steady state. */
 class ZeroAllocationTest {
 
     private static final com.sun.management.ThreadMXBean THREADS =

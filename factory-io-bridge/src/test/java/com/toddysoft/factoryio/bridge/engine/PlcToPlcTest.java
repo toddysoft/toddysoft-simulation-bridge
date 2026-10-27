@@ -34,7 +34,7 @@ import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Spec user story 3: signals between PLCs, with or without the scene. */
+/** Signals between PLCs, with or without the scene. */
 class PlcToPlcTest {
 
     @TempDir

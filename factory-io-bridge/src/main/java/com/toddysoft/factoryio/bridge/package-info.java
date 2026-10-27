@@ -38,7 +38,7 @@
  * </ul>
  *
  * <h2>Errors</h2>
- * Nothing fails silently (constitution III). A connection that fails shows {@code failing} with the
+ * Nothing fails silently. A connection that fails shows {@code failing} with the
  * driver's message (secrets masked) and reconnects with back-off (1 s doubling to 10 s); its mappings
  * show {@code failing} too, other connections are not affected. A mapping whose source cannot be read,
  * whose target refuses the write, or whose value cannot be transformed or converted writes nothing and

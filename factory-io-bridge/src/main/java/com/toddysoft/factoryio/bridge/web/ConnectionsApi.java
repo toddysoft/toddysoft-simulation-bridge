@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** {@code /api/connections}: create, edit, delete (contracts/http-api.md). */
+/** {@code /api/connections}: create, edit, delete. */
 final class ConnectionsApi {
 
     private final ConfigService config;

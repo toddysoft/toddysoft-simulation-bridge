@@ -35,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Spec user story 1, scenario 5, and the edge cases of a failing or changing server. */
+/** The edge cases of a failing or changing server. */
 class FailureTest {
 
     private final FakeFactoryIo fake = FakeFactoryIo.start();

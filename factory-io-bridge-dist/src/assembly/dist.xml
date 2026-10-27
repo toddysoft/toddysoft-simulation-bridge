@@ -14,7 +14,7 @@
   See the License for the specific language governing permissions and
   limitations under the License.
 -->
-<!-- The bridge distribution (research R10): lib/ holds the bridge and its libraries, drivers/ the PLC4X
+<!-- The bridge distribution: lib/ holds the bridge and its libraries, drivers/ the PLC4X
      drivers and whatever they need beyond lib/. -->
 <assembly xmlns="http://maven.apache.org/ASSEMBLY/2.2.0"
           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"

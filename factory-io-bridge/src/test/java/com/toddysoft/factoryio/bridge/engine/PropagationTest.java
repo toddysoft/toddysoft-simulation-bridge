@@ -35,7 +35,7 @@ import java.util.Arrays;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Spec user story 1: a sensor to a PLC and a PLC tag to an actuator (SC-001). */
+/** A sensor to a PLC and a PLC tag to an actuator, within 50 ms plus detection. */
 class PropagationTest {
 
     @TempDir
@@ -117,7 +117,7 @@ class PropagationTest {
         double medianToScene = median(toScene);
         System.out.printf(java.util.Locale.ROOT, "latency subscribe=%s: scene -> PLC median %.1f ms, PLC -> scene median %.1f ms%n",
             subscribe, medianToPlc, medianToScene);
-        // SC-001: 50 ms plus detection (poll interval 5 ms here).
+        // 50 ms plus detection (poll interval 5 ms here).
         assertTrue(medianToPlc < 55, "scene -> PLC median " + medianToPlc + " ms");
         assertTrue(medianToScene < 55, "PLC -> scene median " + medianToScene + " ms");
     }

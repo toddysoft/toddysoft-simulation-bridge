@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The structured form and limits of contracts/transformations.md. */
+/** The structured form and limits of transformations. */
 class StructuredTest {
 
     private static final Scale VOLTS_TO_S7 = new Scale(0, 0, 10, 27648);

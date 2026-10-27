@@ -29,7 +29,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * Keeps a throwing subscription consumer from affecting others (FR-008).
+ * Keeps a throwing subscription consumer from affecting others.
  *
  * <p>PLC4X 1.0.0's {@code PollingSubscriptionConnectionBase} calls the request consumer, the tag
  * consumers and the registered consumers one after another inside one {@code try}, so an exception

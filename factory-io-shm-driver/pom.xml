@@ -45,7 +45,7 @@
             <groupId>com.toddysoft.factoryio</groupId>
             <artifactId>factory-io-web-driver</artifactId>
         </dependency>
-        <!-- Ms-PL, binary dependency only (constitution, Licensing). -->
+        <!-- Ms-PL, binary dependency only. -->
         <dependency>
             <groupId>com.toddysoft.engineio</groupId>
             <artifactId>factory-io-engineio</artifactId>
@@ -138,7 +138,7 @@
                 </executions>
                 <configuration>
                     <consoleOutput>true</consoleOutput>
-                    <!-- Only the Apache License 2.0 is accepted (FR-031): deny every other family RAT
+                    <!-- Only the Apache License 2.0 is accepted: deny every other family RAT
                          approves by default. -->
                     <licenseFamiliesDenied>BSD-3,CDDL1,MIT,OASIS,W3C,W3CD</licenseFamiliesDenied>
                     <inputExcludes>

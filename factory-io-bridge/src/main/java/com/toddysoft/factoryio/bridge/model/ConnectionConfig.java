@@ -22,7 +22,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * A configured PLC4X connection (data-model.md "Connection"). Immutable.
+ * A configured PLC4X connection. Immutable.
  *
  * @param id               generated, never reused
  * @param name             unique among connections, 1–64 characters

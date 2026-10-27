@@ -33,7 +33,7 @@ import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Spec user story 8: transformations applied on the way, edited live, failing visibly. */
+/** Transformations applied on the way, edited live, failing visibly. */
 class TransformPropagationTest {
 
     private static final String SCALE = "\"scale\":{\"in1\":0,\"out1\":0,\"in2\":10,\"out2\":27648}";

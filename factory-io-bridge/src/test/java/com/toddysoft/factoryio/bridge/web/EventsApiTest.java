@@ -33,7 +33,7 @@ import java.time.Duration;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The live event stream of the UI (FR-017, FR-019). */
+/** The live event stream of the UI. */
 class EventsApiTest {
 
     private static final Duration WAIT = Duration.ofSeconds(5);

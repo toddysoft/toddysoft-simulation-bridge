@@ -30,7 +30,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Export and import of {@code config.json} (contracts/http-api.md, FR-004, FR-022). The export is the
+ * Export and import of {@code config.json}. The export is the
  * only response that carries connection-string secrets; an import with a masked secret keeps the one
  * stored for the connection with the same id.
  */

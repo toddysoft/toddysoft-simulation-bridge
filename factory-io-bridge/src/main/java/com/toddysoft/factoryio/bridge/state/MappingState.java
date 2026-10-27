@@ -19,7 +19,7 @@ package com.toddysoft.factoryio.bridge.state;
 import java.time.Instant;
 
 /**
- * Runtime state of one mapping (data-model.md "Mapping" state). Immutable.
+ * Runtime state of one mapping. Immutable.
  *
  * @param cause        why it is failing (or which limit applied), else {@code null}
  * @param since        when the mapping entered its current status

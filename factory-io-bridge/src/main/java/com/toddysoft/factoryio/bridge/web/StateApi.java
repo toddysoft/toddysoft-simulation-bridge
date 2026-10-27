@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/** {@code /api/state}, {@code /api/drivers} and the tag list (contracts/http-api.md). */
+/** {@code /api/state}, {@code /api/drivers} and the tag list. */
 final class StateApi {
 
     private final ConfigService config;

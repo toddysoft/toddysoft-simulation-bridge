@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-// The bridge's UI (contracts/ui.md): state from /api/state and /api/events, lists, lines, details.
+// The bridge's UI: state from /api/state and /api/events, lists, lines, details.
 
 import {api, events, ApiFailure} from './api.js';
 import {renderPlcs, renderScene, updateValues, format, statusText} from './lists.js';

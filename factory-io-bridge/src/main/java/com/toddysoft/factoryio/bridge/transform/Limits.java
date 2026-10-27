@@ -17,7 +17,7 @@ package com.toddysoft.factoryio.bridge.transform;
 
 import com.toddysoft.factoryio.bridge.model.Transformation;
 
-/** Configured limits: values outside are clamped and reported (FR-011a). */
+/** Configured limits: values outside are clamped and reported. */
 final class Limits {
 
     /** A value after the limits; {@code limited} says which limit applied, else {@code null}. */

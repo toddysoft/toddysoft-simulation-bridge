@@ -35,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Local-only access and protection against other web pages (research R8, contracts/http-api.md). */
+/** Local-only access and protection against other web pages. */
 class SecurityTest {
 
     @TempDir

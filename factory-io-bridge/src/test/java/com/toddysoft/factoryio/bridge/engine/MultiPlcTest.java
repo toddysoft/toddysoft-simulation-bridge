@@ -31,7 +31,7 @@ import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Spec user story 2: several PLCs of different drivers on one scene at the same time (SC-008: two drivers). */
+/** Several PLCs of different drivers on one scene at the same time. */
 class MultiPlcTest {
 
     @TempDir

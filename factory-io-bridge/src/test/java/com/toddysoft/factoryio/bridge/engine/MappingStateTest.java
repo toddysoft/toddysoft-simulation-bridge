@@ -38,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Spec user story 5: every mapping and connection shows what is happening, with a readable cause. */
+/** Every mapping and connection shows what is happening, with a readable cause. */
 class MappingStateTest {
 
     @TempDir

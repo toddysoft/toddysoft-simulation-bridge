@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-// HTTP API and event stream of the bridge (contracts/http-api.md).
+// HTTP API and event stream of the bridge.
 
 export class ApiFailure extends Error {
     constructor(status, body) {

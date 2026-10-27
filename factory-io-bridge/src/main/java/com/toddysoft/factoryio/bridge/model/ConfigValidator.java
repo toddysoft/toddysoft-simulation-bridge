@@ -28,7 +28,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The rules of data-model.md that need only the configuration itself. Rules that need the connected
+ * The configuration rules that need only the configuration itself. Rules that need the connected
  * drivers (readable, writable, value types) are checked by the engine.
  */
 public final class ConfigValidator {

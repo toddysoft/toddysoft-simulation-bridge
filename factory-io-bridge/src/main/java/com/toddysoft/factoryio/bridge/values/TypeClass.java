@@ -18,7 +18,7 @@ package com.toddysoft.factoryio.bridge.values;
 
 import org.apache.plc4x.java.api.types.PlcValueType;
 
-/** Groups of PLC4X value types that convert into each other (research R5). */
+/** Groups of PLC4X value types that convert into each other. */
 public enum TypeClass {
     BOOLEAN, INTEGER, FLOAT, TEXT, OTHER, UNKNOWN;
 

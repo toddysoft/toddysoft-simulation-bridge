@@ -20,7 +20,7 @@ import com.toddysoft.factoryio.bridge.config.ConfigService;
 import com.toddysoft.factoryio.bridge.state.StateStore;
 
 /**
- * Pause and resume (spec US7). The paused flag is part of the configuration, so it survives a restart;
+ * Pause and resume. The paused flag is part of the configuration, so it survives a restart;
  * connections stay open and values keep updating while nothing is written.
  */
 final class BridgeApi {

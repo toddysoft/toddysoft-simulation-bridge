@@ -32,7 +32,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/** {@code /api/mappings}: create, change, delete, validate (contracts/http-api.md). */
+/** {@code /api/mappings}: create, change, delete, validate. */
 final class MappingsApi {
 
     private final ConfigService config;

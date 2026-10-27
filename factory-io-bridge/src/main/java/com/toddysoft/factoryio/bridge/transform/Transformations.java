@@ -24,7 +24,7 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 
 /**
- * Validates and compiles mapping transformations (contracts/transformations.md): source value →
+ * Validates and compiles mapping transformations: source value →
  * expression or offset/scale/round/invert → limits. The result is a {@code Double} or {@code Boolean};
  * the router then converts it to the target's type. Compiled transformations are immutable and
  * thread-safe.

@@ -20,7 +20,7 @@ import java.util.Map;
 
 /**
  * An error answer of the HTTP API: {@code {"error": code, "message": ..., "details": {...}}} with a
- * status (contracts/http-api.md).
+ * status.
  */
 public class ApiError extends RuntimeException {
 

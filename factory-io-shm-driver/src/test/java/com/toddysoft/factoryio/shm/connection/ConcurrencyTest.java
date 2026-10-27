@@ -35,7 +35,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** SC-003 against simulated shared memory, and several connections sharing one memory. */
+/** No lost writes against simulated shared memory, and several connections sharing one memory. */
 class ConcurrencyTest {
 
     private static final int TAGS_PER_THREAD = 10;

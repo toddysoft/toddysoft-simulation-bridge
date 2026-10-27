@@ -35,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Spec user story 1, scenarios 1-4, against the fake Factory I/O. */
+/** Reading and writing against the fake Factory I/O. */
 class ReadWriteTest {
 
     private FakeFactoryIo fake;

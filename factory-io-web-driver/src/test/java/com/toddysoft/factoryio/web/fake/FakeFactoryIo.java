@@ -48,8 +48,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * A stand-in for Factory I/O's Web API, answering like the server observed on 2026-10-24/25 (see the
- * spec's Web API Contract): capitalized {@code type}/{@code kind}, per-item errors with HTTP 200,
+ * A stand-in for Factory I/O's Web API, answering like the server observed on 2026-10-24/25:
+ * capitalized {@code type}/{@code kind}, per-item errors with HTTP 200,
  * {@code Connection: close}; {@code values-release} takes a list of ids and releases a force only;
  * {@code values-alwayson}/{@code -alwaysoff} take {@code [{id, value}]}, {@code true} switching the
  * fault on and {@code false} off; a forced or faulted tag reads its forced or fault value; an unknown
