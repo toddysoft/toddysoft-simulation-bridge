@@ -61,7 +61,7 @@ button.danger { color: var(--failing); }
 .column-head h2 { font-size: 14px; margin: 0; flex: 0 0 auto; }
 .column-head input { flex: 1; font: inherit; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; }
 .list { overflow: auto; flex: 1; padding-bottom: 36px; }
-#logo { grid-column: 2; grid-row: 1; align-self: center; justify-self: center; width: 136px; opacity: 0.2;
+#logo { grid-column: 2; grid-row: 1; align-self: center; justify-self: center; width: 136px; opacity: 0.4;
         pointer-events: none; user-select: none; }
 #lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 #lines path { fill: none; stroke-width: 3; pointer-events: stroke; cursor: pointer; }
