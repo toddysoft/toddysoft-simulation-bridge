@@ -52,5 +52,8 @@ META-INF/NOTICE*). Licence texts not contained in a jar are in licenses/.
     bcutil)                                   Bouncy Castle Licence (MIT style)
   SLF4J (api, simple)                         MIT
 
+The ToddySoft logo in the bridge's web UI (toddysoft-logo.svg) is a trademark
+of ToddySoft and is not covered by the Apache License, Version 2.0.
+
 This project is not affiliated with or endorsed by Real Games.
 Factory I/O is a trademark of its owner.

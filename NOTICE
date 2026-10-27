@@ -49,5 +49,8 @@ SLF4J, Bouncy Castle, Pcap4J and others). Both licence texts are in the zip
 (LICENSE, LICENSE-Ms-PL); its NOTICE lists every bundled library with its
 licence.
 
+The ToddySoft logo in the bridge's web UI (toddysoft-logo.svg) is a trademark
+of ToddySoft and is not covered by the Apache License, Version 2.0.
+
 This project is not affiliated with or endorsed by Real Games.
 Factory I/O is a trademark of its owner.

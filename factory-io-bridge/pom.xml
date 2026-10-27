@@ -165,6 +165,8 @@
                         <inputExclude>target/**</inputExclude>
                         <inputExclude>**/*.json</inputExclude>
                         <inputExclude>LICENSE</inputExclude>
+                        <!-- The ToddySoft logo is a trademark, not under the Apache License (see NOTICE). -->
+                        <inputExclude>**/toddysoft-logo.svg</inputExclude>
                     </inputExcludes>
                 </configuration>
             </plugin>
