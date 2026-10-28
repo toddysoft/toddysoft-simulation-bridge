@@ -1,7 +1,11 @@
-# toddysoft-engineio
+# Factory I/O bridge
 
-Java access to [Factory I/O](https://factoryio.com)'s simulation I/O:
+Drive a [Factory I/O](https://factoryio.com) scene from real PLCs, and access its simulation I/O
+from Java:
 
+- **[factory-io-bridge](factory-io-bridge/README.md)**: a service with a web UI that drives one scene
+  from several PLCs (any PLC4X driver): draw lines from tag to tag, optionally with scaling or an
+  expression; shipped as a zip by `factory-io-bridge-dist`.
 - **factory-io-engineio** (Java package `com.toddysoft.engineio`): a small library that gives a Java application on the same Windows machine direct
   access to Factory I/O's I/O points through the shared memory used by the Engine I/O library of the
   Factory I/O SDK (byte-compatible with `Engine IO.dll` 1.0.0; layout in
@@ -14,9 +18,6 @@ Java access to [Factory I/O](https://factoryio.com)'s simulation I/O:
     engineio): the Factory I/O machine only, fastest.
 - **[factory-io-probe](factory-io-probe/README.md)**: one jar that checks whether both drivers see the
   running scene the same way, tests a write through each and times the Web API.
-- **[factory-io-bridge](factory-io-bridge/README.md)**: a service with a web UI that drives one scene
-  from several PLCs (any PLC4X driver): draw lines from tag to tag, optionally with scaling or an
-  expression; shipped as a zip by `factory-io-bridge-dist`.
 
 > **Unofficial.** Not affiliated with or endorsed by Real Games. The Engine I/O modules are an
 > independent Java port of the Engine I/O library from the
