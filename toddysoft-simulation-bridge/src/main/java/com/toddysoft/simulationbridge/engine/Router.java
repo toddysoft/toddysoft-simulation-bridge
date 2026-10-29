@@ -65,6 +65,8 @@ final class Router {
     private volatile Map<String, Transformations.Compiled> transformations = Map.of();
     /** Per mapping: which limit applied to the value last queued, if any. */
     private final Map<String, String> limited = new ConcurrentHashMap<>();
+    /** Mappings that carry no values because a tag of theirs is gone (removed from OIP's I/O list): id → why. */
+    private volatile Map<String, String> inactive = Map.of();
     /** Mappings whose scene target the watchdog holds at zero: mapping id → why. */
     private final Map<String, String> held = new ConcurrentHashMap<>();
     /** Writes collected on this thread by {@link #together}: target connection → address → pending. */
@@ -75,8 +77,15 @@ final class Router {
         this.state = state;
     }
 
-    /** Applies a new set of mappings; returns the source addresses per connection. */
-    synchronized Map<String, Set<String>> apply(List<MappingConfig> mappings, boolean nowPaused) {
+    /**
+     * Applies a new set of mappings; returns the source addresses per connection to read.
+     *
+     * @param nowInactive mappings that carry no values (a tag of theirs is gone), with the reason
+     */
+    synchronized Map<String, Set<String>> apply(List<MappingConfig> mappings, boolean nowPaused,
+                                                Map<String, String> nowInactive) {
+        Map<String, String> wasInactive = inactive;
+        inactive = Map.copyOf(nowInactive);
         Map<String, MappingConfig> oldById = byId;
         boolean resumed = paused && !nowPaused;
         Map<TagRef, List<MappingConfig>> sources = new HashMap<>();
@@ -115,11 +124,17 @@ final class Router {
             if (added) {
                 state.mapping(MappingState.waiting(m.id()));
             }
+            String gone = nowInactive.get(m.id());
+            if (gone != null) {
+                state.updateMapping(m.id(), s -> s.with(MappingState.Status.WAITING, gone));
+                continue;
+            }
+            boolean revived = wasInactive.containsKey(m.id());
             if (!m.isEnabled()) {
                 state.updateMapping(m.id(), s -> s.with(MappingState.Status.DISABLED, null));
             } else if (nowPaused) {
                 state.updateMapping(m.id(), s -> s.with(MappingState.Status.PAUSED, null));
-            } else if (added || enabledNow || changedTransformation || resumed) {
+            } else if (added || enabledNow || changedTransformation || resumed || revived) {
                 state.updateMapping(m.id(), s -> s.status() == MappingState.Status.OK ? s
                     : s.with(MappingState.Status.WAITING, null));
                 propagated.remove(m.id());
@@ -131,7 +146,9 @@ final class Router {
         }
         Map<String, Set<String>> result = new HashMap<>();
         for (MappingConfig m : mappings) {
-            result.computeIfAbsent(m.source().connectionId(), k -> new HashSet<>()).add(m.source().address());
+            if (!nowInactive.containsKey(m.id())) {
+                result.computeIfAbsent(m.source().connectionId(), k -> new HashSet<>()).add(m.source().address());
+            }
         }
         return result;
     }
@@ -163,7 +180,7 @@ final class Router {
         lastSource.put(ref, value);
         for (MappingConfig m : bySource.getOrDefault(ref, List.of())) {
             state.updateMapping(m.id(), s -> s.withSource(value.object()));
-            if (!m.isEnabled() || paused || held.containsKey(m.id())) {
+            if (!m.isEnabled() || paused || held.containsKey(m.id()) || inactive.containsKey(m.id())) {
                 continue;
             }
             boolean refreshNeeded = needRefresh.remove(m.id());
@@ -264,7 +281,7 @@ final class Router {
             return;
         }
         for (MappingConfig m : byId.values()) {
-            if (m.isEnabled() && m.target().connectionId().equals(connectionId)) {
+            if (m.isEnabled() && m.target().connectionId().equals(connectionId) && !inactive.containsKey(m.id())) {
                 SourceValue last = lastSource.get(m.source());
                 if (last != null) {
                     propagate(m, last);

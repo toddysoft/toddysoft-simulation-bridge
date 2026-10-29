@@ -21,6 +21,7 @@ import com.toddysoft.simulationbridge.model.Config;
 import com.toddysoft.simulationbridge.model.ConnectionConfig;
 import com.toddysoft.simulationbridge.model.MappingConfig;
 import com.toddysoft.simulationbridge.model.Role;
+import com.toddysoft.simulationbridge.model.SceneTag;
 import com.toddysoft.simulationbridge.model.TagRef;
 import com.toddysoft.simulationbridge.model.ValidationException;
 import com.toddysoft.simulationbridge.model.Watchdog;
@@ -167,7 +168,7 @@ public final class Engine implements AutoCloseable {
                 worker.idlePing(ping);
             }
         }
-        Map<String, Set<String>> sources = router.apply(next.mappings(), next.paused());
+        Map<String, Set<String>> sources = router.apply(next.mappings(), next.paused(), inactive(next));
         for (Map.Entry<String, ConnectionWorker> entry : workers.entrySet()) {
             entry.getValue().sources(sources.getOrDefault(entry.getKey(), Set.of()));
         }
@@ -223,6 +224,25 @@ public final class Engine implements AutoCloseable {
 
     /** How long a PLC may stay quiet before it counts as stale while the watchdog is off. */
     static final Duration STALE_WITHOUT_WATCHDOG = Duration.ofSeconds(5);
+
+    /** Mappings to or from a scene tag that was removed from OIP's I/O list: they carry no values. */
+    private static Map<String, String> inactive(Config config) {
+        if (config.ioList() == null) {
+            return Map.of();
+        }
+        String scene = config.scene().map(ConnectionConfig::id).orElse(null);
+        Set<String> removed = new HashSet<>();
+        config.ioList().tags().stream().filter(SceneTag::isRemoved).forEach(t -> removed.add(t.address()));
+        Map<String, String> inactive = new java.util.HashMap<>();
+        for (MappingConfig m : config.mappings()) {
+            TagRef end = m.source().connectionId().equals(scene) ? m.source()
+                : m.target().connectionId().equals(scene) ? m.target() : null;
+            if (end != null && removed.contains(end.address())) {
+                inactive.put(m.id(), "tag " + end.address() + " was removed from the I/O list");
+            }
+        }
+        return inactive;
+    }
 
     /** The scene's tags as the simulator lists them, or {@code null} when the driver browses them. */
     private static List<TagInfo> sceneTags(Config config) {

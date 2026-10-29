@@ -148,7 +148,10 @@ class IoListApiTest {
         assertEquals(1, answer.get("markers").get("addressChanged").asInt());
         assertEquals(1, answer.get("markers").get("removed").asInt());
         assertTrue(Files.readString(data.resolve("config.json")).contains("\"%IX0.1\""), "the removed tag stays");
-        assertEquals("%IX0.1", Await.json(api.get("/api/state")).get("mappings").get(0).get("source").get("address").asText());
+        JsonNode kept = Await.json(api.get("/api/state")).get("mappings").get(0);
+        assertEquals("%IX0.1", kept.get("source").get("address").asText());
+        assertEquals("WAITING", kept.get("state").get("status").asText(), kept.toString());
+        assertTrue(kept.get("state").get("cause").asText().contains("removed from the I/O list"), kept.toString());
         assertTrue(!Await.json(api.get("/api/state")).get("ioList").get("changedOnDisk").asBoolean());
 
         JsonNode seen = ok(api.post("/api/io-list/acknowledge", null));
