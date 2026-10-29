@@ -2,3 +2,5 @@
 *.cmd text eol=crlf
 mvnw text eol=lf
 *.sh text eol=lf
+# Test data of the I/O list parser: kept byte for byte (one file uses CRLF on purpose).
+**/io-lists/*.csv -text
