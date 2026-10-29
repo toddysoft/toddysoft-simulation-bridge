@@ -49,7 +49,7 @@ Exit codes: 0 the probe ran (even with differences), 1 an error stopped it (e.g.
 connect), 2 usage error (including a write test on an input).
 
 Factory I/O's web server must be enabled (`app.web_server = True` in Factory I/O's console) for the
-Web API part; see the [Web API driver README](../toddysoft-bridge-factory-io-web-driver/README.md).
+Web API part; see the [Web API driver README](../toddysoft-simulation-bridge-factoryio-web-driver/README.md).
 
 ## On the Windows machine running Factory I/O (both drivers)
 

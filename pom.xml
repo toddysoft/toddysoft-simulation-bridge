@@ -31,13 +31,13 @@
         and an unofficial Java port of the Engine I/O library from the Factory I/O SDK.</description>
 
     <modules>
-        <module>toddysoft-bridge-factory-io-engineio</module>
-        <module>toddysoft-bridge-factory-io-engineio-demos</module>
-        <module>toddysoft-bridge-factory-io-web-driver</module>
-        <module>toddysoft-bridge-factory-io-shm-driver</module>
-        <module>toddysoft-bridge-factory-io-probe</module>
-        <module>toddysoft-bridge-factory-io</module>
-        <module>toddysoft-bridge-factory-io-dist</module>
+        <module>toddysoft-simulation-bridge-factoryio-engineio</module>
+        <module>toddysoft-simulation-bridge-factoryio-engineio-demos</module>
+        <module>toddysoft-simulation-bridge-factoryio-web-driver</module>
+        <module>toddysoft-simulation-bridge-factoryio-shm-driver</module>
+        <module>toddysoft-simulation-bridge-factoryio-probe</module>
+        <module>toddysoft-simulation-bridge</module>
+        <module>toddysoft-simulation-bridge-dist</module>
     </modules>
 
     <properties>

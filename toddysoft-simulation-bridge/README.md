@@ -25,8 +25,8 @@ The bridge has no driver-specific code. Every PLC4X driver on its class path wor
 PLC4X or from elsewhere: S7, Modbus TCP, OPC UA, ADS and others. The scene connection uses one of
 the two Factory I/O drivers of this repository:
 
-- [`factory-io-web`](../toddysoft-bridge-factory-io-web-driver/README.md): Factory I/O's Web API, any OS;
-- [`factory-io-shm`](../toddysoft-bridge-factory-io-shm-driver/README.md): shared memory, fastest, but only on the
+- [`factory-io-web`](../toddysoft-simulation-bridge-factoryio-web-driver/README.md): Factory I/O's Web API, any OS;
+- [`factory-io-shm`](../toddysoft-simulation-bridge-factoryio-shm-driver/README.md): shared memory, fastest, but only on the
   Factory I/O machine.
 
 > **Unofficial.** Not affiliated with or endorsed by Real Games.
