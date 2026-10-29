@@ -23,6 +23,7 @@ import com.toddysoft.simulationbridge.model.MappingConfig;
 import com.toddysoft.simulationbridge.model.Role;
 import com.toddysoft.simulationbridge.model.TagRef;
 import com.toddysoft.simulationbridge.model.ValidationException;
+import com.toddysoft.simulationbridge.scene.Simulator;
 import com.toddysoft.simulationbridge.state.ConnectionState;
 import com.toddysoft.simulationbridge.state.StateStore;
 import com.toddysoft.simulationbridge.state.TagInfo;
@@ -81,17 +82,25 @@ public final class Engine implements AutoCloseable {
                 state.removeConnection(old.id());
             }
         }
+        boolean simulatorChanged = previous.simulator() != next.simulator();
         for (ConnectionConfig c : next.connections()) {
             Optional<ConnectionConfig> old = previous.connection(c.id());
             List<String> added = addedTags(next, c.id());
+            boolean scene = c.role() == Role.SCENE;
             ConnectionWorker worker = workers.get(c.id());
-            if (old.isEmpty() || worker == null || restartNeeded(old.get(), c)) {
+            if (old.isEmpty() || worker == null || restartNeeded(old.get(), c) || (scene && simulatorChanged)) {
                 stop(c.id());
-                worker = new ConnectionWorker(c, added, drivers, state, router, backoff);
+                worker = new ConnectionWorker(c, added, scene ? SceneView.of(next) : SceneView.DRIVER, drivers, state,
+                    router, backoff);
                 workers.put(c.id(), worker);
                 worker.start();
-            } else if (!added.equals(addedTags(previous, c.id()))) {
-                worker.addedTags(added);
+            } else {
+                if (!added.equals(addedTags(previous, c.id()))) {
+                    worker.addedTags(added);
+                }
+                if (scene && !Objects.equals(sceneTags(previous), sceneTags(next))) {
+                    worker.view(SceneView.of(next));
+                }
             }
         }
         config = next;
@@ -106,6 +115,11 @@ public final class Engine implements AutoCloseable {
         return !a.connectionString().equals(b.connectionString()) || !Objects.equals(a.pollIntervalMs(), b.pollIntervalMs())
             || a.role() != b.role() || !Objects.equals(a.browse(), b.browse())
             || !Objects.equals(a.browseQuery(), b.browseQuery()) || !Objects.equals(a.runStateTag(), b.runStateTag());
+    }
+
+    /** The scene's tags as the simulator lists them, or {@code null} when the driver browses them. */
+    private static List<TagInfo> sceneTags(Config config) {
+        return Simulator.of(config.simulator()).tags(config).orElse(null);
     }
 
     private static List<String> addedTags(Config config, String connectionId) {
@@ -229,7 +243,8 @@ public final class Engine implements AutoCloseable {
             .orElse(false);
         if (connected) {
             throw ValidationException.invalid("there is no tag " + ref.address() + " on '" + c.name() + "'"
-                + (c.role() == Role.SCENE ? " (the scene's tags come from browsing)" : " (add it by address first)"));
+                + (c.role() == Role.SCENE ? " (" + Simulator.of(config.simulator()).tagsHint() + ")"
+                    : " (add it by address first)"));
         }
         return Optional.empty();
     }
@@ -280,7 +295,7 @@ public final class Engine implements AutoCloseable {
         }
         return worker.call(c -> {
             try {
-                var response = c.readRequestBuilder().addTagAddress("t", ref.address()).build().execute()
+                var response = c.readRequestBuilder().addTagAddress("t", worker.driverAddress(ref.address())).build().execute()
                     .get(5, java.util.concurrent.TimeUnit.SECONDS);
                 return response.getResponseCode("t") == org.apache.plc4x.java.api.types.PlcResponseCode.OK
                     ? response.getPlcValue("t").getObject() : null;

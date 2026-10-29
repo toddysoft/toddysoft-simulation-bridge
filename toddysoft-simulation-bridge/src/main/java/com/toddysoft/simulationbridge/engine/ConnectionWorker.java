@@ -57,6 +57,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.function.UnaryOperator;
 
 /**
  * Owns one PLC4X connection: connects and reconnects with back-off, browses, reads its
@@ -86,6 +87,8 @@ final class ConnectionWorker implements AutoCloseable {
     private final Map<String, PlcValueType> types = new ConcurrentHashMap<>();
     /** The scene's run-state tag (read besides the sources), or {@code null}. */
     private final String runStateTag;
+    /** How the tags are listed and addressed (by the driver, or by the scene's simulator). */
+    private volatile SceneView view;
 
     private volatile boolean running = true;
     private volatile Set<String> sources = Set.of();
@@ -110,10 +113,11 @@ final class ConnectionWorker implements AutoCloseable {
     private String lastError;
     private Instant failingSince;
 
-    ConnectionWorker(ConnectionConfig config, List<String> addedTags, Drivers drivers, StateStore state, Router router,
-                     Backoff backoff) {
+    ConnectionWorker(ConnectionConfig config, List<String> addedTags, SceneView view, Drivers drivers, StateStore state,
+                     Router router, Backoff backoff) {
         this.config = config;
         this.addedTags = List.copyOf(addedTags);
+        this.view = view;
         this.drivers = drivers;
         this.state = state;
         this.router = router;
@@ -141,6 +145,17 @@ final class ConnectionWorker implements AutoCloseable {
     void addedTags(List<String> addresses) {
         addedTags = List.copyOf(addresses);
         commands.offer(Command.RELIST);
+    }
+
+    /** How the tags are listed and addressed from now on (the scene's imported tags changed). */
+    void view(SceneView newView) {
+        view = newView;
+        commands.offer(Command.RELIST);
+    }
+
+    /** The address the driver understands for a listed address. */
+    String driverAddress(String address) {
+        return view.addressing().apply(address);
     }
 
     /** Reads these source addresses as soon as possible and propagates their values even if unchanged. */
@@ -317,7 +332,7 @@ final class ConnectionWorker implements AutoCloseable {
         PlcConnectionMetadata metadata = connection.getMetadata();
         capabilities = new ConnectionState.Capabilities(metadata.isReadSupported(), metadata.isWriteSupported(),
             metadata.isSubscribeSupported(), metadata.isBrowseSupported());
-        subscriptions = capabilities.subscribe();
+        subscriptions = capabilities.subscribe() && !view.polled();
         subscribed = Set.of();
         handles = List.of();
         failures = 0;
@@ -487,7 +502,15 @@ final class ConnectionWorker implements AutoCloseable {
     private void listTags() {
         Map<String, TagInfo> tags = new LinkedHashMap<>();
         Map<String, Element> found = new LinkedHashMap<>();
-        if (capabilities.browse() && config.browse()) {
+        SceneView current = view;
+        if (current.tags() != null) {
+            for (TagInfo t : current.tags()) {
+                tags.put(t.address(), t);
+                if (t.valueType() != null) {
+                    types.put(t.address(), PlcValueType.valueOf(t.valueType()));
+                }
+            }
+        } else if (capabilities.browse() && config.browse()) {
             try {
                 PlcBrowseResponse response = connection.browseRequestBuilder().addQuery("all", config.browseQuery())
                     .build().execute().get(REQUEST_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
@@ -529,13 +552,18 @@ final class ConnectionWorker implements AutoCloseable {
         state.tags(config.id(), new ArrayList<>(tags.values()));
     }
 
-    /** The addresses to ask the driver for (an element's array), each with the addresses it serves. */
+    /**
+     * The addresses to ask the driver for (an element's array; the driver's address of a scene address), each
+     * with the listed addresses it serves.
+     */
     private Map<String, List<String>> physical(Collection<String> addresses) {
         Map<String, Element> known = elements;
+        UnaryOperator<String> addressing = view.addressing();
         Map<String, List<String>> physical = new LinkedHashMap<>();
         for (String address : addresses) {
             Element element = known.get(address);
-            physical.computeIfAbsent(element == null ? address : element.array(), k -> new ArrayList<>()).add(address);
+            physical.computeIfAbsent(addressing.apply(element == null ? address : element.array()),
+                k -> new ArrayList<>()).add(address);
         }
         return physical;
     }
@@ -682,8 +710,9 @@ final class ConnectionWorker implements AutoCloseable {
             return;
         }
         PlcWriteRequest.Builder builder = connection.writeRequestBuilder();
+        UnaryOperator<String> addressing = view.addressing();
         for (Map.Entry<String, WriteQueue.Pending> entry : batch.entrySet()) {
-            builder.addTagAddress(entry.getKey(), entry.getKey(), entry.getValue().value());
+            builder.addTagAddress(entry.getKey(), addressing.apply(entry.getKey()), entry.getValue().value());
         }
         PlcWriteResponse response;
         try {

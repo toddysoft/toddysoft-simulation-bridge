@@ -28,8 +28,10 @@ import java.util.UUID;
  * @param name             unique among connections, 1–64 characters
  * @param role             {@code plc} or {@code scene}
  * @param connectionString the PLC4X connection string
- * @param pollIntervalMs   1–60,000; default 50 for PLCs, 17 for the scene; used without subscriptions
- * @param runStateTag      scene only: tag showing whether the simulation runs (default {@code INPUT/BIT/496})
+ * @param pollIntervalMs   1–60,000; default 50 for PLCs, the simulator's default for the scene (applied by
+ *                         {@link Config}); used without subscriptions
+ * @param runStateTag      scene only: tag showing whether the simulation runs (default: the simulator's, see
+ *                         {@link SimulatorType#defaultRunStateTag()})
  * @param browse           whether to browse the connection (if the driver can)
  * @param browseQuery      the query passed to the driver when browsing (driver-specific; default {@code *})
  */
@@ -38,18 +40,13 @@ public record ConnectionConfig(String id, String name, Role role, String connect
                                String runStateTag, Boolean browse, String browseQuery) {
 
     public static final int DEFAULT_PLC_POLL_MS = 50;
-    public static final int DEFAULT_SCENE_POLL_MS = 17;
-    public static final String DEFAULT_RUN_STATE_TAG = "INPUT/BIT/496";
     public static final String DEFAULT_BROWSE_QUERY = "*";
 
     public ConnectionConfig {
         Objects.requireNonNull(id, "id");
         Objects.requireNonNull(role, "role");
-        if (pollIntervalMs == null) {
-            pollIntervalMs = role == Role.SCENE ? DEFAULT_SCENE_POLL_MS : DEFAULT_PLC_POLL_MS;
-        }
-        if (runStateTag == null && role == Role.SCENE) {
-            runStateTag = DEFAULT_RUN_STATE_TAG;
+        if (pollIntervalMs == null && role == Role.PLC) {
+            pollIntervalMs = DEFAULT_PLC_POLL_MS;
         }
         if (browse == null) {
             browse = Boolean.TRUE;
@@ -62,6 +59,16 @@ public record ConnectionConfig(String id, String name, Role role, String connect
     /** A new connection with a generated id and the defaults. */
     public static ConnectionConfig create(String name, Role role, String connectionString) {
         return new ConnectionConfig(UUID.randomUUID().toString(), name, role, connectionString, null, null, null, null);
+    }
+
+    /** The scene connection with the simulator's defaults where it sets nothing itself. */
+    ConnectionConfig withSceneDefaults(SimulatorType simulator) {
+        if (pollIntervalMs != null && (runStateTag != null || simulator.defaultRunStateTag() == null)) {
+            return this;
+        }
+        return new ConnectionConfig(id, name, role, connectionString,
+            pollIntervalMs != null ? pollIntervalMs : simulator.defaultScenePollMs(),
+            runStateTag != null ? runStateTag : simulator.defaultRunStateTag(), browse, browseQuery);
     }
 
     public ConnectionConfig withName(String newName) {

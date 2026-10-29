@@ -111,9 +111,9 @@ class ConfigStoreTest {
 
     @Test
     void newerVersionIsRefused() throws IOException {
-        Files.writeString(dir.resolve("config.json"), EXAMPLE.replace("\"version\": 1", "\"version\": 2"));
+        Files.writeString(dir.resolve("config.json"), EXAMPLE.replace("\"version\": 1", "\"version\": 3"));
         ConfigException e = assertThrows(ConfigException.class, () -> new ConfigStore(dir).load());
-        assertTrue(e.getMessage().contains("version 2"), e.getMessage());
+        assertTrue(e.getMessage().contains("version 3"), e.getMessage());
     }
 
     @Test

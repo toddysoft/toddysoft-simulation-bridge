@@ -17,9 +17,11 @@
 package com.toddysoft.simulationbridge.config;
 
 import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.deser.std.FromStringDeserializer;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
@@ -37,7 +39,13 @@ public final class Json {
         .enable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
         .enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
         .enable(SerializationFeature.INDENT_OUTPUT)
-        .addModule(new SimpleModule("bridge").addSerializer(Instant.class, ToStringSerializer.instance))
+        .addModule(new SimpleModule("bridge").addSerializer(Instant.class, ToStringSerializer.instance)
+            .addDeserializer(Instant.class, new FromStringDeserializer<>(Instant.class) {
+                @Override
+                protected Instant _deserialize(String value, DeserializationContext context) {
+                    return Instant.parse(value);
+                }
+            }))
         .build();
 
     private Json() {

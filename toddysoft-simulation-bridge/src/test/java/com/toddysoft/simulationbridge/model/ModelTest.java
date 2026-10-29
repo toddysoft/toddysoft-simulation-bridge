@@ -43,7 +43,9 @@ class ModelTest {
         assertEquals(50, plc.pollIntervalMs());
         assertNull(plc.runStateTag());
         assertTrue(plc.browse());
-        ConnectionConfig scene = scene();
+        // the scene's defaults are the simulator's, applied by the configuration
+        assertNull(scene().pollIntervalMs());
+        ConnectionConfig scene = Config.empty().withConnection(scene()).scene().orElseThrow();
         assertEquals(17, scene.pollIntervalMs());
         assertEquals("INPUT/BIT/496", scene.runStateTag());
         assertNotEquals(plc.id(), plc("A").id(), "ids are generated");

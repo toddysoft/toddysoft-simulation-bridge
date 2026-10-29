@@ -23,6 +23,7 @@ import com.toddysoft.simulationbridge.model.AddedTag;
 import com.toddysoft.simulationbridge.model.ConnectionConfig;
 import com.toddysoft.simulationbridge.model.Role;
 import com.toddysoft.simulationbridge.model.TagRef;
+import com.toddysoft.simulationbridge.scene.Simulator;
 import com.toddysoft.simulationbridge.state.StateStore;
 
 import java.util.Map;
@@ -59,7 +60,8 @@ final class TagsApi {
             throw ApiError.badRequest("the tag needs an address");
         }
         if (c.role() == Role.SCENE) {
-            throw ApiError.badRequest("the scene's tags come from browsing and cannot be added by address");
+            throw ApiError.badRequest(Simulator.of(config.current().simulator()).tagsHint()
+                + " and cannot be added by address");
         }
         engine.checkAddress(c.id(), address);
         AddedTag tag = new AddedTag(c.id(), address.trim());

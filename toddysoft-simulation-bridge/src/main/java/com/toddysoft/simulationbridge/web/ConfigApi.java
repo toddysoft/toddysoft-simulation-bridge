@@ -69,7 +69,7 @@ final class ConfigApi {
             ConnectionConfig old = stored.get(c.id());
             return old == null ? c : c.withConnectionString(Secrets.unmask(c.connectionString(), old.connectionString()));
         }).toList();
-        Config next = new Config(parsed.version(), parsed.paused(), connections, parsed.tags(), parsed.mappings());
+        Config next = parsed.withConnections(connections);
         config.replace(next, candidate -> {
             for (MappingConfig m : candidate.mappings()) {
                 engine.check(candidate, m);

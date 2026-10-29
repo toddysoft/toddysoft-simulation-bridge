@@ -30,6 +30,8 @@ import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Reads and writes {@code config.json} in the data directory. Writes are
@@ -37,6 +39,8 @@ import java.util.Optional;
  * by {@link #replaceDamaged}, which keeps a copy. Thread-safe.
  */
 public final class ConfigStore {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(ConfigStore.class);
 
     public static final String FILE_NAME = "config.json";
 
@@ -97,6 +101,10 @@ public final class ConfigStore {
         if (config.version() > Config.VERSION) {
             throw new ConfigException(source + " has version " + config.version()
                 + ", newer than this bridge supports (" + Config.VERSION + ")");
+        }
+        if (config.version() == 1) {
+            LOGGER.info("{}: configuration version 1 read as Factory I/O, will be stored as version 2", source);
+            config = config.upgraded();
         }
         try {
             ConfigValidator.validate(config);
