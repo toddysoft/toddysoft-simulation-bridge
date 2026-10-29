@@ -20,18 +20,18 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.toddysoft.bridge.factoryio</groupId>
-        <artifactId>toddysoft-bridge-factory-io-parent</artifactId>
+        <groupId>com.toddysoft.simulationbridge</groupId>
+        <artifactId>toddysoft-simulation-bridge-parent</artifactId>
         <version>0.1.0-SNAPSHOT</version>
     </parent>
 
     <!-- Packaging only, never deployed: the bridge with a drivers/ directory. The bridge
          artifact itself depends on no driver. -->
-    <groupId>com.toddysoft.bridge.factoryio</groupId>
-    <artifactId>toddysoft-bridge-factory-io-dist</artifactId>
+    <groupId>com.toddysoft.simulationbridge</groupId>
+    <artifactId>toddysoft-simulation-bridge-dist</artifactId>
     <packaging>pom</packaging>
 
-    <name>ToddySoft Bridge for Factory I/O :: multi-PLC bridge distribution</name>
+    <name>ToddySoft Simulation Bridge :: multi-PLC bridge distribution</name>
     <description>Zip with the bridge, its libraries and a drivers/ directory.</description>
 
     <licenses>
@@ -52,20 +52,20 @@
 
     <dependencies>
         <dependency>
-            <groupId>com.toddysoft.bridge.factoryio</groupId>
-            <artifactId>toddysoft-bridge-factory-io</artifactId>
+            <groupId>com.toddysoft.simulationbridge</groupId>
+            <artifactId>toddysoft-simulation-bridge</artifactId>
         </dependency>
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-simple</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.toddysoft.bridge.factoryio</groupId>
-            <artifactId>toddysoft-bridge-factory-io-web-driver</artifactId>
+            <groupId>com.toddysoft.simulationbridge</groupId>
+            <artifactId>toddysoft-simulation-bridge-factoryio-web-driver</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.toddysoft.bridge.factoryio</groupId>
-            <artifactId>toddysoft-bridge-factory-io-shm-driver</artifactId>
+            <groupId>com.toddysoft.simulationbridge</groupId>
+            <artifactId>toddysoft-simulation-bridge-factoryio-shm-driver</artifactId>
         </dependency>
         <dependency>
             <groupId>org.apache.plc4x</groupId>
@@ -145,7 +145,7 @@
                             <descriptors>
                                 <descriptor>src/assembly/dist.xml</descriptor>
                             </descriptors>
-                            <finalName>toddysoft-bridge-factory-io-${project.version}${dist.suffix}</finalName>
+                            <finalName>toddysoft-simulation-bridge-${project.version}${dist.suffix}</finalName>
                             <appendAssemblyId>false</appendAssemblyId>
                         </configuration>
                     </execution>

@@ -20,16 +20,16 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.toddysoft.bridge.factoryio</groupId>
-        <artifactId>toddysoft-bridge-factory-io-parent</artifactId>
+        <groupId>com.toddysoft.simulationbridge</groupId>
+        <artifactId>toddysoft-simulation-bridge-parent</artifactId>
         <version>0.1.0-SNAPSHOT</version>
     </parent>
 
-    <groupId>com.toddysoft.bridge.factoryio</groupId>
-    <artifactId>toddysoft-bridge-factory-io</artifactId>
+    <groupId>com.toddysoft.simulationbridge</groupId>
+    <artifactId>toddysoft-simulation-bridge</artifactId>
     <packaging>jar</packaging>
 
-    <name>ToddySoft Bridge for Factory I/O :: multi-PLC bridge</name>
+    <name>ToddySoft Simulation Bridge :: multi-PLC bridge</name>
     <description>Drives one Factory I/O scene from several PLCs through the PLC4X API, configured in a web UI.</description>
 
     <licenses>
@@ -112,13 +112,13 @@
         </dependency>
         <!-- The scene in tests: feature 002's Web API driver against its fake Factory I/O. -->
         <dependency>
-            <groupId>com.toddysoft.bridge.factoryio</groupId>
-            <artifactId>toddysoft-bridge-factory-io-web-driver</artifactId>
+            <groupId>com.toddysoft.simulationbridge</groupId>
+            <artifactId>toddysoft-simulation-bridge-factoryio-web-driver</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>com.toddysoft.bridge.factoryio</groupId>
-            <artifactId>toddysoft-bridge-factory-io-web-driver</artifactId>
+            <groupId>com.toddysoft.simulationbridge</groupId>
+            <artifactId>toddysoft-simulation-bridge-factoryio-web-driver</artifactId>
             <type>test-jar</type>
             <scope>test</scope>
         </dependency>
@@ -192,7 +192,7 @@
                                         <exclude>com.toddysoft.simulationbridge:*-driver:*:*:compile</exclude>
                                         <exclude>com.toddysoft.simulationbridge:*-driver:*:*:runtime</exclude>
                                     </excludes>
-                                    <message>toddysoft-bridge-factory-io must not depend on a PLC4X driver or the SPI outside test scope.</message>
+                                    <message>toddysoft-simulation-bridge must not depend on a PLC4X driver or the SPI outside test scope.</message>
                                 </bannedDependencies>
                             </rules>
                         </configuration>

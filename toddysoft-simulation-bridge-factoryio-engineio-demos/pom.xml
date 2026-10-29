@@ -10,12 +10,12 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.toddysoft.bridge.factoryio</groupId>
-        <artifactId>toddysoft-bridge-factory-io-parent</artifactId>
+        <groupId>com.toddysoft.simulationbridge</groupId>
+        <artifactId>toddysoft-simulation-bridge-parent</artifactId>
         <version>0.1.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>toddysoft-bridge-factory-io-engineio-demos</artifactId>
+    <artifactId>toddysoft-simulation-bridge-factoryio-engineio-demos</artifactId>
     <packaging>jar</packaging>
 
     <licenses>
@@ -26,13 +26,13 @@
         </license>
     </licenses>
 
-    <name>ToddySoft Bridge for Factory I/O :: engineio demos</name>
-    <description>Runnable demos (read, write, events, rate) for toddysoft-bridge-factory-io-engineio.</description>
+    <name>ToddySoft Simulation Bridge :: engineio demos</name>
+    <description>Runnable demos (read, write, events, rate) for toddysoft-simulation-bridge-factoryio-engineio.</description>
 
     <dependencies>
         <dependency>
-            <groupId>com.toddysoft.bridge.factoryio</groupId>
-            <artifactId>toddysoft-bridge-factory-io-engineio</artifactId>
+            <groupId>com.toddysoft.simulationbridge</groupId>
+            <artifactId>toddysoft-simulation-bridge-factoryio-engineio</artifactId>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
@@ -53,7 +53,7 @@
                             <goal>shade</goal>
                         </goals>
                         <configuration>
-                            <finalName>toddysoft-bridge-factory-io-engineio-demos</finalName>
+                            <finalName>toddysoft-simulation-bridge-factoryio-engineio-demos</finalName>
                             <createDependencyReducedPom>false</createDependencyReducedPom>
                             <filters>
                                 <filter>

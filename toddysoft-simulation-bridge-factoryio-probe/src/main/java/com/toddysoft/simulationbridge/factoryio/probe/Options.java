@@ -88,7 +88,7 @@ record Options(String web, boolean noShm, String writeTest, int timing, boolean 
 
     static String usage() {
         return """
-            Usage: java [--enable-native-access=ALL-UNNAMED] -jar toddysoft-bridge-factory-io-probe.jar [options]
+            Usage: java [--enable-native-access=ALL-UNNAMED] -jar toddysoft-simulation-bridge-factoryio-probe.jar [options]
 
             Compares what the Factory I/O drivers factory-io-web (Web API) and factory-io-shm (shared
             memory) see of the running scene, optionally tests a write through each, and times the Web API.

@@ -43,9 +43,9 @@ the two Factory I/O drivers of this repository:
 ## Start
 
 ```bash
-unzip toddysoft-bridge-factory-io-<version>.zip
-cd toddysoft-bridge-factory-io-<version>
-bin/toddysoft-bridge-factory-io --data ./data          # Windows: bin\toddysoft-bridge-factory-io.cmd --data .\data
+unzip toddysoft-simulation-bridge-<version>.zip
+cd toddysoft-simulation-bridge-<version>
+bin/toddysoft-simulation-bridge --data ./data          # Windows: bin\toddysoft-simulation-bridge.cmd --data .\data
 ```
 
 Then open <http://localhost:8085>. Options:
@@ -155,7 +155,7 @@ By default the UI answers only on this machine (`127.0.0.1`, and only requests f
 name, which blocks DNS rebinding). The bridge refuses to listen on another address while remote
 access is off. To open it to the network:
 
-1. `bin/toddysoft-bridge-factory-io set-password --data ./data` asks for a password (at least 8 characters,
+1. `bin/toddysoft-simulation-bridge set-password --data ./data` asks for a password (at least 8 characters,
    twice, not echoed) and stores only a PBKDF2 hash (600,000 iterations) in `settings.json`.
 2. Create a key store for HTTPS, for example a self-signed one:
    `keytool -genkeypair -alias bridge -keyalg EC -groupname secp256r1 -dname CN=bridge.local -ext SAN=DNS:bridge.local,IP:192.168.0.5 -validity 825 -keystore data/bridge.p12 -storetype PKCS12`
@@ -201,8 +201,8 @@ Two drivers with the same protocol code (for example two `s7` drivers) cannot be
 PLC4X refuses to start ("Multiple driver implementations available for protocol code"). To use
 another implementation, remove the bundled one from `drivers/` first.
 
-**ToddySoft Connect drivers.** `./mvnw -pl toddysoft-bridge-factory-io-dist -am package -Ptsc-drivers` builds
-`toddysoft-bridge-factory-io-<version>-tsc.zip`, which has ToddySoft Connect's S7, ADS, Modbus and OPC UA drivers
+**ToddySoft Connect drivers.** `./mvnw -pl toddysoft-simulation-bridge-dist -am package -Ptsc-drivers` builds
+`toddysoft-simulation-bridge-<version>-tsc.zip`, which has ToddySoft Connect's S7, ADS, Modbus and OPC UA drivers
 (version `tsc.version` in the root POM, at least 1.3.0) instead of PLC4X's. They use the same protocol
 codes (`s7`, `ads`, `modbus-tcp`, `opcua`, …), so connection strings stay the same. The ToddySoft
 Connect artifacts must be in your local Maven repository (they are not on Maven Central). They are
@@ -216,7 +216,7 @@ start it at logon, not as a Windows service:
 
 ```bat
 schtasks /Create /TN "Factory IO bridge" /SC ONLOGON /IT /RL LIMITED ^
-  /TR "\"C:\toddysoft-bridge-factory-io\bin\toddysoft-bridge-factory-io.cmd\" --data C:\toddysoft-bridge-factory-io\data"
+  /TR "\"C:\toddysoft-simulation-bridge\bin\toddysoft-simulation-bridge.cmd\" --data C:\toddysoft-simulation-bridge\data"
 ```
 
 Use `/RL HIGHEST` instead of `/RL LIMITED` only if Factory I/O runs elevated (the elevation must
@@ -244,10 +244,10 @@ of drivers like `simulated`) is set to errors only, because it warns on every ov
 ## Building
 
 ```bash
-./mvnw -pl toddysoft-bridge-factory-io-dist -am verify
+./mvnw -pl toddysoft-simulation-bridge-dist -am verify
 ```
 
-builds and tests the bridge and creates `toddysoft-bridge-factory-io-dist/target/toddysoft-bridge-factory-io-<version>.zip`.
+builds and tests the bridge and creates `toddysoft-simulation-bridge-dist/target/toddysoft-simulation-bridge-<version>.zip`.
 The bridge module depends only on `plc4j-api` (the build fails if a driver or the PLC4X SPI shows up
 outside test scope). Its tests use PLC4X's simulated driver, an in-memory test driver and the fake
 Factory I/O of the Web API driver.
@@ -255,4 +255,4 @@ Factory I/O of the Web API driver.
 ## Licence
 
 Apache License, Version 2.0 ([LICENSE](LICENSE)). The distribution also bundles
-`toddysoft-bridge-factory-io-engineio` (Ms-PL) and third-party libraries; its `NOTICE` lists them with their licences.
+`toddysoft-simulation-bridge-factoryio-engineio` (Ms-PL) and third-party libraries; its `NOTICE` lists them with their licences.

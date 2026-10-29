@@ -10,12 +10,12 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.toddysoft.bridge.factoryio</groupId>
-        <artifactId>toddysoft-bridge-factory-io-parent</artifactId>
+        <groupId>com.toddysoft.simulationbridge</groupId>
+        <artifactId>toddysoft-simulation-bridge-parent</artifactId>
         <version>0.1.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>toddysoft-bridge-factory-io-engineio</artifactId>
+    <artifactId>toddysoft-simulation-bridge-factoryio-engineio</artifactId>
     <packaging>jar</packaging>
 
     <licenses>
@@ -26,7 +26,7 @@
         </license>
     </licenses>
 
-    <name>ToddySoft Bridge for Factory I/O :: engineio</name>
+    <name>ToddySoft Simulation Bridge :: engineio</name>
     <description>Access to Factory I/O's Engine I/O shared memory from Java (FFM, Windows).</description>
 
     <build>

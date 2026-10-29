@@ -20,16 +20,16 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.toddysoft.bridge.factoryio</groupId>
-        <artifactId>toddysoft-bridge-factory-io-parent</artifactId>
+        <groupId>com.toddysoft.simulationbridge</groupId>
+        <artifactId>toddysoft-simulation-bridge-parent</artifactId>
         <version>0.1.0-SNAPSHOT</version>
     </parent>
 
-    <groupId>com.toddysoft.bridge.factoryio</groupId>
-    <artifactId>toddysoft-bridge-factory-io-shm-driver</artifactId>
+    <groupId>com.toddysoft.simulationbridge</groupId>
+    <artifactId>toddysoft-simulation-bridge-factoryio-shm-driver</artifactId>
     <packaging>jar</packaging>
 
-    <name>ToddySoft Bridge for Factory I/O :: PLC4X driver (shared memory)</name>
+    <name>ToddySoft Simulation Bridge :: PLC4X driver (shared memory)</name>
     <description>PLC4X 1.0.0 driver for Factory I/O's Engine I/O shared memory (protocol code factory-io-shm).</description>
 
     <licenses>
@@ -42,13 +42,13 @@
 
     <dependencies>
         <dependency>
-            <groupId>com.toddysoft.bridge.factoryio</groupId>
-            <artifactId>toddysoft-bridge-factory-io-web-driver</artifactId>
+            <groupId>com.toddysoft.simulationbridge</groupId>
+            <artifactId>toddysoft-simulation-bridge-factoryio-web-driver</artifactId>
         </dependency>
         <!-- Ms-PL, binary dependency only. -->
         <dependency>
-            <groupId>com.toddysoft.bridge.factoryio</groupId>
-            <artifactId>toddysoft-bridge-factory-io-engineio</artifactId>
+            <groupId>com.toddysoft.simulationbridge</groupId>
+            <artifactId>toddysoft-simulation-bridge-factoryio-engineio</artifactId>
         </dependency>
         <dependency>
             <groupId>org.apache.plc4x</groupId>
@@ -84,8 +84,8 @@
         </dependency>
 
         <dependency>
-            <groupId>com.toddysoft.bridge.factoryio</groupId>
-            <artifactId>toddysoft-bridge-factory-io-web-driver</artifactId>
+            <groupId>com.toddysoft.simulationbridge</groupId>
+            <artifactId>toddysoft-simulation-bridge-factoryio-web-driver</artifactId>
             <type>test-jar</type>
             <scope>test</scope>
         </dependency>

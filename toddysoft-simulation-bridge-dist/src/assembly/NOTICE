@@ -1,15 +1,15 @@
-ToddySoft Bridge for Factory I/O (distribution)
+ToddySoft Simulation Bridge (distribution)
 Copyright (c) 2026 Christofer Dutz
 
 This distribution bundles code under several licences.
 
 The bridge and the Factory I/O drivers
 --------------------------------------
-lib/toddysoft-bridge-factory-io-*.jar, drivers/toddysoft-bridge-factory-io-web-driver-*.jar and
-drivers/toddysoft-bridge-factory-io-shm-driver-*.jar are written from scratch and licensed under
+lib/toddysoft-simulation-bridge-*.jar, drivers/toddysoft-simulation-bridge-factoryio-web-driver-*.jar and
+drivers/toddysoft-simulation-bridge-factoryio-shm-driver-*.jar are written from scratch and licensed under
 the Apache License, Version 2.0 (LICENSE).
 
-drivers/toddysoft-bridge-factory-io-engineio-*.jar is an unofficial, independent Java port of the
+drivers/toddysoft-simulation-bridge-factoryio-engineio-*.jar is an unofficial, independent Java port of the
 Engine I/O library from the Factory I/O SDK
 (https://github.com/realgamessoftware/factoryio-sdk). Factory I/O SDK / Engine
 I/O, Copyright (C) Real Games, distributed under the Microsoft Public License

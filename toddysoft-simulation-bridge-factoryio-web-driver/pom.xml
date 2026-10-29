@@ -20,18 +20,18 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.toddysoft.bridge.factoryio</groupId>
-        <artifactId>toddysoft-bridge-factory-io-parent</artifactId>
+        <groupId>com.toddysoft.simulationbridge</groupId>
+        <artifactId>toddysoft-simulation-bridge-parent</artifactId>
         <version>0.1.0-SNAPSHOT</version>
     </parent>
 
     <!-- Donatable to Apache PLC4X: depends on no other module of this repository, Java 21,
          PLC4X 1.0.0 APIs only. -->
-    <groupId>com.toddysoft.bridge.factoryio</groupId>
-    <artifactId>toddysoft-bridge-factory-io-web-driver</artifactId>
+    <groupId>com.toddysoft.simulationbridge</groupId>
+    <artifactId>toddysoft-simulation-bridge-factoryio-web-driver</artifactId>
     <packaging>jar</packaging>
 
-    <name>ToddySoft Bridge for Factory I/O :: PLC4X driver (Web API)</name>
+    <name>ToddySoft Simulation Bridge :: PLC4X driver (Web API)</name>
     <description>PLC4X 1.0.0 driver for Factory I/O's Web API (protocol code factory-io-web).</description>
 
     <licenses>
@@ -164,7 +164,7 @@
                                     <excludes>
                                         <exclude>com.toddysoft*</exclude>
                                     </excludes>
-                                    <message>toddysoft-bridge-factory-io-web-driver is to be donated to Apache PLC4X and must not depend on any module of this repository.</message>
+                                    <message>toddysoft-simulation-bridge-factoryio-web-driver is to be donated to Apache PLC4X and must not depend on any module of this repository.</message>
                                 </bannedDependencies>
                             </rules>
                         </configuration>
@@ -197,7 +197,7 @@
     <profiles>
         <profile>
             <!-- Runs this module's tests on a Java 21 runtime:
-                 ./mvnw -pl toddysoft-bridge-factory-io-web-driver -am verify -Pjava21-runtime -Djava21.home=<jdk-21> -->
+                 ./mvnw -pl toddysoft-simulation-bridge-factoryio-web-driver -am verify -Pjava21-runtime -Djava21.home=<jdk-21> -->
             <id>java21-runtime</id>
             <build>
                 <plugins>

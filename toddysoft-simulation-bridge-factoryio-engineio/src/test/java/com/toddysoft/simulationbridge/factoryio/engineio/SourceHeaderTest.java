@@ -23,7 +23,7 @@ class SourceHeaderTest {
 
     @Test
     void allSourcesHaveTheHeader() throws IOException {
-        // Surefire runs in the module directory (toddysoft-bridge-factory-io-engineio/).
+        // Surefire runs in the module directory (toddysoft-simulation-bridge-factoryio-engineio/).
         List<Path> roots = List.of(Path.of("src"), Path.of("..", "toddysoft-simulation-bridge-factoryio-engineio-demos", "src"));
         int checked = 0;
         for (Path root : roots) {

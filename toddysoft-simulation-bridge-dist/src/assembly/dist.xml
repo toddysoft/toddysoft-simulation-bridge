@@ -23,7 +23,7 @@
     <formats>
         <format>zip</format>
     </formats>
-    <baseDirectory>toddysoft-bridge-factory-io-${project.version}${dist.suffix}</baseDirectory>
+    <baseDirectory>toddysoft-simulation-bridge-${project.version}${dist.suffix}</baseDirectory>
 
     <dependencySets>
         <dependencySet>
@@ -31,7 +31,7 @@
             <useProjectArtifact>false</useProjectArtifact>
             <useTransitiveFiltering>true</useTransitiveFiltering>
             <includes>
-                <include>com.toddysoft.simulationbridge:toddysoft-bridge-factory-io</include>
+                <include>com.toddysoft.simulationbridge:toddysoft-simulation-bridge</include>
                 <include>org.slf4j:slf4j-simple</include>
             </includes>
         </dependencySet>
@@ -40,7 +40,7 @@
             <useProjectArtifact>false</useProjectArtifact>
             <useTransitiveFiltering>true</useTransitiveFiltering>
             <excludes>
-                <exclude>com.toddysoft.simulationbridge:toddysoft-bridge-factory-io</exclude>
+                <exclude>com.toddysoft.simulationbridge:toddysoft-simulation-bridge</exclude>
                 <exclude>org.slf4j:slf4j-simple</exclude>
             </excludes>
         </dependencySet>
@@ -51,6 +51,7 @@
             <directory>src/bin</directory>
             <outputDirectory>bin</outputDirectory>
             <includes>
+                <include>toddysoft-simulation-bridge</include>
                 <include>toddysoft-bridge-factory-io</include>
             </includes>
             <fileMode>0755</fileMode>
@@ -68,6 +69,7 @@
             <directory>src/bin</directory>
             <outputDirectory>bin</outputDirectory>
             <includes>
+                <include>toddysoft-simulation-bridge.cmd</include>
                 <include>toddysoft-bridge-factory-io.cmd</include>
             </includes>
             <lineEnding>dos</lineEnding>

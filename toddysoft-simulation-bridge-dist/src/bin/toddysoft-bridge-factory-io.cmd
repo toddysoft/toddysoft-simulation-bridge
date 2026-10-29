@@ -12,12 +12,7 @@
 @rem See the License for the specific language governing permissions and
 @rem limitations under the License.
 @rem
-@rem Starts the ToddySoft Bridge for Factory I/O: toddysoft-bridge-factory-io [run|set-password] [--data <dir>] [--port <n>]
-@rem Needs Java 22 or newer (JAVA_HOME or java on the PATH).
+@rem Deprecated name of toddysoft-simulation-bridge.cmd, kept for existing start scripts; it will be removed.
 @echo off
-setlocal
-set "HOME_DIR=%~dp0.."
-set "JAVA=java"
-if defined JAVA_HOME set "JAVA=%JAVA_HOME%\bin\java"
-"%JAVA%" --enable-native-access=ALL-UNNAMED -cp "%HOME_DIR%\conf;%HOME_DIR%\lib\*;%HOME_DIR%\drivers\*" com.toddysoft.simulationbridge.Bridge %*
-exit /b %ERRORLEVEL%
+echo toddysoft-bridge-factory-io is deprecated, use toddysoft-simulation-bridge 1>&2
+call "%~dp0toddysoft-simulation-bridge.cmd" %*

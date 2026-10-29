@@ -16,7 +16,7 @@
 # Factory I/O driver for PLC4X (shared memory)
 
 A PLC4X 1.0.0 driver (protocol code `factory-io-shm`) that reads and writes the tags of a running
-Factory I/O scene through Engine I/O's shared memory, using this repository's `toddysoft-bridge-factory-io-engineio` library
+Factory I/O scene through Engine I/O's shared memory, using this repository's `toddysoft-simulation-bridge-factoryio-engineio` library
 (Ms-PL, used as a binary dependency). It is the fastest way to reach Factory I/O (about 30 µs per
 synchronization) and needs no configuration in Factory I/O, but only works **on the Windows machine
 running Factory I/O, in the same user session**.
@@ -60,7 +60,7 @@ As for [`factory-io-web`](../toddysoft-simulation-bridge-factoryio-web-driver/RE
 `name:Fill valve`, `OUTPUT/name:Start`. Tags are the **named** points of the input and output
 groups of type bit, int and float; unnamed addresses are `NOT_FOUND`, as they are for the Web API.
 The Engine I/O types the Web API lacks (byte, short, long, double, string, date/time, time span) and
-the Memory group are not offered; use `toddysoft-bridge-factory-io-engineio` directly for those.
+the Memory group are not offered; use `toddysoft-simulation-bridge-factoryio-engineio` directly for those.
 
 Differences to the Web API driver:
 

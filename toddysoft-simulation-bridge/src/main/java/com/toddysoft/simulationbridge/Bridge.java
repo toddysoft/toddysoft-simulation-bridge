@@ -51,8 +51,8 @@ import java.util.concurrent.CountDownLatch;
  * connections, bridges the mappings and serves the web UI.
  *
  * <pre>
- * java -jar toddysoft-bridge-factory-io.jar [run] [--data &lt;dir&gt;] [--port &lt;n&gt;]
- * java -jar toddysoft-bridge-factory-io.jar set-password [--data &lt;dir&gt;]
+ * java -jar toddysoft-simulation-bridge.jar [run] [--data &lt;dir&gt;] [--port &lt;n&gt;]
+ * java -jar toddysoft-simulation-bridge.jar set-password [--data &lt;dir&gt;]
  * </pre>
  *
  * Exit codes: 0 normal stop, 1 error, 2 usage error.
@@ -130,7 +130,7 @@ public final class Bridge implements AutoCloseable {
             return null;
         }
         if (settings.auth().passwordHash() == null) {
-            throw new ConfigException("remote.enabled needs a password: run 'toddysoft-bridge-factory-io set-password' first");
+            throw new ConfigException("remote.enabled needs a password: run 'toddysoft-simulation-bridge set-password' first");
         }
         if (settings.tls().keyStore() == null) {
             if (!settings.remote().isAllowHttp()) {
@@ -255,8 +255,8 @@ public final class Bridge implements AutoCloseable {
 
     static String usage() {
         return """
-            Usage: toddysoft-bridge-factory-io [run] [--data <dir>] [--port <n>]
-                   toddysoft-bridge-factory-io set-password [--data <dir>]
+            Usage: toddysoft-simulation-bridge [run] [--data <dir>] [--port <n>]
+                   toddysoft-simulation-bridge set-password [--data <dir>]
             (or: java --enable-native-access=ALL-UNNAMED -cp "lib/*:drivers/*" com.toddysoft.simulationbridge.Bridge ...)
 
               --data <dir>  data directory with config.json, settings.json and drivers/ (default ./bridge-data)

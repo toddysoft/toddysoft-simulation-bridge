@@ -1,7 +1,7 @@
 # Engine I/O shared-memory layout
 
 This document describes the shared memory through which Factory I/O exchanges I/O point values with
-Engine I/O clients. It is the compatibility contract for toddysoft-bridge-factory-io-engineio and was derived by analysing
+Engine I/O clients. It is the compatibility contract for toddysoft-simulation-bridge-factoryio-engineio and was derived by analysing
 `Engine IO.dll` 1.0.0 from the Factory I/O SDK (Ms-PL, © Real Games). No code from that assembly is
 included in this repository; everything here is a description in our own words.
 
@@ -113,7 +113,7 @@ changed" and then a "values changed" notification listing the changed points.
 A block is only synchronized once the client has used it. A "clear" resets every used block's
 names and values to empty/zero in shared memory.
 
-## Original defects that toddysoft-bridge-factory-io-engineio deliberately does not replicate
+## Original defects that toddysoft-simulation-bridge-factoryio-engineio deliberately does not replicate
 
 - Setting a string *value* shorter than 64 characters throws (its clip does an unconditional
   `Substring(0, 64)`).

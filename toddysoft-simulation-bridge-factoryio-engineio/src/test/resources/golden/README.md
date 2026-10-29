@@ -6,7 +6,7 @@ program called the assembly's internal string-record and block writers on plain 
 dumped the resulting bytes. That generator is not distributed with this project; only the
 resulting data is.
 
-They are the byte-level reference for toddysoft-bridge-factory-io-engineio's compatibility tests.
+They are the byte-level reference for toddysoft-simulation-bridge-factoryio-engineio's compatibility tests.
 
 ## Format
 

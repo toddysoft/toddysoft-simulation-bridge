@@ -20,16 +20,16 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.toddysoft.bridge.factoryio</groupId>
-        <artifactId>toddysoft-bridge-factory-io-parent</artifactId>
+        <groupId>com.toddysoft.simulationbridge</groupId>
+        <artifactId>toddysoft-simulation-bridge-parent</artifactId>
         <version>0.1.0-SNAPSHOT</version>
     </parent>
 
-    <groupId>com.toddysoft.bridge.factoryio</groupId>
-    <artifactId>toddysoft-bridge-factory-io-probe</artifactId>
+    <groupId>com.toddysoft.simulationbridge</groupId>
+    <artifactId>toddysoft-simulation-bridge-factoryio-probe</artifactId>
     <packaging>jar</packaging>
 
-    <name>ToddySoft Bridge for Factory I/O :: probe</name>
+    <name>ToddySoft Simulation Bridge :: probe</name>
     <description>Compares the Factory I/O Web API and shared-memory drivers against a running Factory I/O.</description>
 
     <licenses>
@@ -48,13 +48,13 @@
         </dependency>
 
         <dependency>
-            <groupId>com.toddysoft.bridge.factoryio</groupId>
-            <artifactId>toddysoft-bridge-factory-io-web-driver</artifactId>
+            <groupId>com.toddysoft.simulationbridge</groupId>
+            <artifactId>toddysoft-simulation-bridge-factoryio-web-driver</artifactId>
             <scope>runtime</scope>
         </dependency>
         <dependency>
-            <groupId>com.toddysoft.bridge.factoryio</groupId>
-            <artifactId>toddysoft-bridge-factory-io-shm-driver</artifactId>
+            <groupId>com.toddysoft.simulationbridge</groupId>
+            <artifactId>toddysoft-simulation-bridge-factoryio-shm-driver</artifactId>
             <scope>runtime</scope>
         </dependency>
         <dependency>
@@ -64,14 +64,14 @@
         </dependency>
 
         <dependency>
-            <groupId>com.toddysoft.bridge.factoryio</groupId>
-            <artifactId>toddysoft-bridge-factory-io-web-driver</artifactId>
+            <groupId>com.toddysoft.simulationbridge</groupId>
+            <artifactId>toddysoft-simulation-bridge-factoryio-web-driver</artifactId>
             <type>test-jar</type>
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>com.toddysoft.bridge.factoryio</groupId>
-            <artifactId>toddysoft-bridge-factory-io-shm-driver</artifactId>
+            <groupId>com.toddysoft.simulationbridge</groupId>
+            <artifactId>toddysoft-simulation-bridge-factoryio-shm-driver</artifactId>
             <type>test-jar</type>
             <scope>test</scope>
         </dependency>
@@ -114,7 +114,7 @@
                             <goal>shade</goal>
                         </goals>
                         <configuration>
-                            <finalName>toddysoft-bridge-factory-io-probe</finalName>
+                            <finalName>toddysoft-simulation-bridge-factoryio-probe</finalName>
                             <createDependencyReducedPom>false</createDependencyReducedPom>
                             <filters>
                                 <filter>

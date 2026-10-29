@@ -28,13 +28,13 @@ Checks, in one run, whether the two Factory I/O drivers see a running scene the 
 4. **Timing**: reads all tags in one request, and, with a write test tag, write-plus-read cycles over
    the Web API: median, 99th percentile and maximum.
 
-Build it with `./mvnw verify`; the jar is `toddysoft-bridge-factory-io-probe/target/toddysoft-bridge-factory-io-probe.jar` and contains
+Build it with `./mvnw verify`; the jar is `toddysoft-simulation-bridge-factoryio-probe/target/toddysoft-simulation-bridge-factoryio-probe.jar` and contains
 everything (both drivers, PLC4X, engineio).
 
 ## Usage
 
 ```
-java [--enable-native-access=ALL-UNNAMED] -jar toddysoft-bridge-factory-io-probe.jar [options]
+java [--enable-native-access=ALL-UNNAMED] -jar toddysoft-simulation-bridge-factoryio-probe.jar [options]
 ```
 
 | Option | Default | Meaning |
@@ -56,7 +56,7 @@ Web API part; see the [Web API driver README](../toddysoft-simulation-bridge-fac
 Load a scene, enable the web server, then:
 
 ```powershell
-java --enable-native-access=ALL-UNNAMED -jar toddysoft-bridge-factory-io-probe.jar --write-test "name:Start light"
+java --enable-native-access=ALL-UNNAMED -jar toddysoft-simulation-bridge-factoryio-probe.jar --write-test "name:Start light"
 ```
 
 Expected: every tag `same`; the write test `ok` in both directions and `restored: ok`; timing on
@@ -68,7 +68,7 @@ another address (`app.web_server_url`); use `http://*:7410` or pass `--web` with
 ## From another machine (Web API only)
 
 ```
-java -jar toddysoft-bridge-factory-io-probe.jar --no-shm --web "factory-io-web://10.211.55.8?allow-insecure=true"
+java -jar toddysoft-simulation-bridge-factoryio-probe.jar --no-shm --web "factory-io-web://10.211.55.8?allow-insecure=true"
 ```
 
 `allow-insecure=true` is needed for plain HTTP to another host (the Web API has no authentication
@@ -77,4 +77,4 @@ and no encryption); without it the driver refuses to connect and says why.
 ## Logging
 
 The probe prints its own report; the drivers' and PLC4X's warnings and errors are shown as well.
-More detail: `java -Dorg.slf4j.simpleLogger.defaultLogLevel=debug -jar toddysoft-bridge-factory-io-probe.jar ...`.
+More detail: `java -Dorg.slf4j.simpleLogger.defaultLogLevel=debug -jar toddysoft-simulation-bridge-factoryio-probe.jar ...`.

@@ -27,7 +27,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -35,15 +34,22 @@ import org.junit.jupiter.api.Test;
  * Factory I/O, in its drivers' protocol codes, in URLs, and as the plain name of the simulator
  * ("Factory I/O"), never as part of the product's name.
  */
-@Disabled("enabled when artifacts and texts are renamed")
 class ProductNameTest {
 
     /** Identifier forms of the simulator's name: our names must not contain them. */
     private static final Pattern IDENTIFIER = Pattern.compile("(?i)factory[-_]?io");
     /** The product named after the simulator. */
     private static final Pattern BRANDING = Pattern.compile("(?i)bridge for factory i/o|factory i/o bridge");
-    /** Allowed inside a line: URLs and the Factory I/O drivers' protocol codes. */
-    private static final Pattern ALLOWED_IN_LINE = Pattern.compile("https?://\\S+|factory-io-(web|shm)");
+    /**
+     * Allowed inside a line: URLs, the Factory I/O drivers' protocol codes, references to code that
+     * exists for Factory I/O only (its modules, packages and classes), and the deprecated launcher name.
+     */
+    private static final Pattern ALLOWED_IN_LINE = Pattern.compile("https?://\\S+"
+        + "|toddysoft-bridge-factory-io(\\.cmd)?\\b"
+        + "|factory-io-(web|shm)"
+        + "|toddysoft-simulation-bridge-factoryio-[a-z-]+"
+        + "|simulationbridge[./]factoryio\\b"
+        + "|\\w*FactoryIo\\w*");
 
     /** Directories that are never published or are build output. */
     private static final Set<String> SKIPPED_DIRECTORIES = Set.of(".git", "target", "specs", ".specify", ".claude",
@@ -83,8 +89,7 @@ class ProductNameTest {
     private static boolean simulatorSpecific(String path) {
         return path.startsWith("toddysoft-simulation-bridge-factoryio-")
             || path.contains("/scene/factoryio/")
-            || path.equals("toddysoft-simulation-bridge-dist/src/bin/toddysoft-bridge-factory-io")
-            || path.equals("toddysoft-simulation-bridge-dist/src/bin/toddysoft-bridge-factory-io.cmd");
+            || path.endsWith("/ProductNameTest.java");
     }
 
     private static List<Path> files(Path root) throws IOException {

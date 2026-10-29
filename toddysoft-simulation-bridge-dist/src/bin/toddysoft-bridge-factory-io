@@ -14,14 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-# Starts the ToddySoft Bridge for Factory I/O: toddysoft-bridge-factory-io [run|set-password] [--data <dir>] [--port <n>]
-# Needs Java 22 or newer (JAVA_HOME or java on the PATH).
+# Deprecated name of toddysoft-simulation-bridge, kept for existing start scripts; it will be removed.
 
-HOME_DIR=$(cd "$(dirname "$0")/.." && pwd)
-if [ -n "$JAVA_HOME" ]; then
-    JAVA="$JAVA_HOME/bin/java"
-else
-    JAVA=java
-fi
-exec "$JAVA" --enable-native-access=ALL-UNNAMED -cp "$HOME_DIR/conf:$HOME_DIR/lib/*:$HOME_DIR/drivers/*" \
-    com.toddysoft.simulationbridge.Bridge "$@"
+echo "toddysoft-bridge-factory-io is deprecated, use toddysoft-simulation-bridge" >&2
+exec "$(dirname "$0")/toddysoft-simulation-bridge" "$@"
