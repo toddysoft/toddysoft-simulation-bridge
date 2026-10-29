@@ -1,0 +1,299 @@
+/*
+ * Copyright 2026 Christofer Dutz
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.toddysoft.bridge.factoryio.engine;
+
+import com.toddysoft.bridge.factoryio.model.AddedTag;
+import com.toddysoft.bridge.factoryio.model.Config;
+import com.toddysoft.bridge.factoryio.model.ConnectionConfig;
+import com.toddysoft.bridge.factoryio.model.MappingConfig;
+import com.toddysoft.bridge.factoryio.model.Role;
+import com.toddysoft.bridge.factoryio.model.TagRef;
+import com.toddysoft.bridge.factoryio.model.ValidationException;
+import com.toddysoft.bridge.factoryio.state.ConnectionState;
+import com.toddysoft.bridge.factoryio.state.StateStore;
+import com.toddysoft.bridge.factoryio.state.TagInfo;
+import com.toddysoft.bridge.factoryio.transform.Transformations;
+import com.toddysoft.bridge.factoryio.values.Conversion;
+import com.toddysoft.bridge.factoryio.values.TypeClass;
+import org.apache.plc4x.java.api.types.PlcValueType;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Runs a configuration: one {@link ConnectionWorker} per connection and the {@link Router} for the
+ * mappings. {@link #apply(Config)} changes the running configuration without disturbing connections and
+ * mappings that did not change. Thread-safe.
+ */
+public final class Engine implements AutoCloseable {
+
+    private final Drivers drivers;
+    private final StateStore state;
+    private final Router router;
+    private final Map<String, ConnectionWorker> workers = new ConcurrentHashMap<>();
+    private volatile Config config = Config.empty();
+    private volatile Backoff backoff = Backoff.DEFAULT;
+
+    public Engine(Drivers drivers, StateStore state) {
+        this.drivers = drivers;
+        this.state = state;
+        this.router = new Router(this, state);
+    }
+
+    public Config config() {
+        return config;
+    }
+
+    public Drivers drivers() {
+        return drivers;
+    }
+
+    /** Reconnect delays (tests shorten them). */
+    public void backoff(Backoff value) {
+        this.backoff = value;
+    }
+
+    /** Runs the given configuration (already validated and stored). */
+    public synchronized void apply(Config next) {
+        Config previous = config;
+        for (ConnectionConfig old : previous.connections()) {
+            if (next.connection(old.id()).isEmpty()) {
+                stop(old.id());
+                state.removeConnection(old.id());
+            }
+        }
+        for (ConnectionConfig c : next.connections()) {
+            Optional<ConnectionConfig> old = previous.connection(c.id());
+            List<String> added = addedTags(next, c.id());
+            ConnectionWorker worker = workers.get(c.id());
+            if (old.isEmpty() || worker == null || restartNeeded(old.get(), c)) {
+                stop(c.id());
+                worker = new ConnectionWorker(c, added, drivers, state, router, backoff);
+                workers.put(c.id(), worker);
+                worker.start();
+            } else if (!added.equals(addedTags(previous, c.id()))) {
+                worker.addedTags(added);
+            }
+        }
+        config = next;
+        Map<String, Set<String>> sources = router.apply(next.mappings(), next.paused());
+        for (Map.Entry<String, ConnectionWorker> entry : workers.entrySet()) {
+            entry.getValue().sources(sources.getOrDefault(entry.getKey(), Set.of()));
+        }
+        state.updateBridge(b -> b.withPaused(next.paused()));
+    }
+
+    private static boolean restartNeeded(ConnectionConfig a, ConnectionConfig b) {
+        return !a.connectionString().equals(b.connectionString()) || !Objects.equals(a.pollIntervalMs(), b.pollIntervalMs())
+            || a.role() != b.role() || !Objects.equals(a.browse(), b.browse())
+            || !Objects.equals(a.browseQuery(), b.browseQuery()) || !Objects.equals(a.runStateTag(), b.runStateTag());
+    }
+
+    private static List<String> addedTags(Config config, String connectionId) {
+        return config.tags().stream().filter(t -> t.connectionId().equals(connectionId)).map(AddedTag::address).toList();
+    }
+
+    private void stop(String connectionId) {
+        ConnectionWorker worker = workers.remove(connectionId);
+        if (worker != null) {
+            worker.close();
+        }
+    }
+
+    /** Pauses or resumes all propagation (not stored; the API stores it through the configuration). */
+    public void pause(boolean paused) {
+        apply(config.withPaused(paused));
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Called by the router
+    // ---------------------------------------------------------------------------------------------
+
+    void write(TagRef target, Object value, String mappingId) {
+        ConnectionWorker worker = workers.get(target.connectionId());
+        if (worker != null) {
+            worker.write(target.address(), value, mappingId);
+        }
+    }
+
+    void writeAll(String connectionId, Map<String, WriteQueue.Pending> batch) {
+        ConnectionWorker worker = workers.get(connectionId);
+        if (worker != null) {
+            worker.writeAll(batch);
+        }
+    }
+
+    void refresh(String connectionId, Collection<String> addresses) {
+        ConnectionWorker worker = workers.get(connectionId);
+        if (worker != null) {
+            worker.refresh(addresses);
+        }
+    }
+
+    Optional<PlcValueType> typeOf(TagRef ref) {
+        ConnectionWorker worker = workers.get(ref.connectionId());
+        Optional<PlcValueType> known = worker == null ? Optional.empty() : worker.type(ref.address());
+        if (known.isPresent()) {
+            return known;
+        }
+        return tag(ref).map(TagInfo::valueType).map(PlcValueType::valueOf);
+    }
+
+    String connectionName(String connectionId) {
+        return config.connection(connectionId).map(ConnectionConfig::name).orElse(connectionId);
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Rules that need the drivers
+    // ---------------------------------------------------------------------------------------------
+
+    /** The listed tag (browsed or added), if known. */
+    public Optional<TagInfo> tag(TagRef ref) {
+        return state.tags(ref.connectionId()).stream().filter(t -> t.address().equals(ref.address())).findFirst();
+    }
+
+    /**
+     * Checks a new or changed mapping against what the connections report: the tags must be listed, the
+     * source readable (and not an output of the scene), the target writable, and the value types
+     * convertible. Checks needing a connection that is not connected yet are skipped (the mapping then
+     * waits and fails visibly if it cannot work).
+     *
+     * @throws ValidationException naming the broken rule
+     */
+    public void check(Config candidate, MappingConfig m) {
+        ConnectionConfig source = candidate.connection(m.source().connectionId())
+            .orElseThrow(() -> ValidationException.invalid("the source refers to an unknown connection"));
+        ConnectionConfig target = candidate.connection(m.target().connectionId())
+            .orElseThrow(() -> ValidationException.invalid("the target refers to an unknown connection"));
+        Optional<TagInfo> sourceTag = listed(source, m.source());
+        Optional<TagInfo> targetTag = listed(target, m.target());
+        if (sourceTag.isPresent()) {
+            TagInfo t = sourceTag.get();
+            if (!t.readable()) {
+                throw ValidationException.invalid(t.address() + " on '" + source.name() + "' is not readable");
+            }
+            if (source.role() == Role.SCENE && t.writable()) {
+                throw ValidationException.invalid(t.address() + (t.name() == null ? "" : " (" + t.name() + ")")
+                    + " is an output of the scene and can only be a target");
+            }
+        }
+        if (targetTag.isPresent() && !targetTag.get().writable()) {
+            TagInfo t = targetTag.get();
+            throw ValidationException.invalid(t.address() + (t.name() == null ? "" : " (" + t.name() + ")") + " on '"
+                + target.name() + "' is not writable" + (target.role() == Role.SCENE ? " (an input of the scene)" : ""));
+        }
+        PlcValueType sourceType = sourceTag.map(TagInfo::valueType).map(PlcValueType::valueOf)
+            .or(() -> typeOf(m.source())).orElse(null);
+        PlcValueType targetType = targetTag.map(TagInfo::valueType).map(PlcValueType::valueOf)
+            .or(() -> typeOf(m.target())).orElse(null);
+        PlcValueType reaching = sourceType;
+        if (m.transformation() != null) {
+            // The transformation decides what reaches the conversion: a number (checked as LREAL) or a boolean.
+            reaching = switch (Transformations.validate(m.transformation(), TypeClass.of(sourceType))) {
+                case NUMBER -> PlcValueType.LREAL;
+                case BOOLEAN -> PlcValueType.BOOL;
+                case UNKNOWN -> null;
+            };
+        }
+        Conversion.compatible(reaching, targetType).ifPresent(reason -> {
+            throw ValidationException.invalid(m.transformation() == null ? reason : "after the transformation: " + reason);
+        });
+    }
+
+    /** The tag if listed; refuses unlisted tags on connected connections. */
+    private Optional<TagInfo> listed(ConnectionConfig c, TagRef ref) {
+        Optional<TagInfo> tag = tag(ref);
+        if (tag.isPresent()) {
+            return tag;
+        }
+        boolean connected = state.connection(c.id()).map(s -> s.status() == ConnectionState.Status.CONNECTED)
+            .orElse(false);
+        if (connected) {
+            throw ValidationException.invalid("there is no tag " + ref.address() + " on '" + c.name() + "'"
+                + (c.role() == Role.SCENE ? " (the scene's tags come from browsing)" : " (add it by address first)"));
+        }
+        return Optional.empty();
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Tag operations for the API
+    // ---------------------------------------------------------------------------------------------
+
+    /**
+     * Lets the connection's driver check an address (when connected).
+     *
+     * @throws ValidationException with the driver's reason if it does not accept the address
+     */
+    public void checkAddress(String connectionId, String address) {
+        ConnectionWorker worker = workers.get(connectionId);
+        if (worker == null || !worker.isConnected()) {
+            return;
+        }
+        boolean ok;
+        try {
+            ok = worker.call(c -> c.parseTagAddress(address).isPresent()).get(5, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (Exception e) {
+            return;
+        }
+        if (!ok) {
+            throw ValidationException.invalid("the driver of '" + connectionName(connectionId) + "' does not accept the "
+                + "address " + address);
+        }
+    }
+
+    /** Browses the connection again. */
+    public void relist(String connectionId) {
+        ConnectionWorker worker = workers.get(connectionId);
+        if (worker != null) {
+            worker.relist();
+        }
+    }
+
+    /**
+     * Reads one tag once (for tags without a mapping).
+     *
+     * @return the value, or {@code null} if it could not be read
+     */
+    public Object readOnce(TagRef ref) throws Exception {
+        ConnectionWorker worker = workers.get(ref.connectionId());
+        if (worker == null) {
+            return null;
+        }
+        return worker.call(c -> {
+            try {
+                var response = c.readRequestBuilder().addTagAddress("t", ref.address()).build().execute()
+                    .get(5, java.util.concurrent.TimeUnit.SECONDS);
+                return response.getResponseCode("t") == org.apache.plc4x.java.api.types.PlcResponseCode.OK
+                    ? response.getPlcValue("t").getObject() : null;
+            } catch (Exception e) {
+                return null;
+            }
+        }).get(10, java.util.concurrent.TimeUnit.SECONDS);
+    }
+
+    @Override
+    public synchronized void close() {
+        for (String id : List.copyOf(workers.keySet())) {
+            stop(id);
+        }
+    }
+}

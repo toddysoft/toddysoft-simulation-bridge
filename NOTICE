@@ -1,4 +1,4 @@
-Factory I/O bridge
+ToddySoft Bridge for Factory I/O
 Copyright (c) 2026 Christofer Dutz
 
 This repository holds modules under two different licences. Each module
@@ -6,15 +6,15 @@ directory contains the full text of its licence in its LICENSE file.
 
   Module                      Licence
   --------------------------  -----------------------------------------
-  factory-io-engineio         Microsoft Public License (Ms-PL)
-  factory-io-engineio-demos   Microsoft Public License (Ms-PL)
-  factory-io-web-driver       Apache License, Version 2.0
-  factory-io-shm-driver       Apache License, Version 2.0
-  factory-io-probe            Apache License, Version 2.0
-  factory-io-bridge           Apache License, Version 2.0
-  factory-io-bridge-dist      Apache License, Version 2.0
+  toddysoft-bridge-factory-io-engineio         Microsoft Public License (Ms-PL)
+  toddysoft-bridge-factory-io-engineio-demos   Microsoft Public License (Ms-PL)
+  toddysoft-bridge-factory-io-web-driver       Apache License, Version 2.0
+  toddysoft-bridge-factory-io-shm-driver       Apache License, Version 2.0
+  toddysoft-bridge-factory-io-probe            Apache License, Version 2.0
+  toddysoft-bridge-factory-io           Apache License, Version 2.0
+  toddysoft-bridge-factory-io-dist      Apache License, Version 2.0
 
-Engine I/O modules (factory-io-engineio, factory-io-engineio-demos)
+Engine I/O modules (toddysoft-bridge-factory-io-engineio, toddysoft-bridge-factory-io-engineio-demos)
 -------------------------------------------------------------------
 These modules are an unofficial, independent Java port of the Engine I/O
 library from the Factory I/O SDK
@@ -24,16 +24,16 @@ Factory I/O SDK / Engine I/O, Copyright (C) Real Games, distributed under the
 Microsoft Public License (Ms-PL). The port is a derivative work and is likewise
 distributed under the Ms-PL.
 
-Apache 2.0 modules (factory-io-web-driver, factory-io-shm-driver,
-factory-io-probe, factory-io-bridge, factory-io-bridge-dist)
+Apache 2.0 modules (toddysoft-bridge-factory-io-web-driver, toddysoft-bridge-factory-io-shm-driver,
+toddysoft-bridge-factory-io-probe, toddysoft-bridge-factory-io, toddysoft-bridge-factory-io-dist)
 -----------------------------------------------------------------
 These modules are written from scratch and are not derived from the Factory
-I/O SDK. factory-io-shm-driver uses factory-io-engineio as a binary dependency only.
+I/O SDK. toddysoft-bridge-factory-io-shm-driver uses toddysoft-bridge-factory-io-engineio as a binary dependency only.
 
 Distributions
 -------------
-The factory-io-probe jar bundles code under both licences: the Engine I/O
-classes (com.toddysoft.engineio) remain under the Ms-PL, everything else is
+The toddysoft-bridge-factory-io-probe jar bundles code under both licences: the Engine I/O
+classes (com.toddysoft.bridge.factoryio.engineio) remain under the Ms-PL, everything else is
 under the Apache License, Version 2.0. Both licence texts are included in the
 jar (META-INF/LICENSE and META-INF/LICENSE-Ms-PL), together with this NOTICE.
 The jar also bundles third-party libraries: Apache PLC4X, Apache Commons Lang,
@@ -41,8 +41,8 @@ Jackson, Woodstox, SnakeYAML and OSGi annotations (Apache License 2.0) and
 SLF4J (MIT); their notices are merged into META-INF/NOTICE and their licence
 files are kept (META-INF/LICENSE.txt and the other *LICENSE files).
 
-The factory-io-bridge distribution zip (factory-io-bridge-dist) likewise
-bundles code under both licences: drivers/factory-io-engineio-*.jar under the
+The toddysoft-bridge-factory-io distribution zip (toddysoft-bridge-factory-io-dist) likewise
+bundles code under both licences: drivers/toddysoft-bridge-factory-io-engineio-*.jar under the
 Ms-PL, the bridge and the Factory I/O drivers under the Apache License, Version
 2.0, and third-party libraries (Apache PLC4X and its dependencies, Jackson,
 SLF4J, Bouncy Castle, Pcap4J and others). Both licence texts are in the zip

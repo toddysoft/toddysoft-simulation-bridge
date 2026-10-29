@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (c) 2026 Christofer Dutz. Licensed under the Microsoft Public License (Ms-PL);
+  see LICENSE. Derived from the Factory I/O SDK (Engine I/O), Copyright (C) Real Games.
+  Unofficial port; not affiliated with or endorsed by Real Games.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.toddysoft.bridge.factoryio</groupId>
+        <artifactId>toddysoft-bridge-factory-io-parent</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>toddysoft-bridge-factory-io-engineio</artifactId>
+    <packaging>jar</packaging>
+
+    <licenses>
+        <license>
+            <name>Microsoft Public License (Ms-PL)</name>
+            <url>https://opensource.org/license/ms-pl-html</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <name>ToddySoft Bridge for Factory I/O :: engineio</name>
+    <description>Access to Factory I/O's Engine I/O shared memory from Java (FFM, Windows).</description>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <!-- Allocation tests use com.sun.management.ThreadMXBean; the main module
+                             itself does not require any management module. -->
+                        <id>default-testCompile</id>
+                        <configuration>
+                            <compilerArgs>
+                                <arg>--add-modules</arg>
+                                <arg>jdk.management</arg>
+                                <arg>--add-reads</arg>
+                                <arg>com.toddysoft.bridge.factoryio.engineio=java.management,jdk.management</arg>
+                            </compilerArgs>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>
