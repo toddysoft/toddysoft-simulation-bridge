@@ -32,7 +32,9 @@ public final class Api {
             server.authenticator(auth);
             new LoginApi(auth).register(server);
         }
-        StateApi stateApi = new StateApi(config, engine, state);
+        IoListApi ioListApi = new IoListApi(config, state);
+        ioListApi.register(server);
+        StateApi stateApi = new StateApi(config, engine, state, ioListApi);
         stateApi.register(server);
         new EventsApi(state, stateApi).register(server);
         new ConnectionsApi(config, state).register(server);

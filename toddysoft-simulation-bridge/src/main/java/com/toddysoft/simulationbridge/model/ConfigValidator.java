@@ -164,6 +164,13 @@ public final class ConfigValidator {
         }
         for (SceneTag t : list.tags()) {
             String where = "I/O list line " + t.line() + " (" + t.address() + ")";
+            if (t.isRemoved() && t.address().startsWith(SceneTag.REMOVED_PREFIX)) {
+                // a removed tag whose address a newer list gave to another tag: kept for its mappings only
+                if (byAddress.putIfAbsent(t.address(), t) != null) {
+                    throw ValidationException.invalid("address " + t.address() + " is listed twice in the I/O list");
+                }
+                continue;
+            }
             OipAddress address;
             try {
                 address = OipAddress.parse(t.address());

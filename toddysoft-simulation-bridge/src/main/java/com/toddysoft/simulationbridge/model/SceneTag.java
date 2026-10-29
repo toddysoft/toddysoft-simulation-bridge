@@ -48,6 +48,8 @@ public record SceneTag(String name, Boolean displayName, String address, String 
     public static final String ADDRESS_CHANGED = "addressChanged";
     public static final String TYPE_CHANGED = "typeChanged";
     public static final Set<String> MARKERS = Set.of(NEW, REMOVED, RENAMED, ADDRESS_CHANGED, TYPE_CHANGED);
+    /** The identity of a removed tag whose address a newer list gave to another tag: {@code (removed) %QX0.0}. */
+    public static final String REMOVED_PREFIX = "(removed) ";
 
     /** The tag as it was before a re-import changed it. */
     public record Previous(String name, String address, String type) {
@@ -71,5 +73,9 @@ public record SceneTag(String name, Boolean displayName, String address, String 
 
     public SceneTag withMarker(String newMarker, Previous newPrevious) {
         return new SceneTag(name, displayName, address, type, direction, device, line, newMarker, newPrevious);
+    }
+
+    public SceneTag withAddress(String newAddress) {
+        return new SceneTag(name, displayName, newAddress, type, direction, device, line, marker, previous);
     }
 }

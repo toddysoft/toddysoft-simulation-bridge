@@ -267,6 +267,10 @@ final class ConnectionWorker implements AutoCloseable {
     // ---------------------------------------------------------------------------------------------
 
     private void loop() {
+        if (view.tags() != null) {
+            // the scene's tags come from the configuration: list them before (and without) a connection
+            listTags();
+        }
         while (running) {
             try {
                 if (connection == null) {
@@ -308,7 +312,7 @@ final class ConnectionWorker implements AutoCloseable {
         }
         Object command = wait == 0 ? commands.poll() : pacer.await(commands, now + wait);
         while (command != null) {
-            if (command == Command.RELIST && connection != null) {
+            if (command == Command.RELIST && (connection != null || view.tags() != null)) {
                 listTags();
             } else if (command instanceof Call<?> call) {
                 call.run(connection);

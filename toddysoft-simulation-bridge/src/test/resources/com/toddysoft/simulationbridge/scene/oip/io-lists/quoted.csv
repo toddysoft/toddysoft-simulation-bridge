@@ -1,0 +1,5 @@
+Tag,Address,Type,Device
+"Eye ""left""",%IX0.1,BOOL,"Sensor, left"
+"Two
+lines",%IX0.2,BOOL,Odd.Device
+After,%IX0.3,BOOL,Next.Device

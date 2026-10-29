@@ -35,10 +35,13 @@ final class StateApi {
     private final Engine engine;
     private final StateStore state;
 
-    StateApi(ConfigService config, Engine engine, StateStore state) {
+    private final IoListApi ioList;
+
+    StateApi(ConfigService config, Engine engine, StateStore state, IoListApi ioList) {
         this.config = config;
         this.engine = engine;
         this.state = state;
+        this.ioList = ioList;
     }
 
     void register(Server server) {
@@ -59,6 +62,7 @@ final class StateApi {
         scene.put("connectionHint", simulator.connectionHint());
         scene.put("stats", engine.sceneStats().orElse(null));
         body.put("scene", scene);
+        body.put("ioList", ioList.summary(c));
         body.put("measurement", engine.measurement().summary());
         body.put("connections", c.connections().stream().map(x -> Views.connection(x, state)).toList());
         body.put("mappings", c.mappings().stream().map(m -> Views.mapping(m, state)).toList());

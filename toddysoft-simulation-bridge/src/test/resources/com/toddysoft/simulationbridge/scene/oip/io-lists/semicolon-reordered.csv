@@ -1,0 +1,4 @@
+Device;Type;Tag;Address
+DiffuseSensor1.Output;BOOL;Eye1;%IX0.0
+
+BeltConveyor1.Running;bool;Conveyor1; %qx0.0 

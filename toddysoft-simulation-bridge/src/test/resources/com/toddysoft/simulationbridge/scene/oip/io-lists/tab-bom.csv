@@ -1,0 +1,3 @@
+﻿TAG	address	Type	Direction
+Eye1	%IX0.0	BOOL	Input
+Level	%IW0	INT	Input

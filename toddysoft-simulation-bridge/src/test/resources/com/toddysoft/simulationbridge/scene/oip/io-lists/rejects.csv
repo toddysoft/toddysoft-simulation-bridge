@@ -1,0 +1,15 @@
+Tag,Address,Type,Direction,Modbus point,Device
+Counter,%MW10,INT,Input,,Counter1.Value
+Byte,%IB3,BYTE,Input,,X.Y
+Long,%IL1,LINT,Input,,X.Z
+Bad,%IX0.8,BOOL,Input,,X.Bad
+Text,%IW5,STRING,Input,,X.Text
+NoAddress,,BOOL,Input,,X.None
+Ok,%IX0.0,BOOL,Input,Discrete input 0,X.Ok
+Wrong point,%IX0.1,BOOL,Input,Discrete input 7,X.Point
+Wrong direction,%IX0.2,BOOL,Output,Discrete input 2,X.Dir
+Word,%IW101,INT,Input,Input register 101,X.Word
+Double,%ID50,REAL,Input,Input registers 100-101,X.Double
+Dup,%IX0.0,BOOL,Input,,X.Dup
+Same,%IX1.0,BOOL,Input,,X.Same1
+Same,%IX1.1,BOOL,Input,,X.Same2

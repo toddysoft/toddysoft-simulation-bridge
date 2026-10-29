@@ -1,0 +1,6 @@
+Tag,Address,Type,Direction,Modbus point,Device
+Eye1,%IX0.0,BOOL,Input,Discrete input 0,DiffuseSensor1.Output
+Conveyor1,%QX0.0,BOOL,Output,Coil 0,BeltConveyor1.Running
+Level,%IW0,INT,Input,Input register 0,Tank1.Level
+,%ID50,REAL,Input,Input registers 100-101,Scale1.Weight
+Speed,%QD50,REAL,Output,Holding registers 100-101,BeltConveyor2.Speed
