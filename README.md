@@ -1,11 +1,12 @@
 # ToddySoft Simulation Bridge
 
-Drive a [Factory I/O](https://factoryio.com) scene from real PLCs, and access its simulation I/O
-from Java:
+Drive a [Factory I/O](https://factoryio.com) or [Open Industry Project](https://www.openindustryproject.org/)
+scene from several real PLCs, and access Factory I/O's simulation I/O from Java:
 
 - **[toddysoft-simulation-bridge](toddysoft-simulation-bridge/README.md)**: a service with a web UI that drives one scene
   from several PLCs (any PLC4X driver): draw lines from tag to tag, optionally with scaling or an
-  expression; shipped as a zip by `toddysoft-simulation-bridge-dist`.
+  expression; for OIP it imports the scene's exported I/O list and talks to OIP's Modbus server.
+  Shipped as a zip by `toddysoft-simulation-bridge-dist`.
 - **toddysoft-simulation-bridge-factoryio-engineio** (Java package `com.toddysoft.simulationbridge.factoryio.engineio`): a small library that gives a Java application on the same Windows machine direct
   access to Factory I/O's I/O points through the shared memory used by the Engine I/O library of the
   Factory I/O SDK (byte-compatible with `Engine IO.dll` 1.0.0; layout in
