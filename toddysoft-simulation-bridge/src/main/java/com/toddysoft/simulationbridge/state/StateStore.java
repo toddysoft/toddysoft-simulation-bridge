@@ -174,6 +174,11 @@ public final class StateStore {
         fire(new StateEvent("config", null, null));
     }
 
+    /** Sends a state that is not kept here (statistics, measurements) to the listeners. */
+    public void publish(String type, String id, Object payload) {
+        fire(new StateEvent(type, id, payload));
+    }
+
     public void addListener(Consumer<StateEvent> listener) {
         listeners.add(listener);
     }

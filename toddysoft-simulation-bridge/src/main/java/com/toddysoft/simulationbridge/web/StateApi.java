@@ -19,6 +19,7 @@ package com.toddysoft.simulationbridge.web;
 import com.toddysoft.simulationbridge.config.ConfigService;
 import com.toddysoft.simulationbridge.engine.Engine;
 import com.toddysoft.simulationbridge.model.Config;
+import com.toddysoft.simulationbridge.scene.Simulator;
 import com.toddysoft.simulationbridge.state.StateStore;
 import com.toddysoft.simulationbridge.state.TagInfo;
 
@@ -50,6 +51,15 @@ final class StateApi {
         Config c = config.current();
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("bridge", state.bridge());
+        Simulator simulator = Simulator.of(c.simulator());
+        body.put("simulator", c.simulator());
+        Map<String, Object> scene = new LinkedHashMap<>();
+        scene.put("actions", simulator.actions());
+        scene.put("limits", simulator.limits());
+        scene.put("connectionHint", simulator.connectionHint());
+        scene.put("stats", engine.sceneStats().orElse(null));
+        body.put("scene", scene);
+        body.put("measurement", engine.measurement().summary());
         body.put("connections", c.connections().stream().map(x -> Views.connection(x, state)).toList());
         body.put("mappings", c.mappings().stream().map(m -> Views.mapping(m, state)).toList());
         body.put("tagValues", state.tagValues());

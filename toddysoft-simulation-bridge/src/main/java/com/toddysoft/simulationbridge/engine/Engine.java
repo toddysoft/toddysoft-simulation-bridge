@@ -39,6 +39,9 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Runs a configuration: one {@link ConnectionWorker} per connection and the {@link Router} for the
@@ -53,11 +56,39 @@ public final class Engine implements AutoCloseable {
     private final Map<String, ConnectionWorker> workers = new ConcurrentHashMap<>();
     private volatile Config config = Config.empty();
     private volatile Backoff backoff = Backoff.DEFAULT;
+    private final Measurement measurement = new Measurement();
+    private final SceneStats sceneStats = new SceneStats();
+    /** Sends the scene's statistics and a running measurement's results to the UI once a second. */
+    private final ScheduledExecutorService ticker = Executors.newSingleThreadScheduledExecutor(r ->
+        Thread.ofPlatform().daemon().name("bridge-ticker").unstarted(r));
 
     public Engine(Drivers drivers, StateStore state) {
         this.drivers = drivers;
         this.state = state;
         this.router = new Router(this, state);
+        ticker.scheduleAtFixedRate(this::tick, 1, 1, TimeUnit.SECONDS);
+    }
+
+    /** The latency measurement (off unless started). */
+    public Measurement measurement() {
+        return measurement;
+    }
+
+    /** How the scene is actually polled, or empty without a scene connection. */
+    public Optional<SceneStats.Summary> sceneStats() {
+        return config.scene().map(c -> sceneStats.summary(c.pollIntervalMs()));
+    }
+
+    private void tick() {
+        try {
+            sceneStats().ifPresent(s -> state.publish("scene", null, s));
+            if (measurement.running()) {
+                state.publish("measurement", null, measurement.summary());
+            }
+        } catch (RuntimeException e) {
+            // never let the ticker die
+            org.slf4j.LoggerFactory.getLogger(Engine.class).warn("statistics failed: {}", e.toString());
+        }
     }
 
     public Config config() {
@@ -90,8 +121,11 @@ public final class Engine implements AutoCloseable {
             ConnectionWorker worker = workers.get(c.id());
             if (old.isEmpty() || worker == null || restartNeeded(old.get(), c) || (scene && simulatorChanged)) {
                 stop(c.id());
-                worker = new ConnectionWorker(c, added, scene ? SceneView.of(next) : SceneView.DRIVER, drivers, state,
-                    router, backoff);
+                if (scene) {
+                    sceneStats.reset();
+                }
+                worker = new ConnectionWorker(c, added, scene ? SceneView.of(next) : SceneView.DRIVER,
+                    scene ? sceneStats : null, drivers, state, router, backoff);
                 workers.put(c.id(), worker);
                 worker.start();
             } else {
@@ -307,6 +341,7 @@ public final class Engine implements AutoCloseable {
 
     @Override
     public synchronized void close() {
+        ticker.shutdownNow();
         for (String id : List.copyOf(workers.keySet())) {
             stop(id);
         }

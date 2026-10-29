@@ -29,6 +29,7 @@
     <button id="pause" type="button">Pause</button>
     <span id="scene-state" class="badge muted">scene: unknown</span>
     <span class="spacer"></span>
+    <button id="measure" type="button" title="Latency of a round trip scene → PLC → scene">Measure</button>
     <button id="add-connection" type="button">+ Connection</button>
     <button id="export" type="button">Export</button>
     <label class="button">Import<input id="import" type="file" accept=".json,application/json" hidden></label>
@@ -101,6 +102,26 @@
         <menu>
             <button value="cancel" type="button" id="connection-cancel">Cancel</button>
             <button value="ok" type="submit">Save</button>
+        </menu>
+    </form>
+</dialog>
+
+<dialog id="measure-dialog">
+    <form method="dialog" id="measure-form">
+        <h3>Latency measurement</h3>
+        <p class="hint">The round trip scene → PLC → scene: pick the mapping of a sensor to the PLC and the mapping
+            of the PLC's output back to an actuator, start, and let the scene trigger the sensor a few times.</p>
+        <label>Sensor mapping (scene → PLC) <select name="sensor"></select></label>
+        <label>Actuator mapping (PLC → scene) <select name="actuator"></select></label>
+        <table id="measure-table" class="measure">
+            <thead><tr><th>Leg</th><th>median</th><th>p95</th><th>worst</th></tr></thead>
+            <tbody></tbody>
+        </table>
+        <p class="hint" id="measure-info"></p>
+        <p class="error" id="measure-error"></p>
+        <menu>
+            <button type="button" id="measure-close">Close</button>
+            <button type="button" id="measure-toggle">Start</button>
         </menu>
     </form>
 </dialog>

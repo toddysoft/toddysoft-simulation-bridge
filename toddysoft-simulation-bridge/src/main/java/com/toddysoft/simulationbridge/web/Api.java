@@ -40,5 +40,6 @@ public final class Api {
         new TagsApi(config, engine, state).register(server);
         new ConfigApi(config, engine).register(server);
         new BridgeApi(config, state).register(server);
+        new MeasurementApi(config, engine).register(server);
     }
 }

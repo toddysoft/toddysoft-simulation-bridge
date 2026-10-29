@@ -32,6 +32,9 @@ const store = {
     collapsed: new Set(),
     open: new Set(),         // opened tag folders: connection id | path
     search: {plc: '', scene: ''},
+    simulator: 'factory-io',
+    scene: {actions: [], limits: [], stats: null},
+    measurement: null,
 };
 
 const $ = id => document.getElementById(id);
@@ -42,6 +45,9 @@ const $ = id => document.getElementById(id);
 
 function applySnapshot(snapshot) {
     store.bridge = snapshot.bridge || {};
+    store.simulator = snapshot.simulator || 'factory-io';
+    store.scene = snapshot.scene || {actions: [], limits: [], stats: null};
+    store.measurement = snapshot.measurement || null;
     store.connections = new Map(snapshot.connections.map(c => [c.id, c]));
     store.mappings = new Map(snapshot.mappings.map(m => [m.id, m]));
     store.tagValues = new Map(Object.entries(snapshot.tagValues || {})
@@ -134,6 +140,14 @@ function onEvent(type, data) {
             store.bridge = data;
             renderHeader();
             break;
+        case 'scene':
+            store.scene.stats = data;
+            renderHeader();
+            break;
+        case 'measurement':
+            store.measurement = data;
+            renderMeasurement();
+            break;
         case 'disconnected':
             $('bridge-state').textContent = 'reconnecting…';
             $('bridge-state').className = 'badge failing';
@@ -196,6 +210,78 @@ function renderHeader() {
     const error = store.bridge.configError;
     $('config-error').hidden = !error;
     $('config-error').textContent = error ? 'Configuration not loaded, bridging stopped: ' + error : '';
+}
+
+// ------------------------------------------------------------------------------------------------
+// Latency measurement
+// ------------------------------------------------------------------------------------------------
+
+const ms = value => (value === null || value === undefined) ? '–' : `${Number(value).toFixed(2)} ms`;
+
+/** Mappings from a scene tag to a PLC (sensor) or from a PLC to a scene tag (actuator). */
+function roundTripMappings(fromScene) {
+    const isScene = ref => store.connections.get(ref.connectionId)?.role === 'scene';
+    return [...store.mappings.values()].filter(m => isScene(m.source) === fromScene && isScene(m.target) !== fromScene);
+}
+
+function fillSelect(select, mappings) {
+    const before = select.value;
+    select.replaceChildren(...mappings.map(m => {
+        const option = document.createElement('option');
+        option.value = m.id;
+        option.textContent = `${nameOf(m.source)} → ${nameOf(m.target)}`;
+        return option;
+    }));
+    if (mappings.some(m => m.id === before)) {
+        select.value = before;
+    }
+}
+
+function renderMeasurement() {
+    const dialog = $('measure-dialog');
+    if (!dialog.open) {
+        return;
+    }
+    const m = store.measurement || {running: false, samples: 0, legs: []};
+    const form = $('measure-form');
+    form.sensor.disabled = m.running;
+    form.actuator.disabled = m.running;
+    $('measure-toggle').textContent = m.running ? 'Stop' : 'Start';
+    $('measure-table').tBodies[0].replaceChildren(...(m.legs || []).map(leg => {
+        const row = document.createElement('tr');
+        for (const text of [leg.name, ms(leg.medianMs), ms(leg.p95Ms), ms(leg.worstMs)]) {
+            const cell = document.createElement('td');
+            cell.textContent = text;
+            row.append(cell);
+        }
+        return row;
+    }));
+    const stats = store.scene.stats;
+    $('measure-info').textContent = `${m.samples || 0} round trip(s)`
+        + (stats ? ` · scene polled every ${ms(stats.pollIntervalMs)}, values change every ${ms(stats.refreshIntervalMs)}` : '');
+}
+
+function wireMeasurement() {
+    const form = $('measure-form');
+    $('measure').addEventListener('click', () => {
+        fillSelect(form.sensor, roundTripMappings(true));
+        fillSelect(form.actuator, roundTripMappings(false));
+        $('measure-error').textContent = '';
+        $('measure-dialog').showModal();
+        renderMeasurement();
+    });
+    $('measure-close').addEventListener('click', () => $('measure-dialog').close());
+    $('measure-toggle').addEventListener('click', async () => {
+        $('measure-error').textContent = '';
+        try {
+            store.measurement = store.measurement?.running
+                ? await api('DELETE', '/api/measurement')
+                : await api('POST', '/api/measurement', {sensorMappingId: form.sensor.value, actuatorMappingId: form.actuator.value});
+            renderMeasurement();
+        } catch (e) {
+            $('measure-error').textContent = e.message;
+        }
+    });
 }
 
 function render() {
@@ -553,4 +639,5 @@ function wireHeader() {
 }
 
 wireHeader();
+wireMeasurement();
 events(onEvent);

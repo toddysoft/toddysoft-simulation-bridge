@@ -83,6 +83,12 @@ final class ConnectionWorker implements AutoCloseable {
     private final Thread thread;
     private final LinkedBlockingQueue<Object> commands = new LinkedBlockingQueue<>();
     private final WriteQueue writes = new WriteQueue();
+    private final Pacer pacer;
+    /** The scene's poll statistics, or {@code null} for a PLC connection. */
+    private final SceneStats stats;
+    /** Worker thread: the values shown in the last read, to notice whether a read brought changes. */
+    private final Map<String, Object> lastShown = new java.util.HashMap<>();
+    private boolean readChanged;
     private final Set<String> refresh = ConcurrentHashMap.newKeySet();
     private final Map<String, PlcValueType> types = new ConcurrentHashMap<>();
     /** The scene's run-state tag (read besides the sources), or {@code null}. */
@@ -113,11 +119,13 @@ final class ConnectionWorker implements AutoCloseable {
     private String lastError;
     private Instant failingSince;
 
-    ConnectionWorker(ConnectionConfig config, List<String> addedTags, SceneView view, Drivers drivers, StateStore state,
-                     Router router, Backoff backoff) {
+    ConnectionWorker(ConnectionConfig config, List<String> addedTags, SceneView view, SceneStats stats, Drivers drivers,
+                     StateStore state, Router router, Backoff backoff) {
         this.config = config;
         this.addedTags = List.copyOf(addedTags);
         this.view = view;
+        this.pacer = new Pacer(config.pollIntervalMs());
+        this.stats = stats;
         this.drivers = drivers;
         this.state = state;
         this.router = router;
@@ -298,7 +306,7 @@ final class ConnectionWorker implements AutoCloseable {
         if (!writes.isEmpty() || !refresh.isEmpty()) {
             wait = 0;
         }
-        Object command = wait == 0 ? commands.poll() : commands.poll(wait, TimeUnit.NANOSECONDS);
+        Object command = wait == 0 ? commands.poll() : pacer.await(commands, now + wait);
         while (command != null) {
             if (command == Command.RELIST && connection != null) {
                 listTags();
@@ -591,6 +599,7 @@ final class ConnectionWorker implements AutoCloseable {
         }
         // Only a good value shows the endpoint is alive: drivers such as factory-io-web answer every tag
         // with an error code when the server is gone, and then the idle ping must find out.
+        readChanged = false;
         router.together(() -> {
             for (Map.Entry<String, List<String>> entry : physical.entrySet()) {
                 PlcResponseCode code = response.getResponseCode(entry.getKey());
@@ -603,6 +612,9 @@ final class ConnectionWorker implements AutoCloseable {
                 }
             }
         });
+        if (stats != null && !force) {
+            stats.polled(System.nanoTime(), readChanged);
+        }
     }
 
     private void deliver(String address, PlcResponseCode code, PlcValue value, boolean force) {
@@ -616,7 +628,11 @@ final class ConnectionWorker implements AutoCloseable {
             }
         }
         if (displayed.contains(address)) {
-            state.tagValue(config.id(), address, code == PlcResponseCode.OK && value != null ? value.getObject() : null);
+            Object shown = code == PlcResponseCode.OK && value != null ? value.getObject() : null;
+            state.tagValue(config.id(), address, shown);
+            if (!java.util.Objects.equals(lastShown.put(address, shown), shown)) {
+                readChanged = true;
+            }
         }
         if (address.equals(runStateTag)) {
             sceneRunning(code == PlcResponseCode.OK && value != null ? value.getBoolean() : null);

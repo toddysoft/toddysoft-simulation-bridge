@@ -160,3 +160,8 @@ dialog label.choice { flex-direction: row; flex-wrap: wrap; align-items: baselin
 dialog label.choice .hint { flex-basis: 100%; margin-left: 22px; }
 dialog .indent { margin-left: 22px; }
 dialog label.disabled { opacity: 0.5; }
+
+/* Latency measurement */
+table.measure { border-collapse: collapse; margin: 8px 0; width: 100%; }
+table.measure th, table.measure td { text-align: right; padding: 3px 8px; border-bottom: 1px solid var(--line); }
+table.measure th:first-child, table.measure td:first-child { text-align: left; }

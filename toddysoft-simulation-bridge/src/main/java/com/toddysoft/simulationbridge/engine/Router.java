@@ -167,6 +167,9 @@ final class Router {
             if (!force && !refreshNeeded && value.sameAs(propagated.get(m.id()))) {
                 continue;
             }
+            if (!force) {
+                engine.measurement().sourceChanged(m.id(), System.nanoTime());
+            }
             propagate(m, value);
         }
     }
@@ -213,6 +216,7 @@ final class Router {
             return;
         }
         if (code == PlcResponseCode.OK) {
+            engine.measurement().written(mappingId, System.nanoTime());
             String limit = limited.get(mappingId);
             state.updateMapping(mappingId, s -> s.transferred(plain(value),
                 limit != null ? MappingState.Status.LIMITED : MappingState.Status.OK, limit));
