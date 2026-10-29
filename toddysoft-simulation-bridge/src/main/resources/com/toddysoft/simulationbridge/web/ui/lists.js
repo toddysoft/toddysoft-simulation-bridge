@@ -78,8 +78,24 @@ function mappable(tag) {
 
 const INDENT = 14;
 
+/** What a re-import found about a tag, for its chip. */
+const MARKERS = {
+    new: 'new', removed: 'removed', renamed: 'renamed', addressChanged: 'moved', typeChanged: 'type changed',
+};
+
+function markerChip(tag) {
+    const chip = el('span', 'chip marker ' + tag.marker, MARKERS[tag.marker] || tag.marker);
+    const p = tag.previous;
+    if (p) {
+        chip.title = `before: ${p.name} ${p.address} · ${p.type}`;
+    } else if (tag.marker === 'removed') {
+        chip.title = 'no longer in the I/O list; its mappings carry no values until it comes back or is deleted';
+    }
+    return chip;
+}
+
 function tagRow(store, connection, tag, label, depth, onDragStart) {
-    const row = el('div', 'row' + (mappable(tag) ? ' tag' : ''));
+    const row = el('div', 'row' + (mappable(tag) ? ' tag' : '') + (tag.marker === 'removed' ? ' removed' : ''));
     row.style.paddingLeft = (10 + depth * INDENT) + 'px';
     row.dataset.conn = connection.id;
     row.dataset.address = tag.address;
@@ -88,6 +104,12 @@ function tagRow(store, connection, tag, label, depth, onDragStart) {
         text.append(el('span', null, label + ' '));
     }
     text.append(el('span', 'address', tag.address + (tag.valueType ? ' · ' + tag.valueType : '')));
+    if (tag.marker) {
+        text.append(markerChip(tag));
+    }
+    if (tag.device && tag.device !== label) {
+        row.title = tag.device + (tag.line ? ` (I/O list line ${tag.line})` : '');
+    }
     if (!mappable(tag)) {
         row.title = (tag.array ? 'an array' : 'a ' + tag.valueType) + ' cannot be mapped as a whole';
         row.append(text, el('span', 'value'), el('span', 'dot-space'));
@@ -253,13 +275,105 @@ export function renderPlcs(store, container, handlers) {
     }
 }
 
+const ms = value => (value === null || value === undefined) ? '–' : `${Number(value).toFixed(1)} ms`;
+
+/** OIP's panel above the tags: the imported I/O list, how the scene is polled, the PLCs' health. */
+function oipPanel(store, scene, container, handlers) {
+    const panel = el('div', 'scene-panel');
+    const list = store.ioList;
+    const block = el('div', 'io-list');
+    const what = el('div', 'io-list-head');
+    what.append(el('span', 'name', list ? list.path : 'No I/O list imported yet'));
+    if (list) {
+        what.append(el('span', 'hint', ` · ${list.tags} tags · ${new Date(list.importedAt).toLocaleString()}`));
+    }
+    const importButton = el('button', null, 'Import I/O list…');
+    importButton.type = 'button';
+    importButton.addEventListener('click', () => handlers.importIoList());
+    const actions = el('div', 'io-list-actions');
+    actions.append(importButton);
+    if (list && list.reimportable) {
+        const again = el('button', null, 'Re-import');
+        again.type = 'button';
+        again.addEventListener('click', () => handlers.reimportIoList());
+        actions.append(again);
+    }
+    block.append(what, actions);
+    if (list && list.changedOnDisk) {
+        const banner = el('div', 'banner info', 'The I/O list changed on disk. ');
+        const again = el('button', null, 'Re-import');
+        again.type = 'button';
+        again.addEventListener('click', () => handlers.reimportIoList());
+        banner.append(again);
+        block.append(banner);
+    }
+    const markers = list ? list.markers || {} : {};
+    const changes = Object.entries(markers).filter(([marker]) => marker !== 'removed');
+    if (changes.length || markers.removed) {
+        const summary = el('div', 'io-list-changes');
+        summary.append(el('span', null, Object.entries(markers)
+            .map(([marker, n]) => `${n} ${MARKERS[marker] || marker}`).join(', ') + ' '));
+        if (changes.length) {
+            const seen = el('button', null, 'Mark all as seen');
+            seen.type = 'button';
+            seen.addEventListener('click', () => handlers.acknowledgeIoList());
+            summary.append(seen);
+        }
+        block.append(summary);
+    }
+    if (list && list.rejected && list.rejected.length) {
+        const details = el('details', 'rejected');
+        details.append(el('summary', null, `${list.rejected.length} row(s) not imported`));
+        for (const row of list.rejected) {
+            const item = el('div', 'rejected-row');
+            item.append(el('span', 'address', `line ${row.line}: `), el('span', null, row.reason));
+            item.title = row.text;
+            details.append(item);
+        }
+        block.append(details);
+    }
+    panel.append(block);
+
+    const stats = store.scene.stats;
+    if (stats) {
+        panel.append(el('div', 'hint', `polled every ${ms(stats.pollIntervalMs)} (set: ${stats.configuredPollMs} ms)`
+            + ` · values change every ${ms(stats.refreshIntervalMs)}`));
+    }
+    panel.append(healthChips(store));
+    container.append(panel);
+}
+
+/** One chip per PLC: answering, or stale since when (and how many actuators the watchdog holds). */
+export function healthChips(store) {
+    const chips = el('div', 'health');
+    for (const c of store.connections.values()) {
+        if (c.role !== 'plc') {
+            continue;
+        }
+        const h = store.health.get(c.id);
+        const healthy = !h || h.healthy;
+        const chip = el('span', 'chip ' + (healthy ? 'ok' : 'stale'), c.name + (healthy ? ' ✓'
+            : ` stale${h.holding ? `, watchdog holds ${h.holding}` : ''}`));
+        if (!healthy) {
+            chip.title = `${h.cause} (since ${new Date(h.since).toLocaleTimeString()})`;
+        }
+        chips.append(chip);
+    }
+    return chips;
+}
+
 /** Renders the right column (the scene's tags, inputs and outputs). */
 export function renderScene(store, container, title, handlers) {
     container.replaceChildren();
+    const oip = store.simulator === 'oip';
     const scene = [...store.connections.values()].find(c => c.role === 'scene');
     if (!scene) {
-        title.textContent = 'Factory I/O';
-        container.append(el('p', 'hint', 'No scene connection yet: add one with "+ Connection" (role: Factory I/O scene).'));
+        title.textContent = oip ? 'Open Industry Project' : 'Factory I/O';
+        container.append(el('p', 'hint', `No scene connection yet: add one with "+ Connection" (role: ${oip
+            ? 'Open Industry Project' : 'Factory I/O'} scene).`));
+        if (oip) {
+            oipPanel(store, null, container, handlers);
+        }
         return;
     }
     title.textContent = scene.name;
@@ -269,12 +383,28 @@ export function renderScene(store, container, title, handlers) {
     container.append(head);
     if (scene.state.error && scene.state.status !== 'CONNECTED') {
         container.append(el('div', 'error-text', scene.state.error));
+        if (store.scene.connectionHint) {
+            container.append(el('div', 'hint', store.scene.connectionHint));
+        }
+    }
+    if (oip) {
+        oipPanel(store, scene, container, handlers);
     }
     const query = store.search.scene;
     const tags = (store.tags.get(scene.id) || []).filter(t => matches(t, query));
-    for (const [title, writable] of [['Inputs (sensors)', false], ['Outputs (actuators)', true]]) {
+    // imported tags say their direction (a removed one is neither readable nor writable)
+    const actuator = t => t.direction ? t.direction === 'actuator' : t.writable;
+    for (const [title, outputs] of [['Inputs (sensors)', false], ['Outputs (actuators)', true]]) {
         container.append(el('div', 'group-title', title));
-        renderTree(store, scene, tree(tags.filter(t => t.writable === writable)), 0, container, handlers, !!query);
+        renderTree(store, scene, tree(tags.filter(t => actuator(t) === outputs)), 0, container, handlers, !!query);
+    }
+    for (const row of container.querySelectorAll('.row.removed')) {
+        row.title = 'removed from the I/O list: click to delete it (with its mappings)';
+        row.addEventListener('click', event => {
+            if (!event.target.classList.contains('dot')) {
+                handlers.removeTag(row.dataset.address);
+            }
+        });
     }
 }
 

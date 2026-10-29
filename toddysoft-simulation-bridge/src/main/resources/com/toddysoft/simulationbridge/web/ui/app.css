@@ -165,3 +165,25 @@ dialog label.disabled { opacity: 0.5; }
 table.measure { border-collapse: collapse; margin: 8px 0; width: 100%; }
 table.measure th, table.measure td { text-align: right; padding: 3px 8px; border-bottom: 1px solid var(--line); }
 table.measure th:first-child, table.measure td:first-child { text-align: left; }
+
+/* Simulator selection, OIP's scene panel, health and the watchdog */
+label.inline { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.scene-panel { margin: 6px 0 10px; display: flex; flex-direction: column; gap: 6px; }
+.io-list { border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; display: flex; flex-direction: column; gap: 6px; }
+.io-list-head .name { font-weight: 600; word-break: break-all; }
+.io-list-actions { display: flex; gap: 6px; }
+.io-list-changes { font-size: 12px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.banner.info { background: #eef4ff; color: #1d3a8a; padding: 4px 8px; border-radius: 4px; font-size: 12px; }
+details.rejected summary { cursor: pointer; font-size: 12px; color: var(--failing); }
+.rejected-row { font-size: 12px; padding: 2px 0 2px 12px; }
+.health { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 9px; border: 1px solid var(--line);
+        margin-left: 6px; white-space: nowrap; }
+.health .chip { margin-left: 0; }
+.chip.ok { color: var(--ok); }
+.chip.stale { color: var(--failing); border-color: var(--failing); }
+.chip.marker.new { color: #1d4ed8; border-color: #1d4ed8; }
+.chip.marker.removed { color: var(--failing); border-color: var(--failing); }
+.chip.marker.renamed, .chip.marker.addressChanged, .chip.marker.typeChanged { color: var(--limited); border-color: var(--limited); }
+.row.removed .label > span:first-child { text-decoration: line-through; color: var(--muted); }
+#lines path.watchdog { stroke: var(--limited); stroke-dasharray: 6 4; }

@@ -19,7 +19,7 @@
 import {api, events, ApiFailure} from './api.js';
 import {renderPlcs, renderScene, updateValues, format, statusText} from './lists.js';
 import {drawLines, startDrag} from './lines.js';
-import {toast, confirm, connectionDialog} from './dialogs.js';
+import {toast, confirm, connectionDialog, importDialog} from './dialogs.js';
 
 const store = {
     bridge: {paused: false},
@@ -35,6 +35,9 @@ const store = {
     simulator: 'factory-io',
     scene: {actions: [], limits: [], stats: null},
     measurement: null,
+    ioList: null,
+    watchdog: {enabled: false, timeoutMs: 1000},
+    health: new Map(),       // PLC connection id → health
 };
 
 const $ = id => document.getElementById(id);
@@ -48,6 +51,9 @@ function applySnapshot(snapshot) {
     store.simulator = snapshot.simulator || 'factory-io';
     store.scene = snapshot.scene || {actions: [], limits: [], stats: null};
     store.measurement = snapshot.measurement || null;
+    store.ioList = snapshot.ioList || null;
+    store.watchdog = snapshot.watchdog || {enabled: false, timeoutMs: 1000};
+    store.health = new Map((snapshot.health || []).map(h => [h.connectionId, h]));
     store.connections = new Map(snapshot.connections.map(c => [c.id, c]));
     store.mappings = new Map(snapshot.mappings.map(m => [m.id, m]));
     store.tagValues = new Map(Object.entries(snapshot.tagValues || {})
@@ -148,6 +154,16 @@ function onEvent(type, data) {
             store.measurement = data;
             renderMeasurement();
             break;
+        case 'ioList':
+            store.ioList = data;
+            scheduleRender(true);
+            break;
+        case 'health':
+            if (data && data.connectionId) {
+                store.health.set(data.connectionId, data);
+            }
+            scheduleRender(true);
+            break;
         case 'disconnected':
             $('bridge-state').textContent = 'reconnecting…';
             $('bridge-state').className = 'badge failing';
@@ -204,9 +220,19 @@ function renderHeader() {
     $('bridge-state').textContent = paused ? 'paused' : 'running';
     $('bridge-state').className = 'badge' + (paused ? ' paused' : '');
     $('pause').textContent = paused ? 'Resume' : 'Pause';
-    const running = store.bridge.sceneRunning;
-    $('scene-state').textContent = running === true ? 'scene: running' : running === false ? 'scene: stopped' : 'scene: unknown';
-    $('scene-state').className = 'badge' + (running === true ? '' : ' muted');
+    $('simulator').value = store.simulator;
+    $('watchdog').textContent = 'Watchdog: ' + (store.watchdog.enabled ? 'on' : 'off');
+    if (store.simulator === 'oip') {
+        const stats = store.scene.stats;
+        $('scene-state').textContent = stats && stats.pollIntervalMs !== null
+            ? `OIP: polling every ${ms(stats.pollIntervalMs)}, values change every ${ms(stats.refreshIntervalMs)}`
+            : 'OIP: not polled';
+        $('scene-state').className = 'badge' + (stats && stats.pollIntervalMs !== null ? '' : ' muted');
+    } else {
+        const running = store.bridge.sceneRunning;
+        $('scene-state').textContent = running === true ? 'scene: running' : running === false ? 'scene: stopped' : 'scene: unknown';
+        $('scene-state').className = 'badge' + (running === true ? '' : ' muted');
+    }
     const error = store.bridge.configError;
     $('config-error').hidden = !error;
     $('config-error').textContent = error ? 'Configuration not loaded, bridging stopped: ' + error : '';
@@ -283,6 +309,92 @@ function wireMeasurement() {
         }
     });
 }
+
+// ------------------------------------------------------------------------------------------------
+// Simulator and OIP's I/O list
+// ------------------------------------------------------------------------------------------------
+
+const SIMULATORS = {'factory-io': 'Factory I/O', 'oip': 'Open Industry Project'};
+
+async function switchSimulator(target) {
+    const name = SIMULATORS[target];
+    try {
+        try {
+            await api('PUT', '/api/simulator', {simulator: target});
+        } catch (e) {
+            if (!(e instanceof ApiFailure && e.status === 409 && e.body.details)) {
+                throw e;
+            }
+            const list = document.createElement('ul');
+            for (const m of e.body.details.mappings) {
+                const li = document.createElement('li');
+                li.textContent = `${nameOf(m.source)} → ${nameOf(m.target)}`;
+                list.append(li);
+            }
+            const body = document.createElement('div');
+            body.append(document.createTextNode(`Bridging stops. These ${e.body.details.mappings.length} mapping(s) to `
+                + 'the scene will be removed; PLC connections and PLC-to-PLC mappings stay:'), list);
+            if (!await confirm(`Switch to ${name}?`, body)) {
+                $('simulator').value = store.simulator;
+                return;
+            }
+            await api('PUT', '/api/simulator', {simulator: target, discardSceneMappings: true});
+        }
+        toast(`Switched to ${name}; bridging is paused until you resume it`);
+    } catch (e) {
+        $('simulator').value = store.simulator;
+        toast(e.message, true);
+    }
+}
+
+function importResult(answer) {
+    if (!answer) {
+        return;
+    }
+    const markers = Object.entries(answer.markers || {}).map(([m, n]) => `${n} ${m}`).join(', ');
+    toast(`${answer.tags} tag(s) imported` + (answer.rejected.length ? `, ${answer.rejected.length} row(s) not imported` : '')
+        + (answer.flagged.length ? `, ${answer.flagged.length} flagged` : '') + (markers ? ` (${markers})` : ''));
+}
+
+Object.assign(handlers, {
+    importIoList: async () => importResult(await importDialog()),
+    reimportIoList: async () => {
+        try {
+            importResult(await api('POST', '/api/io-list/reimport'));
+        } catch (e) {
+            toast(e.message, true);
+        }
+    },
+    removeTag: async address => {
+        const path = `/api/io-list/tags/${encodeURIComponent(address)}`;
+        try {
+            await api('DELETE', path);
+        } catch (e) {
+            if (e instanceof ApiFailure && e.status === 409 && e.body.details) {
+                const list = document.createElement('ul');
+                for (const m of e.body.details.mappings) {
+                    const li = document.createElement('li');
+                    li.textContent = `${nameOf(m.source)} → ${nameOf(m.target)}`;
+                    list.append(li);
+                }
+                const body = document.createElement('div');
+                body.append(document.createTextNode(`${address} is no longer in the I/O list. Deleting it also deletes:`), list);
+                if (await confirm(`Delete ${address}?`, body)) {
+                    await api('DELETE', path + '?confirm=true').catch(err => toast(err.message, true));
+                }
+                return;
+            }
+            toast(e.message, true);
+        }
+    },
+    acknowledgeIoList: async () => {
+        try {
+            await api('POST', '/api/io-list/acknowledge');
+        } catch (e) {
+            toast(e.message, true);
+        }
+    },
+});
 
 function render() {
     renderHeader();
@@ -544,7 +656,7 @@ function renderConnectionDetails(panel, c) {
         : '';
     const edit = document.createElement('button');
     edit.textContent = 'Edit';
-    edit.addEventListener('click', () => connectionDialog(c));
+    edit.addEventListener('click', () => connectionDialog(c, true, store.simulator));
     const browse = document.createElement('button');
     browse.textContent = 'Browse again';
     browse.addEventListener('click', () => api('POST', `/api/connections/${c.id}/browse`).catch(e => toast(e.message, true)));
@@ -594,7 +706,28 @@ async function deleteConnection(c) {
 
 function wireHeader() {
     $('add-connection').addEventListener('click',
-        () => connectionDialog(null, [...store.connections.values()].some(c => c.role === 'scene')));
+        () => connectionDialog(null, [...store.connections.values()].some(c => c.role === 'scene'), store.simulator));
+    $('simulator').addEventListener('change', event => switchSimulator(event.target.value));
+    $('watchdog').addEventListener('click', () => {
+        const form = $('watchdog-form');
+        form.elements.enabled.checked = store.watchdog.enabled;
+        form.elements.timeoutMs.value = store.watchdog.timeoutMs;
+        $('watchdog-error').textContent = '';
+        $('watchdog-dialog').showModal();
+    });
+    $('watchdog-cancel').addEventListener('click', () => $('watchdog-dialog').close());
+    $('watchdog-form').addEventListener('submit', async event => {
+        event.preventDefault();
+        const form = event.target;
+        try {
+            store.watchdog = await api('PUT', '/api/watchdog',
+                {enabled: form.elements.enabled.checked, timeoutMs: Number(form.elements.timeoutMs.value)});
+            $('watchdog-dialog').close();
+            renderHeader();
+        } catch (e) {
+            $('watchdog-error').textContent = e.message;
+        }
+    });
     $('pause').addEventListener('click', async () => {
         try {
             await api('POST', store.bridge.paused ? '/api/bridge/resume' : '/api/bridge/pause');

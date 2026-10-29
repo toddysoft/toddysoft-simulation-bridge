@@ -25,10 +25,17 @@
 <body>
 <header class="bar">
     <h1>ToddySoft Simulation Bridge</h1>
+    <label class="inline" title="Which simulator are you running?">Simulator
+        <select id="simulator">
+            <option value="factory-io">Factory I/O</option>
+            <option value="oip">Open Industry Project</option>
+        </select>
+    </label>
     <span id="bridge-state" class="badge">…</span>
     <button id="pause" type="button">Pause</button>
     <span id="scene-state" class="badge muted">scene: unknown</span>
     <span class="spacer"></span>
+    <button id="watchdog" type="button" title="Switch off the scene actuators of a PLC that stops answering">Watchdog</button>
     <button id="measure" type="button" title="Latency of a round trip scene → PLC → scene">Measure</button>
     <button id="add-connection" type="button">+ Connection</button>
     <button id="export" type="button">Export</button>
@@ -65,7 +72,7 @@
         <label>Name <input name="name" required maxlength="64" autocomplete="off" data-1p-ignore data-lpignore="true"></label>
         <label>Role
             <select name="role">
-                <option value="scene">Factory I/O scene</option>
+                <option value="scene" id="role-scene">Scene</option>
                 <option value="plc">PLC</option>
             </select>
         </label>
@@ -90,6 +97,13 @@
             <label class="choice">
                 <input type="radio" name="access" value="other"> Other connection string
             </label>
+        </fieldset>
+        <fieldset id="oip-access">
+            <legend>Access to Open Industry Project</legend>
+            <p class="hint">OIP's desktop app: Simulation &gt; External PLC… → "The PLC polls the simulator".</p>
+            <label>Host <input name="oipHost" placeholder="127.0.0.1" autocomplete="off" data-1p-ignore data-lpignore="true"></label>
+            <label>Port <input name="oipPort" type="number" min="1" max="65535" placeholder="5020"></label>
+            <label class="choice"><input type="checkbox" name="oipCustom"> Other Modbus connection string</label>
         </fieldset>
         <div id="connection-string-field">
             <label>Connection string <input name="connectionString" autocomplete="off" data-1p-ignore data-lpignore="true"
@@ -122,6 +136,37 @@
         <menu>
             <button type="button" id="measure-close">Close</button>
             <button type="button" id="measure-toggle">Start</button>
+        </menu>
+    </form>
+</dialog>
+
+<dialog id="import-dialog">
+    <form method="dialog" id="import-form">
+        <h3>Import OIP's I/O list</h3>
+        <p class="hint">In OIP: Simulation &gt; Assign I/O Addresses, then File &gt; Export I/O List (.csv).</p>
+        <label>Path of the file on the bridge's machine
+            <input name="path" placeholder="C:\Users\me\Documents\line1-io.csv" autocomplete="off"></label>
+        <p class="hint">A path is remembered for "Re-import" and watched for changes.</p>
+        <label>…or upload the file <input name="file" type="file" accept=".csv,text/csv"></label>
+        <p class="error" id="import-error"></p>
+        <menu>
+            <button type="button" id="import-cancel">Cancel</button>
+            <button type="submit">Import</button>
+        </menu>
+    </form>
+</dialog>
+
+<dialog id="watchdog-dialog">
+    <form method="dialog" id="watchdog-form">
+        <h3>Watchdog</h3>
+        <p class="hint">When a PLC stops answering, the scene actuators it drives are switched off (as the simulator
+            would do with that PLC alone); the other PLCs carry on. They follow the PLC again when it answers.</p>
+        <label class="choice"><input type="checkbox" name="enabled"> On</label>
+        <label>Timeout (ms) <input name="timeoutMs" type="number" min="200" max="60000"></label>
+        <p class="error" id="watchdog-error"></p>
+        <menu>
+            <button type="button" id="watchdog-cancel">Cancel</button>
+            <button type="submit">Save</button>
         </menu>
     </form>
 </dialog>

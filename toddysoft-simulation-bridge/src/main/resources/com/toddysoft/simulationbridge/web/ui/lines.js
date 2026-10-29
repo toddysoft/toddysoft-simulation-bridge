@@ -131,7 +131,7 @@ export function drawLines(store, svg, onSelect) {
         const flow = source.role + '-' + target.role;
         path.setAttribute('class', `${flow} ${status}` + (store.selected === m.id ? ' selected' : ''));
         // a problem colours the line and its arrowhead; otherwise the colour says which way data flows
-        const colour = status === 'failing' || status === 'limited' ? status : flow;
+        const colour = status === 'failing' || status === 'limited' ? status : status === 'watchdog' ? 'limited' : flow;
         path.setAttribute('marker-end', `url(#arrow-${colour})`);
         const title = document.createElementNS(SVG, 'title');
         title.textContent = `${FLOWS[flow]}: ${m.source.address} → ${m.target.address}: ${m.state.status}`
