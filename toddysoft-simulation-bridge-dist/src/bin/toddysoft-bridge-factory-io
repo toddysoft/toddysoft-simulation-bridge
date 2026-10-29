@@ -24,4 +24,4 @@ else
     JAVA=java
 fi
 exec "$JAVA" --enable-native-access=ALL-UNNAMED -cp "$HOME_DIR/conf:$HOME_DIR/lib/*:$HOME_DIR/drivers/*" \
-    com.toddysoft.bridge.factoryio.Bridge "$@"
+    com.toddysoft.simulationbridge.Bridge "$@"

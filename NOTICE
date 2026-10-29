@@ -33,7 +33,7 @@ I/O SDK. toddysoft-bridge-factory-io-shm-driver uses toddysoft-bridge-factory-io
 Distributions
 -------------
 The toddysoft-bridge-factory-io-probe jar bundles code under both licences: the Engine I/O
-classes (com.toddysoft.bridge.factoryio.engineio) remain under the Ms-PL, everything else is
+classes (com.toddysoft.simulationbridge.factoryio.engineio) remain under the Ms-PL, everything else is
 under the Apache License, Version 2.0. Both licence texts are included in the
 jar (META-INF/LICENSE and META-INF/LICENSE-Ms-PL), together with this NOTICE.
 The jar also bundles third-party libraries: Apache PLC4X, Apache Commons Lang,

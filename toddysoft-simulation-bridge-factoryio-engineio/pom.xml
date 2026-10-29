@@ -44,7 +44,7 @@
                                 <arg>--add-modules</arg>
                                 <arg>jdk.management</arg>
                                 <arg>--add-reads</arg>
-                                <arg>com.toddysoft.bridge.factoryio.engineio=java.management,jdk.management</arg>
+                                <arg>com.toddysoft.simulationbridge.factoryio.engineio=java.management,jdk.management</arg>
                             </compilerArgs>
                         </configuration>
                     </execution>

@@ -31,7 +31,7 @@
             <useProjectArtifact>false</useProjectArtifact>
             <useTransitiveFiltering>true</useTransitiveFiltering>
             <includes>
-                <include>com.toddysoft.bridge.factoryio:toddysoft-bridge-factory-io</include>
+                <include>com.toddysoft.simulationbridge:toddysoft-bridge-factory-io</include>
                 <include>org.slf4j:slf4j-simple</include>
             </includes>
         </dependencySet>
@@ -40,7 +40,7 @@
             <useProjectArtifact>false</useProjectArtifact>
             <useTransitiveFiltering>true</useTransitiveFiltering>
             <excludes>
-                <exclude>com.toddysoft.bridge.factoryio:toddysoft-bridge-factory-io</exclude>
+                <exclude>com.toddysoft.simulationbridge:toddysoft-bridge-factory-io</exclude>
                 <exclude>org.slf4j:slf4j-simple</exclude>
             </excludes>
         </dependencySet>

@@ -133,7 +133,7 @@
                             <transformers>
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
                                     <manifestEntries>
-                                        <Main-Class>com.toddysoft.bridge.factoryio.probe.Probe</Main-Class>
+                                        <Main-Class>com.toddysoft.simulationbridge.factoryio.probe.Probe</Main-Class>
                                         <Enable-Native-Access>ALL-UNNAMED</Enable-Native-Access>
                                     </manifestEntries>
                                 </transformer>

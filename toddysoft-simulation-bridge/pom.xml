@@ -139,7 +139,7 @@
                 <configuration>
                     <archive>
                         <manifest>
-                            <mainClass>com.toddysoft.bridge.factoryio.Bridge</mainClass>
+                            <mainClass>com.toddysoft.simulationbridge.Bridge</mainClass>
                         </manifest>
                     </archive>
                 </configuration>
@@ -189,8 +189,8 @@
                                         <exclude>org.apache.plc4x:plc4j-driver-*:*:*:runtime</exclude>
                                         <exclude>org.apache.plc4x:plc4j-spi-*:*:*:compile</exclude>
                                         <exclude>org.apache.plc4x:plc4j-spi-*:*:*:runtime</exclude>
-                                        <exclude>com.toddysoft.bridge.factoryio:*-driver:*:*:compile</exclude>
-                                        <exclude>com.toddysoft.bridge.factoryio:*-driver:*:*:runtime</exclude>
+                                        <exclude>com.toddysoft.simulationbridge:*-driver:*:*:compile</exclude>
+                                        <exclude>com.toddysoft.simulationbridge:*-driver:*:*:runtime</exclude>
                                     </excludes>
                                     <message>toddysoft-bridge-factory-io must not depend on a PLC4X driver or the SPI outside test scope.</message>
                                 </bannedDependencies>

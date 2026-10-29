@@ -6,7 +6,7 @@ from Java:
 - **[toddysoft-bridge-factory-io](toddysoft-simulation-bridge/README.md)**: a service with a web UI that drives one scene
   from several PLCs (any PLC4X driver): draw lines from tag to tag, optionally with scaling or an
   expression; shipped as a zip by `toddysoft-bridge-factory-io-dist`.
-- **toddysoft-bridge-factory-io-engineio** (Java package `com.toddysoft.bridge.factoryio.engineio`): a small library that gives a Java application on the same Windows machine direct
+- **toddysoft-bridge-factory-io-engineio** (Java package `com.toddysoft.simulationbridge.factoryio.engineio`): a small library that gives a Java application on the same Windows machine direct
   access to Factory I/O's I/O points through the shared memory used by the Engine I/O library of the
   Factory I/O SDK (byte-compatible with `Engine IO.dll` 1.0.0; layout in
   [docs/LAYOUT.md](docs/LAYOUT.md)). Described below.
@@ -106,7 +106,7 @@ try (MemoryMap map = MemoryMap.open()) {
 Grant native access to the library, or Java prints a warning (and future JDKs may refuse):
 
 ```
-java --enable-native-access=com.toddysoft.bridge.factoryio.engineio ...   # module path
+java --enable-native-access=com.toddysoft.simulationbridge.factoryio.engineio ...   # module path
 java --enable-native-access=ALL-UNNAMED ...                    # class path
 ```
 

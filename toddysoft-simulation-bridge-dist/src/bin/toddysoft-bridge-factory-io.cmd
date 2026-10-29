@@ -19,5 +19,5 @@ setlocal
 set "HOME_DIR=%~dp0.."
 set "JAVA=java"
 if defined JAVA_HOME set "JAVA=%JAVA_HOME%\bin\java"
-"%JAVA%" --enable-native-access=ALL-UNNAMED -cp "%HOME_DIR%\conf;%HOME_DIR%\lib\*;%HOME_DIR%\drivers\*" com.toddysoft.bridge.factoryio.Bridge %*
+"%JAVA%" --enable-native-access=ALL-UNNAMED -cp "%HOME_DIR%\conf;%HOME_DIR%\lib\*;%HOME_DIR%\drivers\*" com.toddysoft.simulationbridge.Bridge %*
 exit /b %ERRORLEVEL%
