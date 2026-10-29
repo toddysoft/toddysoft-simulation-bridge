@@ -112,7 +112,9 @@ final class ConnectionWorker implements AutoCloseable {
     private boolean subscriptions;
     private long nextPoll;
     private long nextVerify;
-    private long lastActivity;
+    private volatile long lastActivity;
+    /** Ping a quiet connection after this long; shorter while the watchdog is on. */
+    private volatile long idlePingNanos = IDLE_PING.toNanos();
     private long nextAttempt;
     private long nextRelist = Long.MAX_VALUE / 2;
     private int failures;
@@ -159,6 +161,17 @@ final class ConnectionWorker implements AutoCloseable {
     void view(SceneView newView) {
         view = newView;
         commands.offer(Command.RELIST);
+    }
+
+    /** When the connection last answered (a value, a write or a ping), in {@link System#nanoTime()}. */
+    long lastActivity() {
+        return lastActivity;
+    }
+
+    /** How long a quiet connection waits before it is pinged. */
+    void idlePing(java.time.Duration interval) {
+        idlePingNanos = interval.toNanos();
+        wake();
     }
 
     /** The address the driver understands for a listed address. */
@@ -303,7 +316,7 @@ final class ConnectionWorker implements AutoCloseable {
             until = nextAttempt;
         } else {
             until = Math.min(nextPoll, nextVerify);
-            until = Math.min(until, lastActivity + IDLE_PING.toNanos());
+            until = Math.min(until, lastActivity + idlePingNanos);
             until = Math.min(until, nextRelist);
         }
         long wait = Math.max(0, until - now);
@@ -402,7 +415,7 @@ final class ConnectionWorker implements AutoCloseable {
             listTags();
             nextRelist = System.nanoTime() + SCENE_RELIST.toNanos();
         }
-        if (connection != null && System.nanoTime() - lastActivity > IDLE_PING.toNanos()) {
+        if (connection != null && System.nanoTime() - lastActivity > idlePingNanos) {
             ping();
         }
         if (subscriptions) {

@@ -43,5 +43,6 @@ public final class Api {
         new ConfigApi(config, engine).register(server);
         new BridgeApi(config, state).register(server);
         new MeasurementApi(config, engine).register(server);
+        new WatchdogApi(config).register(server);
     }
 }

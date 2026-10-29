@@ -85,6 +85,9 @@ final class TagsApi {
 
     private Response browse(Request request) {
         ConnectionConfig c = connection(request.path("id"));
+        if (c.role() == Role.SCENE && Simulator.of(config.current().simulator()).tags(config.current()).isPresent()) {
+            throw ApiError.conflict("the scene's tags come from OIP's I/O list: import it again to refresh them");
+        }
         engine.relist(c.id());
         return Response.noContent();
     }

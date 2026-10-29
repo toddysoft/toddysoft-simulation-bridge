@@ -65,6 +65,8 @@ final class Router {
     private volatile Map<String, Transformations.Compiled> transformations = Map.of();
     /** Per mapping: which limit applied to the value last queued, if any. */
     private final Map<String, String> limited = new ConcurrentHashMap<>();
+    /** Mappings whose scene target the watchdog holds at zero: mapping id → why. */
+    private final Map<String, String> held = new ConcurrentHashMap<>();
     /** Writes collected on this thread by {@link #together}: target connection → address → pending. */
     private final ThreadLocal<Map<String, Map<String, WriteQueue.Pending>>> collecting = new ThreadLocal<>();
 
@@ -100,6 +102,7 @@ final class Router {
                 queued.remove(id);
                 needRefresh.remove(id);
                 limited.remove(id);
+                held.remove(id);
                 state.removeMapping(id);
             }
         }
@@ -160,7 +163,7 @@ final class Router {
         lastSource.put(ref, value);
         for (MappingConfig m : bySource.getOrDefault(ref, List.of())) {
             state.updateMapping(m.id(), s -> s.withSource(value.object()));
-            if (!m.isEnabled() || paused) {
+            if (!m.isEnabled() || paused || held.containsKey(m.id())) {
                 continue;
             }
             boolean refreshNeeded = needRefresh.remove(m.id());
@@ -215,6 +218,11 @@ final class Router {
         if (!byId.containsKey(mappingId)) {
             return;
         }
+        String holding = held.get(mappingId);
+        if (holding != null && code == PlcResponseCode.OK) {
+            state.updateMapping(mappingId, s -> s.transferred(plain(value), MappingState.Status.WATCHDOG, holding));
+            return;
+        }
         if (code == PlcResponseCode.OK) {
             engine.measurement().written(mappingId, System.nanoTime());
             String limit = limited.get(mappingId);
@@ -265,7 +273,65 @@ final class Router {
         }
     }
 
+    /**
+     * The watchdog: the PLC is stale, so the scene actuators it drives are switched off (the target type's
+     * zero, without transformation), as the simulator would do with that PLC alone.
+     *
+     * @return how many actuators are held for the PLC
+     */
+    synchronized int hold(String connectionId, String cause) {
+        int count = 0;
+        for (MappingConfig m : byId.values()) {
+            if (!m.isEnabled() || paused || !m.source().connectionId().equals(connectionId)
+                || !engine.isScene(m.target().connectionId())) {
+                continue;
+            }
+            count++;
+            String why = "watchdog: '" + engine.connectionName(connectionId) + "' " + cause;
+            if (held.putIfAbsent(m.id(), why) != null) {
+                continue;
+            }
+            Object zero = zero(engine.typeOf(m.target()).orElse(null));
+            state.updateMapping(m.id(), s -> s.with(MappingState.Status.WATCHDOG, why));
+            LOGGER.warn("mapping {} held at zero: {}", describe(m.id()), why);
+            if (zero != null) {
+                engine.write(m.target(), zero, m.id());
+            }
+        }
+        return count;
+    }
+
+    /** The PLC answers again (or the watchdog was switched off): its actuators follow it again. */
+    synchronized void release(String connectionId) {
+        for (MappingConfig m : byId.values()) {
+            if (m.source().connectionId().equals(connectionId) && held.remove(m.id()) != null) {
+                state.updateMapping(m.id(), s -> s.with(MappingState.Status.WAITING, null));
+                SourceValue last = lastSource.get(m.source());
+                if (last != null && m.isEnabled() && !paused) {
+                    propagate(m, last);
+                }
+                LOGGER.info("mapping {} released by the watchdog", describe(m.id()));
+            }
+        }
+    }
+
+    /** The target type's zero: {@code false} for bits, 0 for numbers; {@code null} if it has none. */
+    private static Object zero(PlcValueType type) {
+        if (type == null) {
+            return null;
+        }
+        Conversion.Result result = Conversion.convert(type == PlcValueType.BOOL ? Boolean.FALSE : (Object) 0L, type);
+        if (!result.ok()) {
+            result = Conversion.convert(0.0, type);
+        }
+        return result.ok() ? result.value() : null;
+    }
+
     private void fail(String mappingId, String cause) {
+        if (held.containsKey(mappingId)) {
+            // held at zero by the watchdog: that is what the mapping shows until the PLC answers again
+            return;
+        }
         MappingState before = state.mapping(mappingId).orElse(null);
         state.updateMapping(mappingId, s -> s.with(MappingState.Status.FAILING, cause));
         if (before == null || before.status() != MappingState.Status.FAILING) {

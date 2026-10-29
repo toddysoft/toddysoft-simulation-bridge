@@ -23,6 +23,7 @@ import com.toddysoft.simulationbridge.model.MappingConfig;
 import com.toddysoft.simulationbridge.model.Role;
 import com.toddysoft.simulationbridge.model.TagRef;
 import com.toddysoft.simulationbridge.model.ValidationException;
+import com.toddysoft.simulationbridge.model.Watchdog;
 import com.toddysoft.simulationbridge.scene.Simulator;
 import com.toddysoft.simulationbridge.state.ConnectionState;
 import com.toddysoft.simulationbridge.state.StateStore;
@@ -32,7 +33,9 @@ import com.toddysoft.simulationbridge.values.Conversion;
 import com.toddysoft.simulationbridge.values.TypeClass;
 import org.apache.plc4x.java.api.types.PlcValueType;
 
+import java.time.Duration;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -58,7 +61,12 @@ public final class Engine implements AutoCloseable {
     private volatile Backoff backoff = Backoff.DEFAULT;
     private final Measurement measurement = new Measurement();
     private final SceneStats sceneStats = new SceneStats();
-    /** Sends the scene's statistics and a running measurement's results to the UI once a second. */
+    private final PlcHealth health = new PlcHealth();
+    private long ticks;
+    /**
+     * Every 100 ms: the PLCs' health and the watchdog; once a second: the scene's statistics and a running
+     * measurement's results for the UI.
+     */
     private final ScheduledExecutorService ticker = Executors.newSingleThreadScheduledExecutor(r ->
         Thread.ofPlatform().daemon().name("bridge-ticker").unstarted(r));
 
@@ -66,7 +74,7 @@ public final class Engine implements AutoCloseable {
         this.drivers = drivers;
         this.state = state;
         this.router = new Router(this, state);
-        ticker.scheduleAtFixedRate(this::tick, 1, 1, TimeUnit.SECONDS);
+        ticker.scheduleAtFixedRate(this::tick, 100, 100, TimeUnit.MILLISECONDS);
     }
 
     /** The latency measurement (off unless started). */
@@ -79,11 +87,23 @@ public final class Engine implements AutoCloseable {
         return config.scene().map(c -> sceneStats.summary(c.pollIntervalMs()));
     }
 
+    /** Whether the PLCs answer. */
+    public PlcHealth health() {
+        return health;
+    }
+
+    boolean isScene(String connectionId) {
+        return config.connection(connectionId).map(c -> c.role() == Role.SCENE).orElse(false);
+    }
+
     private void tick() {
         try {
-            sceneStats().ifPresent(s -> state.publish("scene", null, s));
-            if (measurement.running()) {
-                state.publish("measurement", null, measurement.summary());
+            checkHealth();
+            if (++ticks % 10 == 0) {
+                sceneStats().ifPresent(s -> state.publish("scene", null, s));
+                if (measurement.running()) {
+                    state.publish("measurement", null, measurement.summary());
+                }
             }
         } catch (RuntimeException e) {
             // never let the ticker die
@@ -138,6 +158,15 @@ public final class Engine implements AutoCloseable {
             }
         }
         config = next;
+        Watchdog watchdog = next.watchdogOrDefault();
+        Duration ping = watchdog.enabled() ? Duration.ofMillis(Math.max(100, watchdog.timeoutMs() / 2))
+            : Duration.ofSeconds(2);
+        for (ConnectionConfig c : next.connections()) {
+            ConnectionWorker worker = workers.get(c.id());
+            if (worker != null && c.role() == Role.PLC) {
+                worker.idlePing(ping);
+            }
+        }
         Map<String, Set<String>> sources = router.apply(next.mappings(), next.paused());
         for (Map.Entry<String, ConnectionWorker> entry : workers.entrySet()) {
             entry.getValue().sources(sources.getOrDefault(entry.getKey(), Set.of()));
@@ -150,6 +179,50 @@ public final class Engine implements AutoCloseable {
             || a.role() != b.role() || !Objects.equals(a.browse(), b.browse())
             || !Objects.equals(a.browseQuery(), b.browseQuery()) || !Objects.equals(a.runStateTag(), b.runStateTag());
     }
+
+    /**
+     * Each PLC is healthy while connected and answering within the stale time: the watchdog's timeout when it
+     * is on; when it is off, at least {@link #STALE_WITHOUT_WATCHDOG} (quiet PLCs are pinged only every two
+     * seconds then). The watchdog holds a stale PLC's scene actuators at zero and releases them when it
+     * answers again.
+     */
+    private void checkHealth() {
+        Config current = config;
+        Watchdog watchdog = current.watchdogOrDefault();
+        long stale = Duration.ofMillis(watchdog.enabled() ? watchdog.timeoutMs()
+            : Math.max(watchdog.timeoutMs(), STALE_WITHOUT_WATCHDOG.toMillis())).toNanos();
+        long now = System.nanoTime();
+        Set<String> plcs = new HashSet<>();
+        for (ConnectionConfig c : current.connections()) {
+            ConnectionWorker worker = workers.get(c.id());
+            if (c.role() != Role.PLC || worker == null) {
+                continue;
+            }
+            plcs.add(c.id());
+            boolean connected = worker.isConnected();
+            boolean healthy = connected && now - worker.lastActivity() <= stale;
+            String cause = healthy ? null : connected
+                ? "has not answered for more than " + stale / 1_000_000 + " ms"
+                : "is not connected" + state.connection(c.id()).map(s -> s.error() == null ? "" : ": " + s.error()).orElse("");
+            int holding = 0;
+            if (!healthy && watchdog.enabled()) {
+                holding = router.hold(c.id(), cause);
+            } else {
+                router.release(c.id());
+            }
+            PlcHealth.Status changed = health.update(c.id(), healthy, cause, holding);
+            if (changed != null) {
+                state.publish("health", c.id(), changed);
+            }
+        }
+        for (String gone : health.retain(plcs)) {
+            router.release(gone);
+            state.publish("health", gone, null);
+        }
+    }
+
+    /** How long a PLC may stay quiet before it counts as stale while the watchdog is off. */
+    static final Duration STALE_WITHOUT_WATCHDOG = Duration.ofSeconds(5);
 
     /** The scene's tags as the simulator lists them, or {@code null} when the driver browses them. */
     private static List<TagInfo> sceneTags(Config config) {

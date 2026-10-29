@@ -32,7 +32,9 @@ public record MappingState(String mappingId, Status status, String cause, Instan
                            Instant lastTransfer, long transfers) {
 
     public enum Status {
-        OK, WAITING, DISABLED, PAUSED, LIMITED, FAILING
+        OK, WAITING, DISABLED, PAUSED, LIMITED, FAILING,
+        /** The target is held at zero because the source PLC is stale (watchdog). */
+        WATCHDOG
     }
 
     public static MappingState waiting(String mappingId) {

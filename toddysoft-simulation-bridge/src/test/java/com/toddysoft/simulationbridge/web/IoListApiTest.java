@@ -165,6 +165,32 @@ class IoListApiTest {
     }
 
     @Test
+    void theSceneShowsWhatTheIoListSaysAndCannotBeBrowsed() throws Exception {
+        ok(api.post("/api/io-list", json(Map.of("path", csv.toString()))));
+        Await.until("tags listed", () -> bridge.state().tags("c-scene").size() == 3);
+        JsonNode tags = Await.json(api.get("/api/connections/c-scene/tags")).get("tags");
+        JsonNode eye = tags.get(0);
+        assertEquals("%IX0.0", eye.get("address").asText());
+        assertEquals("Eye1", eye.get("name").asText());
+        assertEquals("BOOL", eye.get("type").asText());
+        assertEquals("sensor", eye.get("direction").asText());
+        assertEquals("DiffuseSensor1.Output", eye.get("device").asText());
+        assertEquals(2, eye.get("line").asInt());
+        assertTrue(eye.get("readable").asBoolean() && !eye.get("writable").asBoolean());
+        assertEquals("actuator", tags.get(2).get("direction").asText());
+
+        HttpResponse<String> browse = api.post("/api/connections/c-scene/browse", null);
+        assertEquals(409, browse.statusCode(), browse.body());
+        assertTrue(browse.body().contains("I/O list"), browse.body());
+
+        JsonNode state = Await.json(api.get("/api/state"));
+        assertEquals("oip", state.get("simulator").asText());
+        assertEquals("import", state.get("scene").get("actions").get(0).asText());
+        assertTrue(state.get("scene").get("limits").get(0).asText().contains("%IB"));
+        assertTrue(state.get("scene").get("connectionHint").asText().contains("The PLC polls the simulator"));
+    }
+
+    @Test
     void belongsToOipConfigurationsOnly() throws Exception {
         HttpResponse<String> replaced = api.put("/api/config", "{\"version\": 2, \"simulator\": \"factory-io\", "
             + "\"paused\": false, \"connections\": [], \"tags\": [], \"mappings\": []}");
