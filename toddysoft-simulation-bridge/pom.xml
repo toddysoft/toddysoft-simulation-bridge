@@ -110,7 +110,7 @@
             <artifactId>plc4j-utils-subscription-emulation</artifactId>
             <scope>test</scope>
         </dependency>
-        <!-- The scene in tests: feature 002's Web API driver against its fake Factory I/O. -->
+        <!-- The scene in tests: the Web API driver against its fake Factory I/O. -->
         <dependency>
             <groupId>com.toddysoft.simulationbridge</groupId>
             <artifactId>toddysoft-simulation-bridge-factoryio-web-driver</artifactId>
