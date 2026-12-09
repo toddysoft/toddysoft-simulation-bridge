@@ -54,6 +54,42 @@ class IoListParserTest {
         assertTrue(result.flagged().isEmpty(), result.flagged().toString());
     }
 
+    /** A file as OIP's desktop app writes it: a comment line first, directions from the PLC's side. */
+    @Test
+    void readsOipsOwnExport() throws Exception {
+        IoListParser.Result result = IoListParser.parse(file("oip-export.csv"));
+        assertEquals(List.of("%QX0.0", "%QX0.1", "%IX0.0", "%IX0.1", "%QW0", "%QD50", "%ID50", "%ID52"),
+            result.tags().stream().map(SceneTag::address).toList());
+        assertTrue(result.rejected().isEmpty(), result.rejected().toString());
+        assertTrue(result.flagged().isEmpty(), "'PLC input' and 'PLC output' match the addresses: " + result.flagged());
+        SceneTag run = result.tags().getFirst();
+        assertEquals("BeltRun", run.name());
+        assertEquals(SceneTag.ACTUATOR, run.direction());
+        assertEquals(3, run.line(), "lines count the comment line");
+        SceneTag count = result.tags().getLast();
+        assertEquals("SpawnCount", count.name());
+        assertEquals("DINT", count.type());
+        assertEquals(SceneTag.SENSOR, count.direction());
+        assertEquals("Spawner.countTag", count.device());
+    }
+
+    @Test
+    void anExportWithoutPointsHasNoTags() throws Exception {
+        IoListParser.Result result = IoListParser.parse(file("oip-export-empty.csv"));
+        assertTrue(result.tags().isEmpty(), result.tags().toString());
+        assertTrue(result.rejected().isEmpty(), "comment lines are not rows: " + result.rejected());
+    }
+
+    @Test
+    void flagsAPlcDirectionThatContradictsTheAddress() throws Exception {
+        IoListParser.Result result = IoListParser.parse("""
+            Tag,Address,Type,Direction
+            Eye,%IX0.0,BOOL,PLC output
+            Run,%QX0.0,BOOL,PLC input
+            """.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        assertEquals(List.of(2, 3), result.flagged().stream().map(IoListParser.Flag::line).toList());
+    }
+
     @Test
     void acceptsAnyColumnOrderSemicolonsCaseAndBlankLines() throws Exception {
         IoListParser.Result result = IoListParser.parse(file("semicolon-reordered.csv"));

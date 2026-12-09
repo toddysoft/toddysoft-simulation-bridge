@@ -34,8 +34,9 @@ import java.util.regex.Pattern;
 /**
  * Reads OIP's "Export I/O List (.csv)": the columns {@code Tag}, {@code Address}, {@code Type},
  * {@code Direction}, {@code Modbus point} and {@code Device} in any order (only {@code Address} and
- * {@code Type} are required), separated by comma, semicolon or tab, with RFC 4180 quoting. Rows the
- * bridge cannot carry are reported with their line, rows whose redundant columns disagree with the
+ * {@code Type} are required), separated by comma, semicolon or tab, with RFC 4180 quoting. Lines
+ * starting with {@code #} are comments (OIP's export starts with {@code # I/O list - <project>}). Rows
+ * the bridge cannot carry are reported with their line, rows whose redundant columns disagree with the
  * address are imported and flagged. Stateless and thread-safe.
  */
 public final class IoListParser {
@@ -77,7 +78,7 @@ public final class IoListParser {
         }
         char separator = separator(text);
         List<Record> records = records(text, separator);
-        Record header = records.stream().filter(r -> !r.blank()).findFirst()
+        Record header = records.stream().filter(r -> !r.skipped()).findFirst()
             .orElseThrow(() -> new IoListException("the file is empty"));
         Map<String, Integer> columns = new HashMap<>();
         for (int i = 0; i < header.fields().size(); i++) {
@@ -99,7 +100,7 @@ public final class IoListParser {
         List<RejectedRow> rejected = new ArrayList<>();
         List<Flag> flagged = new ArrayList<>();
         for (Record r : records.subList(records.indexOf(header) + 1, records.size())) {
-            if (r.blank()) {
+            if (r.skipped()) {
                 continue;
             }
             String rawAddress = field(r, columns, "address");
@@ -187,8 +188,12 @@ public final class IoListParser {
         return List.of("BOOL", "INT", "UINT", "WORD", "DINT", "UDINT", "DWORD", "REAL").contains(type);
     }
 
+    /** {@code Input}/{@code Output}, {@code Sensor}/{@code Actuator}, or OIP's {@code PLC input}/{@code PLC output}. */
     private static boolean matches(String direction, boolean sensor) {
         String d = direction.strip().toLowerCase(Locale.ROOT);
+        if (d.startsWith("plc ")) {
+            d = d.substring(4).strip();
+        }
         boolean declaredSensor = d.startsWith("in") || d.startsWith("sensor");
         boolean declaredActuator = d.startsWith("out") || d.startsWith("actuator");
         return sensor ? declaredSensor : declaredActuator;
@@ -235,12 +240,21 @@ public final class IoListParser {
         boolean blank() {
             return fields.stream().allMatch(String::isBlank);
         }
+
+        /** Blank, or a comment: OIP's export starts with {@code # I/O list - <project>}. */
+        boolean skipped() {
+            return blank() || comment(text);
+        }
+    }
+
+    private static boolean comment(String line) {
+        return line.stripLeading().startsWith("#");
     }
 
     /** The separator that splits the header into the most known column names (comma on a tie). */
     private static char separator(String text) {
-        int end = text.indexOf('\n');
-        String header = (end < 0 ? text : text.substring(0, end)).toLowerCase(Locale.ROOT);
+        String header = text.lines().filter(l -> !l.isBlank() && !comment(l)).findFirst().orElse("")
+            .toLowerCase(Locale.ROOT);
         char best = ',';
         long bestCount = -1;
         for (char candidate : SEPARATORS) {

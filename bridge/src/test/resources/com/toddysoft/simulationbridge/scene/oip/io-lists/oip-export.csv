@@ -1,0 +1,10 @@
+# I/O list - bridge-check
+Tag,Address,Type,Direction,Modbus point,Device
+BeltRun,%QX0.0,BOOL,PLC output,coil 0,Belt.runTag
+SpawnRun,%QX0.1,BOOL,PLC output,coil 1,Spawner.runTag
+BeltRunning,%IX0.0,BOOL,PLC input,discrete input 0,Belt.runningTag
+Eye,%IX0.1,BOOL,PLC input,discrete input 1,Eye.tag
+Light,%QW0,INT,PLC output,holding register 0,Light.tag
+BeltSpeed,%QD50,REAL,PLC output,holding registers 100-101,Belt.speedTag
+BeltVelocity,%ID50,REAL,PLC input,input registers 100-101,Belt.velocityTag
+SpawnCount,%ID52,DINT,PLC input,input registers 104-105,Spawner.countTag
