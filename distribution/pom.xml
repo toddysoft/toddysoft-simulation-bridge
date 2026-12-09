@@ -157,19 +157,8 @@
             <dependencies>
                 <dependency>
                     <groupId>com.toddysoft.connect</groupId>
-                    <artifactId>toddysoft-connect-java-driver-s7</artifactId>
-                </dependency>
-                <dependency>
-                    <groupId>com.toddysoft.connect</groupId>
-                    <artifactId>toddysoft-connect-java-driver-modbus</artifactId>
-                </dependency>
-                <dependency>
-                    <groupId>com.toddysoft.connect</groupId>
-                    <artifactId>toddysoft-connect-java-driver-opcua</artifactId>
-                </dependency>
-                <dependency>
-                    <groupId>com.toddysoft.connect</groupId>
-                    <artifactId>toddysoft-connect-java-driver-ads</artifactId>
+                    <artifactId>toddysoft-connect-java-driver-all</artifactId>
+                    <type>pom</type>
                 </dependency>
             </dependencies>
         </profile>

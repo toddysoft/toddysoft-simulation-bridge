@@ -162,25 +162,12 @@
                 <artifactId>plc4j-driver-ads</artifactId>
                 <version>${plc4x.version}</version>
             </dependency>
+            <!-- Every standard ToddySoft Connect driver (ctrlx-native runs only on a ctrlX controller and is not in it). -->
             <dependency>
                 <groupId>com.toddysoft.connect</groupId>
-                <artifactId>toddysoft-connect-java-driver-s7</artifactId>
+                <artifactId>toddysoft-connect-java-driver-all</artifactId>
                 <version>${tsc.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.toddysoft.connect</groupId>
-                <artifactId>toddysoft-connect-java-driver-ads</artifactId>
-                <version>${tsc.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.toddysoft.connect</groupId>
-                <artifactId>toddysoft-connect-java-driver-modbus</artifactId>
-                <version>${tsc.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.toddysoft.connect</groupId>
-                <artifactId>toddysoft-connect-java-driver-opcua</artifactId>
-                <version>${tsc.version}</version>
+                <type>pom</type>
             </dependency>
             <dependency>
                 <groupId>com.toddysoft.simulationbridge</groupId>

@@ -39,6 +39,10 @@
             <outputDirectory>drivers</outputDirectory>
             <useProjectArtifact>false</useProjectArtifact>
             <useTransitiveFiltering>true</useTransitiveFiltering>
+            <!-- jars only: a meta package such as ToddySoft Connect's driver-all is a pom, its drivers are jars -->
+            <includes>
+                <include>*:*:jar</include>
+            </includes>
             <excludes>
                 <exclude>com.toddysoft.simulationbridge:toddysoft-simulation-bridge</exclude>
                 <exclude>org.slf4j:slf4j-simple</exclude>

@@ -18,9 +18,9 @@ Ms-PL (LICENSE-Ms-PL).
 
 ToddySoft Connect drivers
 -------------------------
-drivers/toddysoft-connect-*.jar (S7, ADS, Modbus and OPC UA drivers and the
-libraries they need) are ToddySoft Connect, Copyright (c) 2024-2026 ToddySoft.
-They are not open source: they are licensed under the ToddySoft Proprietary
+drivers/toddysoft-connect-*.jar (every standard ToddySoft Connect driver, from
+ADS to UMAS, and the libraries they need) are ToddySoft Connect, Copyright (c)
+2024-2026 ToddySoft. They are not open source: they are licensed under the ToddySoft Proprietary
 License, which permits use only under a separate commercial agreement with
 ToddySoft (info@toddysoft.com). The drivers check their licence at run time.
 The licence text is META-INF/LICENSE in each of these jars.
@@ -39,6 +39,7 @@ META-INF/NOTICE*). Licence texts not contained in a jar are in licenses/.
   ------------------------------------------  ----------------------------------
   Apache PLC4X (plc4j-*)                      Apache License 2.0
   Apache Commons Lang                         Apache License 2.0
+  Zip4j                                       Apache License 2.0
   Jackson (core, databind, annotations,
     dataformat-xml, dataformat-yaml)          Apache License 2.0
   Woodstox                                    Apache License 2.0
@@ -47,10 +48,18 @@ META-INF/NOTICE*). Licence texts not contained in a jar are in licenses/.
     promise, component annotations            Apache License 2.0
   jSerialComm                                 Apache License 2.0 (dual-licensed
                                               with LGPL 3; used under Apache 2.0)
+  JNA                                         Apache License 2.0 (dual-licensed
+                                              with LGPL 2.1; used under Apache 2.0)
   Stax2 API                                   BSD 2-Clause
   Bouncy Castle (bcprov, bcpkix, bctls,
     bcutil)                                   Bouncy Castle Licence (MIT style)
   SLF4J (api, simple)                         MIT
+  Pcap4J (core, packetfactory-static)         MIT (licenses/MIT.txt;
+                                              https://github.com/kaitoy/pcap4j)
+  Eclipse Paho MQTT v5 client                 Eclipse Distribution License 1.0
+                                              (BSD 3-Clause, licenses/EDL-1.0.txt;
+                                              dual-licensed with EPL 2.0; used
+                                              under the EDL)
 
 The ToddySoft logo in the bridge's web UI (toddysoft-logo.svg) is a trademark
 of ToddySoft and is not covered by the Apache License, Version 2.0.

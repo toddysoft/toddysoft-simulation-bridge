@@ -268,9 +268,12 @@ PLC4X refuses to start ("Multiple driver implementations available for protocol 
 another implementation, remove the bundled one from `drivers/` first.
 
 **ToddySoft Connect drivers.** `./mvnw -pl distribution -am package -Ptsc-drivers` builds
-`toddysoft-simulation-bridge-<version>-tsc.zip`, which has ToddySoft Connect's S7, ADS, Modbus and OPC UA drivers
-(version `tsc.version` in the root POM, at least 1.3.0) instead of PLC4X's. They use the same protocol
-codes (`s7`, `ads`, `modbus-tcp`, `opcua`, …), so connection strings stay the same. The ToddySoft
+`toddysoft-simulation-bridge-<version>-tsc.zip`, which has every standard ToddySoft Connect driver
+(its `driver-all` package, version `tsc.version` in the root POM, at least 1.3.0) instead of PLC4X's:
+besides S7 (including S7CommPlus), ADS (including Secure ADS), Modbus and OPC UA, also UMAS, KNXnet/IP,
+EtherNet/IP, BACnet/IP, PROFINET, EtherCAT, IEC 60870 and 61850, MTConnect and more. Where PLC4X has the
+protocol too, they use the same protocol codes (`s7`, `ads`, `modbus-tcp`, `opcua`, …), so connection
+strings stay the same; the connection dialog lists every installed protocol. The ToddySoft
 Connect artifacts must be in your local Maven repository (they are not on Maven Central). They are
 licensed under the ToddySoft Proprietary License and check their licence at run time; the zip's
 `NOTICE` says so.
