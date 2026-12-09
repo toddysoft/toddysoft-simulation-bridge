@@ -28,7 +28,7 @@ Checks, in one run, whether the two Factory I/O drivers see a running scene the 
 4. **Timing**: reads all tags in one request, and, with a write test tag, write-plus-read cycles over
    the Web API: median, 99th percentile and maximum.
 
-Build it with `./mvnw verify`; the jar is `toddysoft-simulation-bridge-factoryio-probe/target/toddysoft-simulation-bridge-factoryio-probe.jar` and contains
+Build it with `./mvnw verify`; the jar is `factoryio-probe/target/toddysoft-simulation-bridge-factoryio-probe.jar` and contains
 everything (both drivers, PLC4X, engineio).
 
 ## Usage
@@ -49,7 +49,7 @@ Exit codes: 0 the probe ran (even with differences), 1 an error stopped it (e.g.
 connect), 2 usage error (including a write test on an input).
 
 Factory I/O's web server must be enabled (`app.web_server = True` in Factory I/O's console) for the
-Web API part; see the [Web API driver README](../toddysoft-simulation-bridge-factoryio-web-driver/README.md).
+Web API part; see the [Web API driver README](../factoryio-web-driver/README.md).
 
 ## On the Windows machine running Factory I/O (both drivers)
 

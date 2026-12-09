@@ -146,7 +146,7 @@
                                 </transformer>
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.IncludeResourceTransformer">
                                     <resource>META-INF/LICENSE-Ms-PL</resource>
-                                    <file>${project.basedir}/../toddysoft-simulation-bridge-factoryio-engineio/LICENSE</file>
+                                    <file>${project.basedir}/../factoryio-engineio/LICENSE</file>
                                 </transformer>
                                 <!-- This repository's NOTICE (in this module's jar) merged with the
                                      NOTICE files of the bundled Apache-licensed libraries. -->

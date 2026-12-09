@@ -29,8 +29,8 @@ PLC4X or from elsewhere: S7, Modbus TCP, OPC UA, ADS and others. Each configurat
 simulator (chosen in the header, never guessed):
 
 - **Factory I/O** through one of the two Factory I/O drivers of this repository:
-  [`factory-io-web`](../toddysoft-simulation-bridge-factoryio-web-driver/README.md) (Factory I/O's Web
-  API, any OS) or [`factory-io-shm`](../toddysoft-simulation-bridge-factoryio-shm-driver/README.md)
+  [`factory-io-web`](../factoryio-web-driver/README.md) (Factory I/O's Web
+  API, any OS) or [`factory-io-shm`](../factoryio-shm-driver/README.md)
   (shared memory, fastest, but only on the Factory I/O machine);
 - **Open Industry Project** through OIP's built-in Modbus TCP server and whichever `modbus-tcp` driver
   is installed (the distribution bundles one); see [Using the bridge with Open Industry
@@ -249,7 +249,7 @@ Two drivers with the same protocol code (for example two `s7` drivers) cannot be
 PLC4X refuses to start ("Multiple driver implementations available for protocol code"). To use
 another implementation, remove the bundled one from `drivers/` first.
 
-**ToddySoft Connect drivers.** `./mvnw -pl toddysoft-simulation-bridge-dist -am package -Ptsc-drivers` builds
+**ToddySoft Connect drivers.** `./mvnw -pl distribution -am package -Ptsc-drivers` builds
 `toddysoft-simulation-bridge-<version>-tsc.zip`, which has ToddySoft Connect's S7, ADS, Modbus and OPC UA drivers
 (version `tsc.version` in the root POM, at least 1.3.0) instead of PLC4X's. They use the same protocol
 codes (`s7`, `ads`, `modbus-tcp`, `opcua`, …), so connection strings stay the same. The ToddySoft
@@ -294,10 +294,10 @@ of drivers like `simulated`) is set to errors only, because it warns on every ov
 ## Building
 
 ```bash
-./mvnw -pl toddysoft-simulation-bridge-dist -am verify
+./mvnw -pl distribution -am verify
 ```
 
-builds and tests the bridge and creates `toddysoft-simulation-bridge-dist/target/toddysoft-simulation-bridge-<version>.zip`.
+builds and tests the bridge and creates `distribution/target/toddysoft-simulation-bridge-<version>.zip`.
 The bridge module depends only on `plc4j-api` (the build fails if a driver or the PLC4X SPI shows up
 outside test scope). Its tests use PLC4X's simulated driver, an in-memory test driver and the fake
 Factory I/O of the Web API driver.

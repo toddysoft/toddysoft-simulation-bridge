@@ -82,7 +82,7 @@
             <outputDirectory/>
         </file>
         <file>
-            <source>../toddysoft-simulation-bridge-factoryio-engineio/LICENSE</source>
+            <source>../factoryio-engineio/LICENSE</source>
             <destName>LICENSE-Ms-PL</destName>
             <outputDirectory/>
         </file>
@@ -92,7 +92,7 @@
             <outputDirectory/>
         </file>
         <file>
-            <source>../toddysoft-simulation-bridge/README.md</source>
+            <source>../bridge/README.md</source>
             <outputDirectory/>
         </file>
     </files>

@@ -22,7 +22,7 @@ synchronization) and needs no configuration in Factory I/O, but only works **on 
 running Factory I/O, in the same user session**.
 
 Addresses, response codes and subscriptions are the same as for the Web API driver
-[`factory-io-web`](../toddysoft-simulation-bridge-factoryio-web-driver/README.md), so switching between them means changing only
+[`factory-io-web`](../factoryio-web-driver/README.md), so switching between them means changing only
 the connection string. There is no fallback from one to the other.
 
 This is an unofficial driver; it is not affiliated with or endorsed by Real Games.
@@ -56,7 +56,7 @@ The JVM needs native access for engineio: `--enable-native-access=ALL-UNNAMED` o
 
 ## Addresses and response codes
 
-As for [`factory-io-web`](../toddysoft-simulation-bridge-factoryio-web-driver/README.md#addresses): `INPUT/FLOAT/0`,
+As for [`factory-io-web`](../factoryio-web-driver/README.md#addresses): `INPUT/FLOAT/0`,
 `name:Fill valve`, `OUTPUT/name:Start`. Tags are the **named** points of the input and output
 groups of type bit, int and float; unnamed addresses are `NOT_FOUND`, as they are for the Web API.
 The Engine I/O types the Web API lacks (byte, short, long, double, string, date/time, time span) and

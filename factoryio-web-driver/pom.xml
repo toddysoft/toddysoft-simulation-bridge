@@ -197,7 +197,7 @@
     <profiles>
         <profile>
             <!-- Runs this module's tests on a Java 21 runtime:
-                 ./mvnw -pl toddysoft-simulation-bridge-factoryio-web-driver -am verify -Pjava21-runtime -Djava21.home=<jdk-21> -->
+                 ./mvnw -pl factoryio-web-driver -am verify -Pjava21-runtime -Djava21.home=<jdk-21> -->
             <id>java21-runtime</id>
             <build>
                 <plugins>
