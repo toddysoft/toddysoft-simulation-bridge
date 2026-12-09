@@ -1,0 +1,80 @@
+{
+  "name": "m1-rejects-out-of-tolerance",
+  "duration": 120,
+  "inputs": [
+    {
+      "at": 0.1,
+      "tag": "Link.SwitchOn",
+      "value": true
+    },
+    {
+      "at": 0.5,
+      "tag": "M1_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M1_StartBtn",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "M2_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M2_StartBtn",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "M3_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M3_StartBtn",
+      "value": false
+    }
+  ],
+  "checks": [
+    {
+      "tag": "M1_RejectCount",
+      "at": 120,
+      "min": 1
+    },
+    {
+      "tag": "M1_RejectBinCount",
+      "at": 120,
+      "equals": {
+        "tag": "M1_RejectCount"
+      }
+    },
+    {
+      "tag": "M2_RejectCount",
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "count": {
+          "zone": {
+            "min": [
+              -13,
+              0,
+              -4
+            ],
+            "max": [
+              11,
+              0.4,
+              9
+            ]
+          }
+        }
+      },
+      "always": true,
+      "max": 0
+    }
+  ]
+}

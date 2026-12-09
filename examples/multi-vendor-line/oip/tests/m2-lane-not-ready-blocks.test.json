@@ -1,0 +1,88 @@
+{
+  "name": "m2-lane-not-ready-blocks",
+  "duration": 120,
+  "inputs": [
+    {
+      "at": 0,
+      "tag": "Link.BlockLane2",
+      "value": true
+    },
+    {
+      "at": 0.1,
+      "tag": "Link.SwitchOn",
+      "value": true
+    },
+    {
+      "at": 0.5,
+      "tag": "M1_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M1_StartBtn",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "M2_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M2_StartBtn",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "M3_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M3_StartBtn",
+      "value": false
+    }
+  ],
+  "checks": [
+    {
+      "tag": "M2_Lane2Count",
+      "always": true,
+      "max": 0
+    },
+    {
+      "tag": "M2_State",
+      "eventually": true,
+      "equals": 4
+    },
+    {
+      "tag": "M2_Divert2",
+      "always": true,
+      "equals": false
+    },
+    {
+      "tag": "M2_RejectCount",
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "count": {
+          "zone": {
+            "min": [
+              -13,
+              0,
+              -4
+            ],
+            "max": [
+              11,
+              0.4,
+              9
+            ]
+          }
+        }
+      },
+      "always": true,
+      "max": 0
+    }
+  ]
+}

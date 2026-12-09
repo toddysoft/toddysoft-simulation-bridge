@@ -1,0 +1,211 @@
+{
+  "name": "m2-new-partseq-only-once",
+  "duration": 90,
+  "inputs": [
+    {
+      "at": 0.1,
+      "tag": "Link.SwitchOn",
+      "value": true
+    },
+    {
+      "at": 0.5,
+      "tag": "M1_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M1_StartBtn",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "M2_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M2_StartBtn",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "M3_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M3_StartBtn",
+      "value": false
+    },
+    {
+      "at": 30,
+      "tag": "M1_StopBtn",
+      "value": true
+    },
+    {
+      "at": 30.3,
+      "tag": "M1_StopBtn",
+      "value": false
+    },
+    {
+      "at": 45,
+      "tag": "M1_StartBtn",
+      "value": true
+    },
+    {
+      "at": 45.3,
+      "tag": "M1_StartBtn",
+      "value": false
+    }
+  ],
+  "checks": [
+    {
+      "tag": "M2Sorter.ACount",
+      "always": true,
+      "max": 2
+    },
+    {
+      "tag": "M2Sorter.ACount",
+      "always": true,
+      "from": 35,
+      "until": 45,
+      "max": 0
+    },
+    {
+      "tag": "M2_AlarmWord",
+      "always": true,
+      "max": 0
+    },
+    {
+      "tag": "M2_RejectCount",
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "color": "green",
+          "zone": {
+            "min": [
+              -0.09999999999999998,
+              0.6,
+              1
+            ],
+            "max": [
+              1.1,
+              1.6,
+              4.6
+            ]
+          }
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "color": "blue",
+          "zone": {
+            "min": [
+              -0.09999999999999998,
+              0.6,
+              1
+            ],
+            "max": [
+              1.1,
+              1.6,
+              4.6
+            ]
+          }
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "color": "red",
+          "zone": {
+            "min": [
+              1.9,
+              0.6,
+              1
+            ],
+            "max": [
+              3.1,
+              1.6,
+              4.6
+            ]
+          }
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "color": "blue",
+          "zone": {
+            "min": [
+              1.9,
+              0.6,
+              1
+            ],
+            "max": [
+              3.1,
+              1.6,
+              4.6
+            ]
+          }
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "color": "red",
+          "zone": {
+            "min": [
+              3.9,
+              0.6,
+              1
+            ],
+            "max": [
+              5.1,
+              1.6,
+              4.6
+            ]
+          }
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "color": "green",
+          "zone": {
+            "min": [
+              3.9,
+              0.6,
+              1
+            ],
+            "max": [
+              5.1,
+              1.6,
+              4.6
+            ]
+          }
+        }
+      },
+      "always": true,
+      "max": 0
+    }
+  ]
+}

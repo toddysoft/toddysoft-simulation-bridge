@@ -1,0 +1,78 @@
+{
+  "name": "m1-runs-on-start",
+  "duration": 90,
+  "inputs": [
+    {
+      "at": 0.1,
+      "tag": "Link.SwitchOn",
+      "value": true
+    },
+    {
+      "at": 0.5,
+      "tag": "M1_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M1_StartBtn",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "M2_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M2_StartBtn",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "M3_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M3_StartBtn",
+      "value": false
+    }
+  ],
+  "checks": [
+    {
+      "tag": "M1_State",
+      "at": 10,
+      "equals": 2
+    },
+    {
+      "tag": "M1_GoodCount",
+      "at": 60,
+      "min": 5
+    },
+    {
+      "tag": "M1_BeltRun",
+      "at": 0.3,
+      "equals": false
+    },
+    {
+      "probe": {
+        "count": {
+          "zone": {
+            "min": [
+              -13,
+              0,
+              -4
+            ],
+            "max": [
+              11,
+              0.4,
+              9
+            ]
+          }
+        }
+      },
+      "always": true,
+      "max": 0
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "name": "m1-line-off-stops",
+  "duration": 60,
+  "inputs": [
+    {
+      "at": 0.1,
+      "tag": "Link.SwitchOn",
+      "value": true
+    },
+    {
+      "at": 0.5,
+      "tag": "M1_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M1_StartBtn",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "M2_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M2_StartBtn",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "M3_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M3_StartBtn",
+      "value": false
+    },
+    {
+      "at": 30,
+      "tag": "Link.SwitchOn",
+      "value": false
+    },
+    {
+      "at": 40,
+      "tag": "Link.SwitchOn",
+      "value": true
+    },
+    {
+      "at": 41,
+      "tag": "M1_StartBtn",
+      "value": true
+    },
+    {
+      "at": 41.3,
+      "tag": "M1_StartBtn",
+      "value": false
+    },
+    {
+      "at": 41,
+      "tag": "M2_StartBtn",
+      "value": true
+    },
+    {
+      "at": 41.3,
+      "tag": "M2_StartBtn",
+      "value": false
+    },
+    {
+      "at": 41,
+      "tag": "M3_StartBtn",
+      "value": true
+    },
+    {
+      "at": 41.3,
+      "tag": "M3_StartBtn",
+      "value": false
+    }
+  ],
+  "checks": [
+    {
+      "tag": "M1_State",
+      "at": 25,
+      "equals": 2
+    },
+    {
+      "tag": "M1_BeltRun",
+      "always": true,
+      "from": 30.5,
+      "until": 40,
+      "equals": false
+    },
+    {
+      "tag": "M1_SpawnRun",
+      "always": true,
+      "from": 30.5,
+      "until": 40,
+      "equals": false
+    },
+    {
+      "tag": "M1_State",
+      "at": 35,
+      "equals": 0
+    },
+    {
+      "tag": "M1_State",
+      "at": 50,
+      "equals": 2
+    },
+    {
+      "tag": "M1_BeltRun",
+      "at": 50,
+      "equals": true
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "name": "colour-missed-rejects",
+  "duration": 60,
+  "inputs": [
+    {
+      "at": 0.1,
+      "tag": "Link.SwitchOn",
+      "value": true
+    },
+    {
+      "at": 0.5,
+      "tag": "M1_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M1_StartBtn",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "M2_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M2_StartBtn",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "M3_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M3_StartBtn",
+      "value": false
+    }
+  ],
+  "faults": [
+    {
+      "at": 0,
+      "kind": "commsLoss",
+      "part": "pt_3",
+      "inputs": "off"
+    }
+  ],
+  "checks": [
+    {
+      "tag": "M1_out_PartSeq",
+      "always": true,
+      "max": 0
+    },
+    {
+      "tag": "M1_RejectCount",
+      "at": 60,
+      "min": 5
+    },
+    {
+      "tag": "M1_State",
+      "at": 30,
+      "equals": 2
+    }
+  ]
+}

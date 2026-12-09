@@ -1,0 +1,88 @@
+{
+  "name": "m3-batches-of-four",
+  "duration": 150,
+  "inputs": [
+    {
+      "at": 0.1,
+      "tag": "Link.SwitchOn",
+      "value": true
+    },
+    {
+      "at": 0.5,
+      "tag": "M1_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M1_StartBtn",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "M2_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M2_StartBtn",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "M3_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M3_StartBtn",
+      "value": false
+    }
+  ],
+  "checks": [
+    {
+      "tag": "M3_Lane1Fill",
+      "always": true,
+      "max": 4
+    },
+    {
+      "tag": "M3_Lane2Fill",
+      "always": true,
+      "max": 4
+    },
+    {
+      "tag": "M3_Lane3Fill",
+      "always": true,
+      "max": 4
+    },
+    {
+      "tag": "M3_BatchesShipped",
+      "at": 150,
+      "min": 2
+    },
+    {
+      "tag": "M3_ShipCount",
+      "at": 150,
+      "min": 8
+    },
+    {
+      "probe": {
+        "count": {
+          "zone": {
+            "min": [
+              -13,
+              0,
+              -4
+            ],
+            "max": [
+              11,
+              0.4,
+              9
+            ]
+          }
+        }
+      },
+      "always": true,
+      "max": 0
+    }
+  ]
+}

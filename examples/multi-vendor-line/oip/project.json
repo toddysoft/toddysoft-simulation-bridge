@@ -25,5 +25,25 @@
     "plc/M3Packing.st",
     "plc/Link.st"
   ],
-  "stScanMs": 10
+  "stScanMs": 10,
+  "tests": [
+    "tests/m1-runs-on-start.test.json",
+    "tests/m1-rejects-out-of-tolerance.test.json",
+    "tests/colour-missed-rejects.test.json",
+    "tests/m1-line-off-stops.test.json",
+    "tests/m1-waits-for-m2.test.json",
+    "tests/m1-jam-faults-and-resets.test.json",
+    "tests/m2-sorts-by-colour.test.json",
+    "tests/m3-batches-of-four.test.json",
+    "tests/full-lane-backs-up.test.json",
+    "tests/line-runs.test.json",
+    "tests/slow-link.test.json",
+    "tests/off-on-in-transit.test.json",
+    "tests/neighbour-lost.test.json",
+    "tests/m2-ready-only-when-free.test.json",
+    "tests/m2-lane-not-ready-blocks.test.json",
+    "tests/m2-new-partseq-only-once.test.json",
+    "tests/m3-lane-full-not-ready.test.json",
+    "tests/outfeed-blocked.test.json"
+  ]
 }

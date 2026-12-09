@@ -1,0 +1,105 @@
+{
+  "name": "m2-ready-only-when-free",
+  "duration": 120,
+  "inputs": [
+    {
+      "at": 0.1,
+      "tag": "Link.SwitchOn",
+      "value": true
+    },
+    {
+      "at": 0.5,
+      "tag": "M1_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M1_StartBtn",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "M2_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M2_StartBtn",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "M3_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M3_StartBtn",
+      "value": false
+    },
+    {
+      "at": 20,
+      "tag": "Link.BlockLane2",
+      "value": true
+    }
+  ],
+  "checks": [
+    {
+      "tag": "M2_out_ReadyToReceive",
+      "eventually": true,
+      "from": 20,
+      "equals": false
+    },
+    {
+      "probe": {
+        "count": {
+          "zone": {
+            "min": [
+              -2.8,
+              0.85,
+              -0.5
+            ],
+            "max": [
+              6.2,
+              1.6,
+              0.5
+            ]
+          }
+        }
+      },
+      "always": true,
+      "max": 6
+    },
+    {
+      "tag": "M1_State",
+      "eventually": true,
+      "from": 20,
+      "equals": 4
+    },
+    {
+      "tag": "M2_AlarmWord",
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "count": {
+          "zone": {
+            "min": [
+              -13,
+              0,
+              -4
+            ],
+            "max": [
+              11,
+              0.4,
+              9
+            ]
+          }
+        }
+      },
+      "always": true,
+      "max": 0
+    }
+  ]
+}

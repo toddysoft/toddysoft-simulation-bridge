@@ -1,0 +1,81 @@
+{
+  "name": "m1-waits-for-m2",
+  "duration": 80,
+  "inputs": [
+    {
+      "at": 0.1,
+      "tag": "Link.SwitchOn",
+      "value": true
+    },
+    {
+      "at": 0.5,
+      "tag": "M1_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M1_StartBtn",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "M3_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M3_StartBtn",
+      "value": false
+    },
+    {
+      "at": 30,
+      "tag": "M2_StartBtn",
+      "value": true
+    },
+    {
+      "at": 30.3,
+      "tag": "M2_StartBtn",
+      "value": false
+    }
+  ],
+  "checks": [
+    {
+      "tag": "M1_State",
+      "eventually": true,
+      "from": 5,
+      "until": 30,
+      "equals": 4
+    },
+    {
+      "tag": "M1_GoodCount",
+      "always": true,
+      "until": 30,
+      "max": 0
+    },
+    {
+      "tag": "M1_GoodCount",
+      "at": 80,
+      "min": 2
+    },
+    {
+      "probe": {
+        "count": {
+          "zone": {
+            "min": [
+              -13,
+              0,
+              -4
+            ],
+            "max": [
+              11,
+              0.4,
+              9
+            ]
+          }
+        }
+      },
+      "always": true,
+      "max": 0
+    }
+  ]
+}

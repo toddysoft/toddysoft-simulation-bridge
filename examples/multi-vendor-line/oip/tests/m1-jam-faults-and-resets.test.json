@@ -1,0 +1,109 @@
+{
+  "name": "m1-jam-faults-and-resets",
+  "duration": 40,
+  "inputs": [
+    {
+      "at": 0.1,
+      "tag": "Link.SwitchOn",
+      "value": true
+    },
+    {
+      "at": 0.5,
+      "tag": "M1_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M1_StartBtn",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "M2_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M2_StartBtn",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "M3_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M3_StartBtn",
+      "value": false
+    },
+    {
+      "at": 22,
+      "tag": "M1_ResetBtn",
+      "value": true
+    },
+    {
+      "at": 22.3,
+      "tag": "M1_ResetBtn",
+      "value": false
+    },
+    {
+      "at": 23,
+      "tag": "M1_StartBtn",
+      "value": true
+    },
+    {
+      "at": 23.3,
+      "tag": "M1_StartBtn",
+      "value": false
+    }
+  ],
+  "faults": [
+    {
+      "at": 10,
+      "until": 20,
+      "kind": "jam",
+      "zone": {
+        "min": [
+          -6.9,
+          0.8,
+          -0.4
+        ],
+        "max": [
+          -6.1,
+          1.4,
+          0.4
+        ]
+      }
+    }
+  ],
+  "checks": [
+    {
+      "tag": "M1_State",
+      "eventually": true,
+      "from": 10,
+      "until": 20,
+      "equals": 9
+    },
+    {
+      "tag": "M1_AlarmWord",
+      "at": 21,
+      "equals": 1
+    },
+    {
+      "tag": "M1_BeltRun",
+      "at": 21,
+      "equals": false
+    },
+    {
+      "tag": "M1_State",
+      "at": 30,
+      "equals": 2
+    },
+    {
+      "tag": "M1_AlarmWord",
+      "at": 30,
+      "equals": 0
+    }
+  ]
+}

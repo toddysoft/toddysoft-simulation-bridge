@@ -1,0 +1,152 @@
+{
+  "name": "neighbour-lost",
+  "duration": 70,
+  "inputs": [
+    {
+      "at": 0.1,
+      "tag": "Link.SwitchOn",
+      "value": true
+    },
+    {
+      "at": 0.5,
+      "tag": "M1_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M1_StartBtn",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "M2_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M2_StartBtn",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "M3_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M3_StartBtn",
+      "value": false
+    },
+    {
+      "at": 30,
+      "tag": "Link.FreezeM2",
+      "value": true
+    },
+    {
+      "at": 40,
+      "tag": "Link.FreezeM2",
+      "value": false
+    },
+    {
+      "at": 42,
+      "tag": "M1_ResetBtn",
+      "value": true
+    },
+    {
+      "at": 42.3,
+      "tag": "M1_ResetBtn",
+      "value": false
+    },
+    {
+      "at": 42,
+      "tag": "M3_ResetBtn",
+      "value": true
+    },
+    {
+      "at": 42.3,
+      "tag": "M3_ResetBtn",
+      "value": false
+    },
+    {
+      "at": 43,
+      "tag": "M1_StartBtn",
+      "value": true
+    },
+    {
+      "at": 43.3,
+      "tag": "M1_StartBtn",
+      "value": false
+    },
+    {
+      "at": 43,
+      "tag": "M3_StartBtn",
+      "value": true
+    },
+    {
+      "at": 43.3,
+      "tag": "M3_StartBtn",
+      "value": false
+    }
+  ],
+  "checks": [
+    {
+      "tag": "M1_State",
+      "eventually": true,
+      "from": 30,
+      "until": 35,
+      "equals": 9
+    },
+    {
+      "tag": "M3_State",
+      "eventually": true,
+      "from": 30,
+      "until": 35,
+      "equals": 9
+    },
+    {
+      "tag": "M1_AlarmWord",
+      "at": 38,
+      "equals": 4
+    },
+    {
+      "tag": "M3_AlarmWord",
+      "at": 38,
+      "equals": 2
+    },
+    {
+      "tag": "M1_BeltRun",
+      "at": 38,
+      "equals": false
+    },
+    {
+      "tag": "M3_OutfeedRun",
+      "at": 38,
+      "equals": false
+    },
+    {
+      "tag": "M1_State",
+      "at": 55,
+      "notEquals": 9
+    },
+    {
+      "tag": "M3_State",
+      "at": 55,
+      "notEquals": 9
+    },
+    {
+      "tag": "M1_State",
+      "at": 55,
+      "notEquals": 0
+    },
+    {
+      "tag": "M3_State",
+      "at": 55,
+      "notEquals": 0
+    },
+    {
+      "tag": "M2_State",
+      "always": true,
+      "notEquals": 9
+    }
+  ]
+}

@@ -1,0 +1,257 @@
+{
+  "name": "full-lane-backs-up",
+  "duration": 220,
+  "inputs": [
+    {
+      "at": 0.1,
+      "tag": "Link.SwitchOn",
+      "value": true
+    },
+    {
+      "at": 0.5,
+      "tag": "M1_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M1_StartBtn",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "M2_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M2_StartBtn",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "M3_StartBtn",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "M3_StartBtn",
+      "value": false
+    },
+    {
+      "at": 10,
+      "tag": "M3Packing.DownstreamStop",
+      "value": true
+    },
+    {
+      "at": 120,
+      "tag": "M3Packing.DownstreamStop",
+      "value": false
+    }
+  ],
+  "checks": [
+    {
+      "tag": "M3_State",
+      "eventually": true,
+      "from": 30,
+      "until": 120,
+      "equals": 4
+    },
+    {
+      "tag": "M2_State",
+      "eventually": true,
+      "from": 30,
+      "until": 120,
+      "equals": 4
+    },
+    {
+      "tag": "M1_State",
+      "eventually": true,
+      "from": 30,
+      "until": 120,
+      "equals": 4
+    },
+    {
+      "tag": "M3_OutfeedBlock",
+      "at": 60,
+      "equals": true
+    },
+    {
+      "tag": "M2_RejectCount",
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "count": {
+          "zone": {
+            "min": [
+              -13,
+              0,
+              -4
+            ],
+            "max": [
+              11,
+              0.4,
+              9
+            ]
+          }
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "tag": "M1_State",
+      "eventually": true,
+      "from": 125,
+      "until": 220,
+      "equals": 2
+    },
+    {
+      "tag": "M3_ShipCount",
+      "at": 220,
+      "min": 12
+    },
+    {
+      "tag": "M1_State",
+      "always": true,
+      "notEquals": 9
+    },
+    {
+      "tag": "M2_State",
+      "always": true,
+      "notEquals": 9
+    },
+    {
+      "tag": "M3_State",
+      "always": true,
+      "notEquals": 9
+    },
+    {
+      "probe": {
+        "passed": {
+          "color": "green",
+          "zone": {
+            "min": [
+              -0.09999999999999998,
+              0.6,
+              1
+            ],
+            "max": [
+              1.1,
+              1.6,
+              4.6
+            ]
+          }
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "color": "blue",
+          "zone": {
+            "min": [
+              -0.09999999999999998,
+              0.6,
+              1
+            ],
+            "max": [
+              1.1,
+              1.6,
+              4.6
+            ]
+          }
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "color": "red",
+          "zone": {
+            "min": [
+              1.9,
+              0.6,
+              1
+            ],
+            "max": [
+              3.1,
+              1.6,
+              4.6
+            ]
+          }
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "color": "blue",
+          "zone": {
+            "min": [
+              1.9,
+              0.6,
+              1
+            ],
+            "max": [
+              3.1,
+              1.6,
+              4.6
+            ]
+          }
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "color": "red",
+          "zone": {
+            "min": [
+              3.9,
+              0.6,
+              1
+            ],
+            "max": [
+              5.1,
+              1.6,
+              4.6
+            ]
+          }
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "color": "green",
+          "zone": {
+            "min": [
+              3.9,
+              0.6,
+              1
+            ],
+            "max": [
+              5.1,
+              1.6,
+              4.6
+            ]
+          }
+        }
+      },
+      "always": true,
+      "max": 0
+    }
+  ]
+}
