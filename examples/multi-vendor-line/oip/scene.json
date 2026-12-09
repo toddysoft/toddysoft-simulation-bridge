@@ -1,0 +1,1302 @@
+{
+  "version": 4,
+  "parts": [
+    {
+      "id": "bld_1",
+      "name": "Building",
+      "locked": true,
+      "type": "building",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotationY": 0,
+      "params": {
+        "lengthSections": 5,
+        "widthSections": 4,
+        "heightSections": 1,
+        "columnSpacing": 0,
+        "rules": [
+          {
+            "wall": "B",
+            "run": 1,
+            "gap": 1,
+            "count": 2,
+            "start": 1,
+            "doorCount": 1,
+            "trailer": true
+          },
+          {
+            "wall": "B",
+            "run": 1,
+            "gap": 1,
+            "count": 2,
+            "start": 24,
+            "doorCount": 1,
+            "trailer": true
+          },
+          {
+            "wall": "A",
+            "run": 1,
+            "gap": 2,
+            "count": 2,
+            "start": 32,
+            "doorCount": 1,
+            "trailer": true
+          },
+          {
+            "wall": "A",
+            "run": 1,
+            "gap": 2,
+            "count": 2,
+            "start": 28,
+            "doorCount": 1,
+            "trailer": true
+          },
+          {
+            "wall": "dock_door",
+            "run": 1,
+            "gap": 1,
+            "count": 1,
+            "start": 2,
+            "doorCount": 2,
+            "trailer": true
+          }
+        ],
+        "floorVisible": true,
+        "wallsVisible": true,
+        "roofVisible": true,
+        "brightness": 1,
+        "backgroundColor": "#9fb1c4"
+      }
+    },
+    {
+      "id": "pt_1",
+      "name": "M1 Belt",
+      "type": "part",
+      "packageId": "oip.belt-conveyor",
+      "position": [
+        -10,
+        0.8,
+        0
+      ],
+      "rotationY": 0,
+      "params": {
+        "shapePreset": "straight",
+        "segments": [
+          [
+            7,
+            0
+          ]
+        ],
+        "width": 0.8,
+        "height": 0.17,
+        "standHeight": 0.8,
+        "fpmUnits": false,
+        "speedFpm": 394,
+        "speed": 0.5,
+        "accelTime": 0.5,
+        "decelTime": 0.5,
+        "friction": 0.59,
+        "beltColor": "#ffffff",
+        "beltTexture": "standard",
+        "frameRails": true,
+        "leftGuard": true,
+        "rightGuard": true,
+        "guardHeight": 0.15,
+        "guardOpenings": [
+          [
+            4.2,
+            5.4,
+            1
+          ]
+        ],
+        "guardHoles": [],
+        "guardMitres": [],
+        "railCuts": [],
+        "guardExtents": [],
+        "legs": true,
+        "legRests": [],
+        "tailLeg": true,
+        "tailLegOffset": 0.15,
+        "tailLegClearance": 1,
+        "headLeg": true,
+        "headLegOffset": 0.15,
+        "headLegClearance": 1,
+        "middleLegs": true,
+        "legSpacing": 3.05,
+        "exclusionStart": 0,
+        "exclusionEnd": 0,
+        "speedTag": "M1_BeltSpeedCmd",
+        "speedFpmTag": "",
+        "runTag": "M1_BeltRun",
+        "runningTag": "",
+        "speedAt30": 2,
+        "speedAt30Fpm": 394,
+        "velocityTag": "",
+        "inchesPerPulse": 1,
+        "pulseTag": "",
+        "encoderTag": ""
+      }
+    },
+    {
+      "id": "pt_2",
+      "name": "M1 Spawner",
+      "type": "part",
+      "packageId": "oip.box-spawner",
+      "position": [
+        -9.4,
+        1.4,
+        0
+      ],
+      "rotationY": 0,
+      "params": {
+        "boxesPerMinute": 20,
+        "fixedRate": true,
+        "product": "oip.box",
+        "productSettings": "",
+        "boxColor": "#ffffff",
+        "boxColors": "#ff0000,#00ff00,#0000ff",
+        "mixAttribute": "",
+        "mixValues": "",
+        "randomColors": true,
+        "length": 0.6,
+        "width": 0.4,
+        "height": 0.4,
+        "randomSize": true,
+        "mass": 10,
+        "turn": 0,
+        "turnSpread": 0,
+        "disable": false,
+        "release": "interval",
+        "keepSpacing": false,
+        "conveyorId": "",
+        "runTag": "M1_SpawnRun",
+        "countTag": "M1_SpawnCount"
+      }
+    },
+    {
+      "id": "pt_3",
+      "name": "M1 Colour",
+      "type": "part",
+      "packageId": "oip.color-sensor",
+      "position": [
+        -7.5,
+        0.78,
+        -0.457
+      ],
+      "rotationY": 0,
+      "params": {
+        "maxRange": 0.8400000000000001,
+        "showBeam": true,
+        "colors": "#ff0000,#00ff00,#0000ff",
+        "tolerance": 80,
+        "colorTag": "M1_Colour"
+      }
+    },
+    {
+      "id": "pt_4",
+      "name": "M1 Height Eye",
+      "type": "part",
+      "packageId": "oip.diffuse-sensor",
+      "position": [
+        -6.5,
+        0.78,
+        -0.457
+      ],
+      "rotationY": 0,
+      "params": {
+        "maxRange": 0.8400000000000001,
+        "mode": "diffuse",
+        "showBeam": true,
+        "normallyClosed": false,
+        "mark": "",
+        "tag": "M1_InspectEye"
+      }
+    },
+    {
+      "id": "pt_5",
+      "name": "M1 Reject",
+      "type": "part",
+      "packageId": "oip.diverter",
+      "position": [
+        -5.2,
+        0.6000000000000001,
+        -1.5134999999999998
+      ],
+      "rotationY": 3.141592653589793,
+      "params": {
+        "diverted": false,
+        "divertTime": 0.25,
+        "divertDistance": 0.75,
+        "standHeight": 0.9,
+        "tag": "M1_Reject"
+      }
+    },
+    {
+      "id": "pt_6",
+      "name": "M1 Exit Eye",
+      "type": "part",
+      "packageId": "oip.diffuse-sensor",
+      "position": [
+        -3.4000000000000012,
+        0.78,
+        -0.457
+      ],
+      "rotationY": 0,
+      "params": {
+        "maxRange": 0.8400000000000001,
+        "mode": "diffuse",
+        "showBeam": true,
+        "normallyClosed": false,
+        "mark": "",
+        "tag": "M1_ExitEye"
+      }
+    },
+    {
+      "id": "pt_8",
+      "name": "M1 Reject Bin",
+      "type": "part",
+      "packageId": "oip.despawner",
+      "position": [
+        -5.2,
+        0,
+        1.6
+      ],
+      "rotationY": 0,
+      "params": {
+        "length": 1.2,
+        "width": 2,
+        "height": 1,
+        "countOnly": "",
+        "showReadout": false,
+        "countTag": "M1_RejectBinCount",
+        "rateTag": "",
+        "cycleTag": "",
+        "blockTag": ""
+      }
+    },
+    {
+      "id": "pt_9",
+      "name": "M1 Reject Eye",
+      "type": "part",
+      "packageId": "oip.diffuse-sensor",
+      "position": [
+        -4.9,
+        0.78,
+        0.457
+      ],
+      "rotationY": 3.141592653589793,
+      "params": {
+        "maxRange": 0.8400000000000001,
+        "mode": "diffuse",
+        "showBeam": true,
+        "normallyClosed": false,
+        "mark": "",
+        "tag": "M1_RejectEye"
+      }
+    },
+    {
+      "id": "pt_10",
+      "name": "M2 Sorter Belt",
+      "type": "part",
+      "packageId": "oip.belt-conveyor",
+      "position": [
+        -2.83,
+        0.8,
+        0
+      ],
+      "rotationY": 0,
+      "params": {
+        "shapePreset": "straight",
+        "segments": [
+          [
+            9,
+            0
+          ]
+        ],
+        "width": 0.8,
+        "height": 0.17,
+        "standHeight": 0.8,
+        "fpmUnits": false,
+        "speedFpm": 394,
+        "speed": 0.5,
+        "accelTime": 0.5,
+        "decelTime": 0.5,
+        "friction": 0.59,
+        "beltColor": "#ffffff",
+        "beltTexture": "standard",
+        "frameRails": true,
+        "leftGuard": true,
+        "rightGuard": true,
+        "guardHeight": 0.15,
+        "guardOpenings": [
+          [
+            2.68,
+            3.98,
+            1
+          ],
+          [
+            4.68,
+            5.98,
+            1
+          ],
+          [
+            6.68,
+            7.98,
+            1
+          ]
+        ],
+        "guardHoles": [],
+        "guardMitres": [],
+        "railCuts": [],
+        "guardExtents": [],
+        "legs": true,
+        "legRests": [],
+        "tailLeg": true,
+        "tailLegOffset": 0.15,
+        "tailLegClearance": 1,
+        "headLeg": true,
+        "headLegOffset": 0.15,
+        "headLegClearance": 1,
+        "middleLegs": true,
+        "legSpacing": 3.05,
+        "exclusionStart": 0,
+        "exclusionEnd": 0,
+        "speedTag": "M2_BeltSpeedCmd",
+        "speedFpmTag": "",
+        "runTag": "M2_BeltRun",
+        "runningTag": "",
+        "speedAt30": 2,
+        "speedAt30Fpm": 394,
+        "velocityTag": "",
+        "inchesPerPulse": 1,
+        "pulseTag": "",
+        "encoderTag": ""
+      }
+    },
+    {
+      "id": "pt_11",
+      "name": "M2 Entry Eye",
+      "type": "part",
+      "packageId": "oip.diffuse-sensor",
+      "position": [
+        -1.4,
+        0.78,
+        -0.457
+      ],
+      "rotationY": 0,
+      "params": {
+        "maxRange": 0.8400000000000001,
+        "mode": "diffuse",
+        "showBeam": true,
+        "normallyClosed": false,
+        "mark": "",
+        "tag": "M2_EntryEye"
+      }
+    },
+    {
+      "id": "pt_12",
+      "name": "M2 Diverter 1",
+      "type": "part",
+      "packageId": "oip.diverter",
+      "position": [
+        0.5000000000000001,
+        0.6000000000000001,
+        -1.5134999999999998
+      ],
+      "rotationY": 3.141592653589793,
+      "params": {
+        "diverted": false,
+        "divertTime": 0.25,
+        "divertDistance": 0.75,
+        "standHeight": 0.9,
+        "tag": "M2_Divert1"
+      }
+    },
+    {
+      "id": "pt_13",
+      "name": "M2 Divert Eye 1",
+      "type": "part",
+      "packageId": "oip.diffuse-sensor",
+      "position": [
+        0.8000000000000003,
+        0.78,
+        0.457
+      ],
+      "rotationY": 3.141592653589793,
+      "params": {
+        "maxRange": 0.8400000000000001,
+        "mode": "diffuse",
+        "showBeam": true,
+        "normallyClosed": false,
+        "mark": "",
+        "tag": "M2_DivertEye1"
+      }
+    },
+    {
+      "id": "pt_14",
+      "name": "M3 Lane 1",
+      "type": "part",
+      "packageId": "oip.roller-conveyor",
+      "position": [
+        0.5,
+        0.75,
+        2.55
+      ],
+      "rotationY": -1.5707963267948966,
+      "params": {
+        "length": 4,
+        "width": 1.2,
+        "frameHeight": 0.17,
+        "fpmUnits": false,
+        "speedFpm": 197,
+        "speed": 0.4,
+        "accelTime": 0.2,
+        "decelTime": 0.2,
+        "friction": 0.42,
+        "skew": 0,
+        "tiltDeg": 0,
+        "leftGuard": true,
+        "rightGuard": true,
+        "guardHeight": 0.15,
+        "guardOpenings": [],
+        "standHeight": 0.75,
+        "speedTag": "",
+        "speedFpmTag": "",
+        "runTag": "M3_Lane1Run",
+        "runningTag": "",
+        "speedAt30": 1,
+        "speedAt30Fpm": 197,
+        "velocityTag": "",
+        "inchesPerPulse": 1,
+        "pulseTag": "",
+        "encoderTag": ""
+      }
+    },
+    {
+      "id": "pt_15",
+      "name": "M2 Diverter 2",
+      "type": "part",
+      "packageId": "oip.diverter",
+      "position": [
+        2.5,
+        0.6000000000000001,
+        -1.5134999999999998
+      ],
+      "rotationY": 3.141592653589793,
+      "params": {
+        "diverted": false,
+        "divertTime": 0.25,
+        "divertDistance": 0.75,
+        "standHeight": 0.9,
+        "tag": "M2_Divert2"
+      }
+    },
+    {
+      "id": "pt_16",
+      "name": "M2 Divert Eye 2",
+      "type": "part",
+      "packageId": "oip.diffuse-sensor",
+      "position": [
+        2.8,
+        0.78,
+        0.457
+      ],
+      "rotationY": 3.141592653589793,
+      "params": {
+        "maxRange": 0.8400000000000001,
+        "mode": "diffuse",
+        "showBeam": true,
+        "normallyClosed": false,
+        "mark": "",
+        "tag": "M2_DivertEye2"
+      }
+    },
+    {
+      "id": "pt_17",
+      "name": "M3 Lane 2",
+      "type": "part",
+      "packageId": "oip.roller-conveyor",
+      "position": [
+        2.5,
+        0.75,
+        2.55
+      ],
+      "rotationY": -1.5707963267948966,
+      "params": {
+        "length": 4,
+        "width": 1.2,
+        "frameHeight": 0.17,
+        "fpmUnits": false,
+        "speedFpm": 197,
+        "speed": 0.4,
+        "accelTime": 0.2,
+        "decelTime": 0.2,
+        "friction": 0.42,
+        "skew": 0,
+        "tiltDeg": 0,
+        "leftGuard": true,
+        "rightGuard": true,
+        "guardHeight": 0.15,
+        "guardOpenings": [],
+        "standHeight": 0.75,
+        "speedTag": "",
+        "speedFpmTag": "",
+        "runTag": "M3_Lane2Run",
+        "runningTag": "",
+        "speedAt30": 1,
+        "speedAt30Fpm": 197,
+        "velocityTag": "",
+        "inchesPerPulse": 1,
+        "pulseTag": "",
+        "encoderTag": ""
+      }
+    },
+    {
+      "id": "pt_18",
+      "name": "M2 Diverter 3",
+      "type": "part",
+      "packageId": "oip.diverter",
+      "position": [
+        4.5,
+        0.6000000000000001,
+        -1.5134999999999998
+      ],
+      "rotationY": 3.141592653589793,
+      "params": {
+        "diverted": false,
+        "divertTime": 0.25,
+        "divertDistance": 0.75,
+        "standHeight": 0.9,
+        "tag": "M2_Divert3"
+      }
+    },
+    {
+      "id": "pt_19",
+      "name": "M2 Divert Eye 3",
+      "type": "part",
+      "packageId": "oip.diffuse-sensor",
+      "position": [
+        4.800000000000001,
+        0.78,
+        0.457
+      ],
+      "rotationY": 3.141592653589793,
+      "params": {
+        "maxRange": 0.8400000000000001,
+        "mode": "diffuse",
+        "showBeam": true,
+        "normallyClosed": false,
+        "mark": "",
+        "tag": "M2_DivertEye3"
+      }
+    },
+    {
+      "id": "pt_20",
+      "name": "M3 Lane 3",
+      "type": "part",
+      "packageId": "oip.roller-conveyor",
+      "position": [
+        4.5,
+        0.75,
+        2.55
+      ],
+      "rotationY": -1.5707963267948966,
+      "params": {
+        "length": 4,
+        "width": 1.2,
+        "frameHeight": 0.17,
+        "fpmUnits": false,
+        "speedFpm": 197,
+        "speed": 0.4,
+        "accelTime": 0.2,
+        "decelTime": 0.2,
+        "friction": 0.42,
+        "skew": 0,
+        "tiltDeg": 0,
+        "leftGuard": true,
+        "rightGuard": true,
+        "guardHeight": 0.15,
+        "guardOpenings": [],
+        "standHeight": 0.75,
+        "speedTag": "",
+        "speedFpmTag": "",
+        "runTag": "M3_Lane3Run",
+        "runningTag": "",
+        "speedAt30": 1,
+        "speedAt30Fpm": 197,
+        "velocityTag": "",
+        "inchesPerPulse": 1,
+        "pulseTag": "",
+        "encoderTag": ""
+      }
+    },
+    {
+      "id": "pt_21",
+      "name": "M2 Overflow",
+      "type": "part",
+      "packageId": "oip.despawner",
+      "position": [
+        6.6,
+        0,
+        0
+      ],
+      "rotationY": 0,
+      "params": {
+        "length": 1.2,
+        "width": 2,
+        "height": 1,
+        "countOnly": "",
+        "showReadout": false,
+        "countTag": "M2_OverflowCount",
+        "rateTag": "",
+        "cycleTag": "",
+        "blockTag": ""
+      }
+    },
+    {
+      "id": "pt_22",
+      "name": "M3 Stop 1",
+      "type": "part",
+      "packageId": "oip.blade-stop",
+      "position": [
+        0.5000000000000001,
+        0.75,
+        3.9374999999999987
+      ],
+      "rotationY": -1.5707963267948966,
+      "params": {
+        "width": 1.17,
+        "active": false,
+        "raiseHeight": 0.04,
+        "airPressureHeight": 0.07,
+        "tag": "M3_Stop1"
+      }
+    },
+    {
+      "id": "pt_23",
+      "name": "M3 Lane Eye 1",
+      "type": "part",
+      "packageId": "oip.diffuse-sensor",
+      "position": [
+        -0.15700000000000003,
+        0.73,
+        1.2
+      ],
+      "rotationY": 1.5707963267948968,
+      "params": {
+        "maxRange": 1.24,
+        "mode": "diffuse",
+        "showBeam": true,
+        "normallyClosed": false,
+        "mark": "",
+        "tag": "M3_LaneIn1"
+      }
+    },
+    {
+      "id": "pt_24",
+      "name": "M3 Out Eye 1",
+      "type": "part",
+      "packageId": "oip.diffuse-sensor",
+      "position": [
+        -0.15699999999999986,
+        0.73,
+        4.3
+      ],
+      "rotationY": 1.5707963267948968,
+      "params": {
+        "maxRange": 1.24,
+        "mode": "diffuse",
+        "showBeam": true,
+        "normallyClosed": false,
+        "mark": "",
+        "tag": "M3_LaneOut1"
+      }
+    },
+    {
+      "id": "pt_25",
+      "name": "M3 Stop 2",
+      "type": "part",
+      "packageId": "oip.blade-stop",
+      "position": [
+        2.5,
+        0.75,
+        3.9374999999999987
+      ],
+      "rotationY": -1.5707963267948966,
+      "params": {
+        "width": 1.17,
+        "active": false,
+        "raiseHeight": 0.04,
+        "airPressureHeight": 0.07,
+        "tag": "M3_Stop2"
+      }
+    },
+    {
+      "id": "pt_26",
+      "name": "M3 Lane Eye 2",
+      "type": "part",
+      "packageId": "oip.diffuse-sensor",
+      "position": [
+        1.843,
+        0.73,
+        1.2
+      ],
+      "rotationY": 1.5707963267948968,
+      "params": {
+        "maxRange": 1.24,
+        "mode": "diffuse",
+        "showBeam": true,
+        "normallyClosed": false,
+        "mark": "",
+        "tag": "M3_LaneIn2"
+      }
+    },
+    {
+      "id": "pt_27",
+      "name": "M3 Out Eye 2",
+      "type": "part",
+      "packageId": "oip.diffuse-sensor",
+      "position": [
+        1.8430000000000002,
+        0.73,
+        4.3
+      ],
+      "rotationY": 1.5707963267948968,
+      "params": {
+        "maxRange": 1.24,
+        "mode": "diffuse",
+        "showBeam": true,
+        "normallyClosed": false,
+        "mark": "",
+        "tag": "M3_LaneOut2"
+      }
+    },
+    {
+      "id": "pt_28",
+      "name": "M3 Stop 3",
+      "type": "part",
+      "packageId": "oip.blade-stop",
+      "position": [
+        4.5,
+        0.75,
+        3.9374999999999987
+      ],
+      "rotationY": -1.5707963267948966,
+      "params": {
+        "width": 1.17,
+        "active": false,
+        "raiseHeight": 0.04,
+        "airPressureHeight": 0.07,
+        "tag": "M3_Stop3"
+      }
+    },
+    {
+      "id": "pt_29",
+      "name": "M3 Lane Eye 3",
+      "type": "part",
+      "packageId": "oip.diffuse-sensor",
+      "position": [
+        3.843,
+        0.73,
+        1.2
+      ],
+      "rotationY": 1.5707963267948968,
+      "params": {
+        "maxRange": 1.24,
+        "mode": "diffuse",
+        "showBeam": true,
+        "normallyClosed": false,
+        "mark": "",
+        "tag": "M3_LaneIn3"
+      }
+    },
+    {
+      "id": "pt_30",
+      "name": "M3 Out Eye 3",
+      "type": "part",
+      "packageId": "oip.diffuse-sensor",
+      "position": [
+        3.8430000000000004,
+        0.73,
+        4.3
+      ],
+      "rotationY": 1.5707963267948968,
+      "params": {
+        "maxRange": 1.24,
+        "mode": "diffuse",
+        "showBeam": true,
+        "normallyClosed": false,
+        "mark": "",
+        "tag": "M3_LaneOut3"
+      }
+    },
+    {
+      "id": "pt_31",
+      "name": "M3 Outfeed",
+      "type": "part",
+      "packageId": "oip.belt-conveyor",
+      "position": [
+        -0.5,
+        0.55,
+        5.3
+      ],
+      "rotationY": 0,
+      "params": {
+        "shapePreset": "straight",
+        "segments": [
+          [
+            9,
+            0
+          ]
+        ],
+        "width": 1.4,
+        "height": 0.17,
+        "standHeight": 0.55,
+        "fpmUnits": false,
+        "speedFpm": 394,
+        "speed": 0.5,
+        "accelTime": 0.5,
+        "decelTime": 0.5,
+        "friction": 0.59,
+        "beltColor": "#ffffff",
+        "beltTexture": "standard",
+        "frameRails": true,
+        "leftGuard": false,
+        "rightGuard": true,
+        "guardHeight": 0.15,
+        "guardOpenings": [],
+        "guardHoles": [],
+        "guardMitres": [],
+        "railCuts": [],
+        "guardExtents": [],
+        "legs": true,
+        "legRests": [],
+        "tailLeg": true,
+        "tailLegOffset": 0.15,
+        "tailLegClearance": 1,
+        "headLeg": true,
+        "headLegOffset": 0.15,
+        "headLegClearance": 1,
+        "middleLegs": true,
+        "legSpacing": 3.05,
+        "exclusionStart": 0,
+        "exclusionEnd": 0,
+        "speedTag": "M3_OutfeedSpeedCmd",
+        "speedFpmTag": "",
+        "runTag": "M3_OutfeedRun",
+        "runningTag": "",
+        "speedAt30": 2,
+        "speedAt30Fpm": 394,
+        "velocityTag": "",
+        "inchesPerPulse": 1,
+        "pulseTag": "",
+        "encoderTag": ""
+      }
+    },
+    {
+      "id": "pt_32",
+      "name": "M3 Outfeed End Eye",
+      "type": "part",
+      "packageId": "oip.diffuse-sensor",
+      "position": [
+        7.6,
+        0.53,
+        6.0569999999999995
+      ],
+      "rotationY": 3.141592653589793,
+      "params": {
+        "maxRange": 1.44,
+        "mode": "diffuse",
+        "showBeam": true,
+        "normallyClosed": false,
+        "mark": "",
+        "tag": "M3_OutfeedEndEye"
+      }
+    },
+    {
+      "id": "pt_33",
+      "name": "M3 Shipping",
+      "type": "part",
+      "packageId": "oip.despawner",
+      "position": [
+        9.4,
+        0,
+        5.3
+      ],
+      "rotationY": 0,
+      "params": {
+        "length": 2,
+        "width": 2,
+        "height": 1,
+        "countOnly": "",
+        "showReadout": false,
+        "countTag": "M3_ShipCount",
+        "rateTag": "M3_ShipRate",
+        "cycleTag": "M3_ShipCycle",
+        "blockTag": "M3_OutfeedBlock"
+      }
+    },
+    {
+      "id": "pt_34",
+      "name": "M1 Start",
+      "parent": "pt_46",
+      "type": "part",
+      "packageId": "oip.push-button",
+      "position": [
+        -8.6,
+        1.0550000000000002,
+        -2.405
+      ],
+      "rotationY": 3.141592653589793,
+      "params": {
+        "emergencyStop": false,
+        "text": "START",
+        "buttonColor": "#20a040",
+        "momentary": true,
+        "startPressed": false,
+        "startStruck": false,
+        "normallyClosed": false,
+        "lampSource": "press",
+        "tag": "M1_StartBtn",
+        "lampTag": ""
+      }
+    },
+    {
+      "id": "pt_35",
+      "name": "M1 Stop",
+      "parent": "pt_46",
+      "type": "part",
+      "packageId": "oip.push-button",
+      "position": [
+        -8.35,
+        1.0550000000000002,
+        -2.405
+      ],
+      "rotationY": 3.141592653589793,
+      "params": {
+        "emergencyStop": false,
+        "text": "STOP",
+        "buttonColor": "#b3140f",
+        "momentary": true,
+        "startPressed": false,
+        "startStruck": false,
+        "normallyClosed": false,
+        "lampSource": "press",
+        "tag": "M1_StopBtn",
+        "lampTag": ""
+      }
+    },
+    {
+      "id": "pt_36",
+      "name": "M1 Reset",
+      "parent": "pt_46",
+      "type": "part",
+      "packageId": "oip.push-button",
+      "position": [
+        -8.1,
+        1.0550000000000002,
+        -2.405
+      ],
+      "rotationY": 3.141592653589793,
+      "params": {
+        "emergencyStop": false,
+        "text": "RESET",
+        "buttonColor": "#2050d0",
+        "momentary": true,
+        "startPressed": false,
+        "startStruck": false,
+        "normallyClosed": false,
+        "lampSource": "press",
+        "tag": "M1_ResetBtn",
+        "lampTag": ""
+      }
+    },
+    {
+      "id": "pt_37",
+      "name": "M1 Light",
+      "type": "part",
+      "packageId": "oip.stack-light",
+      "position": [
+        -7.699999999999999,
+        0.8,
+        -2.2
+      ],
+      "rotationY": 0,
+      "params": {
+        "segments": 3,
+        "value": 1,
+        "tag": "M1_Light"
+      }
+    },
+    {
+      "id": "pt_38",
+      "name": "M2 Start",
+      "parent": "pt_47",
+      "type": "part",
+      "packageId": "oip.push-button",
+      "position": [
+        -0.5999999999999999,
+        1.0550000000000002,
+        -2.405
+      ],
+      "rotationY": 3.141592653589793,
+      "params": {
+        "emergencyStop": false,
+        "text": "START",
+        "buttonColor": "#20a040",
+        "momentary": true,
+        "startPressed": false,
+        "startStruck": false,
+        "normallyClosed": false,
+        "lampSource": "press",
+        "tag": "M2_StartBtn",
+        "lampTag": ""
+      }
+    },
+    {
+      "id": "pt_39",
+      "name": "M2 Stop",
+      "parent": "pt_47",
+      "type": "part",
+      "packageId": "oip.push-button",
+      "position": [
+        -0.35,
+        1.0550000000000002,
+        -2.405
+      ],
+      "rotationY": 3.141592653589793,
+      "params": {
+        "emergencyStop": false,
+        "text": "STOP",
+        "buttonColor": "#b3140f",
+        "momentary": true,
+        "startPressed": false,
+        "startStruck": false,
+        "normallyClosed": false,
+        "lampSource": "press",
+        "tag": "M2_StopBtn",
+        "lampTag": ""
+      }
+    },
+    {
+      "id": "pt_40",
+      "name": "M2 Reset",
+      "parent": "pt_47",
+      "type": "part",
+      "packageId": "oip.push-button",
+      "position": [
+        -0.09999999999999998,
+        1.0550000000000002,
+        -2.405
+      ],
+      "rotationY": 3.141592653589793,
+      "params": {
+        "emergencyStop": false,
+        "text": "RESET",
+        "buttonColor": "#2050d0",
+        "momentary": true,
+        "startPressed": false,
+        "startStruck": false,
+        "normallyClosed": false,
+        "lampSource": "press",
+        "tag": "M2_ResetBtn",
+        "lampTag": ""
+      }
+    },
+    {
+      "id": "pt_41",
+      "name": "M2 Light",
+      "type": "part",
+      "packageId": "oip.stack-light",
+      "position": [
+        0.30000000000000004,
+        0.8,
+        -2.2
+      ],
+      "rotationY": 0,
+      "params": {
+        "segments": 3,
+        "value": 1,
+        "tag": "M2_Light"
+      }
+    },
+    {
+      "id": "pt_42",
+      "name": "M3 Start",
+      "parent": "pt_48",
+      "type": "part",
+      "packageId": "oip.push-button",
+      "position": [
+        8,
+        1.0550000000000002,
+        6.995
+      ],
+      "rotationY": 3.141592653589793,
+      "params": {
+        "emergencyStop": false,
+        "text": "START",
+        "buttonColor": "#20a040",
+        "momentary": true,
+        "startPressed": false,
+        "startStruck": false,
+        "normallyClosed": false,
+        "lampSource": "press",
+        "tag": "M3_StartBtn",
+        "lampTag": ""
+      }
+    },
+    {
+      "id": "pt_43",
+      "name": "M3 Stop",
+      "parent": "pt_48",
+      "type": "part",
+      "packageId": "oip.push-button",
+      "position": [
+        8.25,
+        1.0550000000000002,
+        6.995
+      ],
+      "rotationY": 3.141592653589793,
+      "params": {
+        "emergencyStop": false,
+        "text": "STOP",
+        "buttonColor": "#b3140f",
+        "momentary": true,
+        "startPressed": false,
+        "startStruck": false,
+        "normallyClosed": false,
+        "lampSource": "press",
+        "tag": "M3_StopBtn",
+        "lampTag": ""
+      }
+    },
+    {
+      "id": "pt_44",
+      "name": "M3 Reset",
+      "parent": "pt_48",
+      "type": "part",
+      "packageId": "oip.push-button",
+      "position": [
+        8.5,
+        1.0550000000000002,
+        6.995
+      ],
+      "rotationY": 3.141592653589793,
+      "params": {
+        "emergencyStop": false,
+        "text": "RESET",
+        "buttonColor": "#2050d0",
+        "momentary": true,
+        "startPressed": false,
+        "startStruck": false,
+        "normallyClosed": false,
+        "lampSource": "press",
+        "tag": "M3_ResetBtn",
+        "lampTag": ""
+      }
+    },
+    {
+      "id": "pt_45",
+      "name": "M3 Light",
+      "type": "part",
+      "packageId": "oip.stack-light",
+      "position": [
+        8.9,
+        0.8,
+        7.2
+      ],
+      "rotationY": 0,
+      "params": {
+        "segments": 3,
+        "value": 1,
+        "tag": "M3_Light"
+      }
+    },
+    {
+      "id": "pt_46",
+      "name": "M1 Control Station",
+      "type": "part",
+      "packageId": "oip.shape",
+      "position": [
+        -8.35,
+        0,
+        -2.2
+      ],
+      "rotationY": 0,
+      "params": {
+        "shape": "box",
+        "length": 0.9,
+        "width": 0.35,
+        "height": 1.1,
+        "sides": 20,
+        "color": "#c8ccd2",
+        "solid": true
+      }
+    },
+    {
+      "id": "pt_47",
+      "name": "M2 Control Station",
+      "type": "part",
+      "packageId": "oip.shape",
+      "position": [
+        -0.35,
+        0,
+        -2.2
+      ],
+      "rotationY": 0,
+      "params": {
+        "shape": "box",
+        "length": 0.9,
+        "width": 0.35,
+        "height": 1.1,
+        "sides": 20,
+        "color": "#c8ccd2",
+        "solid": true
+      }
+    },
+    {
+      "id": "pt_48",
+      "name": "M3 Control Station",
+      "type": "part",
+      "packageId": "oip.shape",
+      "position": [
+        8.25,
+        0,
+        7.2
+      ],
+      "rotationY": 0,
+      "params": {
+        "shape": "box",
+        "length": 0.9,
+        "width": 0.35,
+        "height": 1.1,
+        "sides": 20,
+        "color": "#c8ccd2",
+        "solid": true
+      }
+    },
+    {
+      "id": "pt_49",
+      "name": "M1 Height Gate",
+      "type": "part",
+      "packageId": "oip.light-curtain",
+      "position": [
+        -6.5,
+        0,
+        0
+      ],
+      "rotationY": 1.5707963267948966,
+      "params": {
+        "width": 1.3,
+        "fieldBottom": 1.25,
+        "fieldHeight": 0.3,
+        "showBeam": true,
+        "tag": "M1_HeightOk",
+        "mutingLampTag": ""
+      }
+    }
+  ]
+}

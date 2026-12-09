@@ -1,0 +1,104 @@
+signal,machine,kind,type,oip_tag,s7_symbol,ads_symbol,umas_symbol,from,description
+BeltRun,M1,actuator,BOOL,M1_BeltRun,"""SimIO"".BeltRun",,,,belt runs
+BeltSpeedCmd,M1,actuator,REAL,M1_BeltSpeedCmd,"""SimIO"".BeltSpeedCmd",,,,"belt speed set-point, m/s"
+SpawnRun,M1,actuator,BOOL,M1_SpawnRun,"""SimIO"".SpawnRun",,,,box feed runs
+SpawnCount,M1,sensor,DINT,M1_SpawnCount,"""SimIO"".SpawnCount",,,,boxes fed so far
+Colour,M1,sensor,INT,M1_Colour,"""SimIO"".Colour",,,,"colour sensor: 0 none, 1 red, 2 green, 3 blue"
+HeightOk,M1,sensor,BOOL,M1_HeightOk,"""SimIO"".HeightOk",,,,height gate clear: nothing taller than 0.45 m in it
+InspectEye,M1,sensor,BOOL,M1_InspectEye,"""SimIO"".InspectEye",,,,box in the height gate
+Reject,M1,actuator,BOOL,M1_Reject,"""SimIO"".Reject",,,,reject diverter out
+RejectEye,M1,sensor,BOOL,M1_RejectEye,"""SimIO"".RejectEye",,,,box in front of the reject diverter
+RejectBinCount,M1,sensor,INT,M1_RejectBinCount,"""SimIO"".RejectBinCount",,,,boxes in the reject bin
+ExitEye,M1,sensor,BOOL,M1_ExitEye,"""SimIO"".ExitEye",,,,box at the hand-over end
+StartBtn,M1,sensor,BOOL,M1_StartBtn,"""SimIO"".StartBtn",,,,Start button
+StopBtn,M1,sensor,BOOL,M1_StopBtn,"""SimIO"".StopBtn",,,,Stop button
+ResetBtn,M1,sensor,BOOL,M1_ResetBtn,"""SimIO"".ResetBtn",,,,Reset button
+Light,M1,actuator,INT,M1_Light,"""SimIO"".Light",,,,"stack light: 1 green, 2 amber, 4 red"
+BeltRun,M2,actuator,BOOL,M2_BeltRun,,GVL_Sim.BeltRun,,,sorter belt runs
+BeltSpeedCmd,M2,actuator,REAL,M2_BeltSpeedCmd,,GVL_Sim.BeltSpeedCmd,,,"sorter belt speed set-point, m/s"
+EntryEye,M2,sensor,BOOL,M2_EntryEye,,GVL_Sim.EntryEye,,,box entering the sorter
+Divert1,M2,actuator,BOOL,M2_Divert1,,GVL_Sim.Divert1,,,diverter into lane 1 out
+Divert2,M2,actuator,BOOL,M2_Divert2,,GVL_Sim.Divert2,,,diverter into lane 2 out
+Divert3,M2,actuator,BOOL,M2_Divert3,,GVL_Sim.Divert3,,,diverter into lane 3 out
+DivertEye1,M2,sensor,BOOL,M2_DivertEye1,,GVL_Sim.DivertEye1,,,box in front of diverter 1
+DivertEye2,M2,sensor,BOOL,M2_DivertEye2,,GVL_Sim.DivertEye2,,,box in front of diverter 2
+DivertEye3,M2,sensor,BOOL,M2_DivertEye3,,GVL_Sim.DivertEye3,,,box in front of diverter 3
+OverflowCount,M2,sensor,INT,M2_OverflowCount,,GVL_Sim.OverflowCount,,,boxes run off the sorter's end (unknown colour)
+StartBtn,M2,sensor,BOOL,M2_StartBtn,,GVL_Sim.StartBtn,,,Start button
+StopBtn,M2,sensor,BOOL,M2_StopBtn,,GVL_Sim.StopBtn,,,Stop button
+ResetBtn,M2,sensor,BOOL,M2_ResetBtn,,GVL_Sim.ResetBtn,,,Reset button
+Light,M2,actuator,INT,M2_Light,,GVL_Sim.Light,,,"stack light: 1 green, 2 amber, 4 red"
+Lane1Run,M3,actuator,BOOL,M3_Lane1Run,,,Sim_Lane1Run,,lane 1 rollers run
+Lane2Run,M3,actuator,BOOL,M3_Lane2Run,,,Sim_Lane2Run,,lane 2 rollers run
+Lane3Run,M3,actuator,BOOL,M3_Lane3Run,,,Sim_Lane3Run,,lane 3 rollers run
+Stop1,M3,actuator,BOOL,M3_Stop1,,,Sim_Stop1,,lane 1 blade stop raised
+Stop2,M3,actuator,BOOL,M3_Stop2,,,Sim_Stop2,,lane 2 blade stop raised
+Stop3,M3,actuator,BOOL,M3_Stop3,,,Sim_Stop3,,lane 3 blade stop raised
+LaneIn1,M3,sensor,BOOL,M3_LaneIn1,,,Sim_LaneIn1,,box entering lane 1
+LaneIn2,M3,sensor,BOOL,M3_LaneIn2,,,Sim_LaneIn2,,box entering lane 2
+LaneIn3,M3,sensor,BOOL,M3_LaneIn3,,,Sim_LaneIn3,,box entering lane 3
+LaneOut1,M3,sensor,BOOL,M3_LaneOut1,,,Sim_LaneOut1,,box leaving lane 1 past its stop
+LaneOut2,M3,sensor,BOOL,M3_LaneOut2,,,Sim_LaneOut2,,box leaving lane 2 past its stop
+LaneOut3,M3,sensor,BOOL,M3_LaneOut3,,,Sim_LaneOut3,,box leaving lane 3 past its stop
+OutfeedRun,M3,actuator,BOOL,M3_OutfeedRun,,,Sim_OutfeedRun,,outfeed belt runs
+OutfeedSpeedCmd,M3,actuator,REAL,M3_OutfeedSpeedCmd,,,Sim_OutfeedSpeedCmd,,"outfeed belt speed set-point, m/s"
+OutfeedEndEye,M3,sensor,BOOL,M3_OutfeedEndEye,,,Sim_OutfeedEndEye,,box at the outfeed's end
+ShipCount,M3,sensor,INT,M3_ShipCount,,,Sim_ShipCount,,boxes shipped
+ShipRate,M3,sensor,REAL,M3_ShipRate,,,Sim_ShipRate,,boxes shipped per minute
+ShipCycle,M3,sensor,REAL,M3_ShipCycle,,,Sim_ShipCycle,,"average box lead time, s"
+OutfeedBlock,M3,actuator,BOOL,M3_OutfeedBlock,,,Sim_OutfeedBlock,,downstream refuses boxes (shipping blocked)
+StartBtn,M3,sensor,BOOL,M3_StartBtn,,,Sim_StartBtn,,Start button
+StopBtn,M3,sensor,BOOL,M3_StopBtn,,,Sim_StopBtn,,Stop button
+ResetBtn,M3,sensor,BOOL,M3_ResetBtn,,,Sim_ResetBtn,,Reset button
+Light,M3,actuator,INT,M3_Light,,,Sim_Light,,"stack light: 1 green, 2 amber, 4 red"
+PartSeq,M1,handover,INT,,"""Line"".PartSeq",,,,"counts up per good box handed to M2 (1..32767, wraps to 1)"
+M1_PartSeq,M2,handover,INT,,,GVL_Line.M1_PartSeq,,M1,"from M1: counts up per good box handed to M2 (1..32767, wraps to 1)"
+PartColour,M1,handover,INT,,"""Line"".PartColour",,,,"colour of the box with that PartSeq (1 red, 2 green, 3 blue)"
+M1_PartColour,M2,handover,INT,,,GVL_Line.M1_PartColour,,M1,"from M1: colour of the box with that PartSeq (1 red, 2 green, 3 blue)"
+Heartbeat,M1,handover,INT,,"""Line"".Heartbeat",,,,counts up every second
+M1_Heartbeat,M2,handover,INT,,,GVL_Line.M1_Heartbeat,,M1,from M1: counts up every second
+ReadyToReceive,M2,handover,BOOL,,,GVL_Line.ReadyToReceive,,,M2 can take the next box
+M2_ReadyToReceive,M1,handover,BOOL,,"""Line"".M2_ReadyToReceive",,,M2,from M2: M2 can take the next box
+Heartbeat,M2,handover,INT,,,GVL_Line.Heartbeat,,,counts up every second
+M2_Heartbeat,M1,handover,INT,,"""Line"".M2_Heartbeat",,,M2,from M2: counts up every second
+M2_Heartbeat,M3,handover,INT,,,,Line_M2_Heartbeat,M2,from M2: counts up every second
+LaneReady1,M3,handover,BOOL,,,,Line_LaneReady1,,lane 1 can take another box
+M3_LaneReady1,M2,handover,BOOL,,,GVL_Line.M3_LaneReady1,,M3,from M3: lane 1 can take another box
+LaneReady2,M3,handover,BOOL,,,,Line_LaneReady2,,lane 2 can take another box
+M3_LaneReady2,M2,handover,BOOL,,,GVL_Line.M3_LaneReady2,,M3,from M3: lane 2 can take another box
+LaneReady3,M3,handover,BOOL,,,,Line_LaneReady3,,lane 3 can take another box
+M3_LaneReady3,M2,handover,BOOL,,,GVL_Line.M3_LaneReady3,,M3,from M3: lane 3 can take another box
+Heartbeat,M3,handover,INT,,,,Line_Heartbeat,,counts up every second
+M3_Heartbeat,M2,handover,INT,,,GVL_Line.M3_Heartbeat,,M3,from M3: counts up every second
+LineOn,M1,line,BOOL,,"""Line"".LineOn",,,KNX,line switched on (office KNX switch)
+State,M1,data,INT,,"""Line"".State",,,,"0 stopped, 1 idle, 2 running, 3 starved, 4 blocked, 9 faulted"
+GoodCount,M1,data,DINT,,"""Line"".GoodCount",,,,"good boxes passed on (M1), sorted (M2), shipped (M3)"
+RejectCount,M1,data,DINT,,"""Line"".RejectCount",,,,"boxes rejected (M1), run off unsorted (M2); 0 on M3"
+CycleTimeMs,M1,data,DINT,,"""Line"".CycleTimeMs",,,,ms between the last two good boxes
+BeltSpeed,M1,data,REAL,,"""Line"".BeltSpeed",,,,"commanded speed of the main belt, m/s"
+AlarmWord,M1,data,INT,,"""Line"".AlarmWord",,,,"bit 0 jam, 1 upstream heartbeat lost, 2 downstream heartbeat lost, 3 unannounced box (M2)"
+RunSeconds,M1,data,DINT,,"""Line"".RunSeconds",,,,seconds in RUNNING since start-up
+LastColour,M1,data,INT,,"""Line"".LastColour",,,,colour of the last inspected box (0 none)
+LineOn,M2,line,BOOL,,,GVL_Line.LineOn,,KNX,line switched on (office KNX switch)
+State,M2,data,INT,,,GVL_Line.State,,,"0 stopped, 1 idle, 2 running, 3 starved, 4 blocked, 9 faulted"
+GoodCount,M2,data,DINT,,,GVL_Line.GoodCount,,,"good boxes passed on (M1), sorted (M2), shipped (M3)"
+RejectCount,M2,data,DINT,,,GVL_Line.RejectCount,,,"boxes rejected (M1), run off unsorted (M2); 0 on M3"
+CycleTimeMs,M2,data,DINT,,,GVL_Line.CycleTimeMs,,,ms between the last two good boxes
+BeltSpeed,M2,data,REAL,,,GVL_Line.BeltSpeed,,,"commanded speed of the main belt, m/s"
+AlarmWord,M2,data,INT,,,GVL_Line.AlarmWord,,,"bit 0 jam, 1 upstream heartbeat lost, 2 downstream heartbeat lost, 3 unannounced box (M2)"
+RunSeconds,M2,data,DINT,,,GVL_Line.RunSeconds,,,seconds in RUNNING since start-up
+Lane1Count,M2,data,DINT,,,GVL_Line.Lane1Count,,,boxes sorted into lane 1
+Lane2Count,M2,data,DINT,,,GVL_Line.Lane2Count,,,boxes sorted into lane 2
+Lane3Count,M2,data,DINT,,,GVL_Line.Lane3Count,,,boxes sorted into lane 3
+LineOn,M3,line,BOOL,,,,Line_LineOn,KNX,line switched on (office KNX switch)
+State,M3,data,INT,,,,Line_State,,"0 stopped, 1 idle, 2 running, 3 starved, 4 blocked, 9 faulted"
+GoodCount,M3,data,DINT,,,,Line_GoodCount,,"good boxes passed on (M1), sorted (M2), shipped (M3)"
+RejectCount,M3,data,DINT,,,,Line_RejectCount,,"boxes rejected (M1), run off unsorted (M2); 0 on M3"
+CycleTimeMs,M3,data,DINT,,,,Line_CycleTimeMs,,ms between the last two good boxes
+BeltSpeed,M3,data,REAL,,,,Line_BeltSpeed,,"commanded speed of the main belt, m/s"
+AlarmWord,M3,data,INT,,,,Line_AlarmWord,,"bit 0 jam, 1 upstream heartbeat lost, 2 downstream heartbeat lost, 3 unannounced box (M2)"
+RunSeconds,M3,data,DINT,,,,Line_RunSeconds,,seconds in RUNNING since start-up
+Lane1Fill,M3,data,INT,,,,Line_Lane1Fill,,boxes held in lane 1
+Lane2Fill,M3,data,INT,,,,Line_Lane2Fill,,boxes held in lane 2
+Lane3Fill,M3,data,INT,,,,Line_Lane3Fill,,boxes held in lane 3
+BatchesShipped,M3,data,DINT,,,,Line_BatchesShipped,,batches of 4 released

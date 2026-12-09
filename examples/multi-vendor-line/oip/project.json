@@ -1,0 +1,29 @@
+{
+  "version": 7,
+  "name": "multi-vendor-line",
+  "packages": [
+    "parts/oip.belt-conveyor",
+    "parts/oip.box-spawner",
+    "parts/oip.box",
+    "parts/oip.color-sensor",
+    "parts/oip.diffuse-sensor",
+    "parts/oip.diverter",
+    "parts/oip.laser-sensor",
+    "parts/oip.despawner",
+    "parts/oip.roller-conveyor",
+    "parts/oip.blade-stop",
+    "parts/oip.push-button",
+    "parts/oip.stack-light",
+    "parts/oip.shape",
+    "parts/oip.light-curtain"
+  ],
+  "scene": "scene.json",
+  "program": [
+    "plc/var_global.st",
+    "plc/M1Inspection.st",
+    "plc/M2Sorter.st",
+    "plc/M3Packing.st",
+    "plc/Link.st"
+  ],
+  "stScanMs": 10
+}
