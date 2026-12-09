@@ -16,9 +16,11 @@
 # ToddySoft Simulation Bridge
 
 Drives one simulation scene, from [Factory I/O](https://factoryio.com) or from the
-[Open Industry Project](https://www.openindustryproject.org/) (OIP), from several PLCs at once. Both
-simulators talk to one PLC at a time; the bridge is that PLC for the simulator and fans the scene out
-to as many real PLCs as you need. It connects to the scene and to every PLC through the
+[Open Industry Project](https://www.openindustryproject.org/) (OIP), from several PLCs at once.
+Factory I/O talks to one PLC at a time; the bridge is that PLC for the simulator and fans the scene
+out to as many real PLCs as you need. OIP can connect several PLCs itself; there the bridge stands in
+for one of OIP's controllers (see [Several PLCs on one OIP scene](#several-plcs-on-one-oip-scene)).
+It connects to the scene and to every PLC through the
 [Apache PLC4X](https://plc4x.apache.org) 1.0.0 API, and
 copies values along mappings you draw in a browser: a line from a tag on one side to a tag on the
 other. Sensors of the scene go to PLC inputs, PLC outputs go to the scene's actuators, and a PLC
@@ -113,8 +115,9 @@ server that a PLC polls. The bridge is that PLC, so OIP needs no changes:
 1. **In OIP:** wire the scene's sensors and actuators, then **Simulation > Assign I/O Addresses**:
    every wired tag gets an address (`%IX0.0` for bit sensors, `%QX0.0` for bit actuators, `%IW0` for
    word sensors, double words from `%ID50`/`%QD50`). Then **File > Export I/O List (.csv)**.
-2. **In OIP:** **Simulation > External PLC…** → **The PLC polls the simulator**, port 5020 (tick
-   **Reachable from the network** if the bridge runs on another machine), and press Play.
+2. **In OIP:** **Simulation > Controller Properties…** → **Runs on: An external PLC**, connecting with
+   **The PLC polls the simulator**, port 5020 (tick **Reachable from the network** if the bridge runs
+   on another machine), and press Play.
 3. **In the bridge:** choose **Open Industry Project** as the simulator, add the scene connection
    (**+ Connection**, role scene, host and port), and **Import I/O list…** with the exported file:
    give its path on the bridge's machine (remembered for **Re-import** and watched for changes) or
@@ -128,6 +131,21 @@ them as seen. A removed tag stays with its mappings until you delete it or a lat
 
 The bridge polls OIP every 5 ms by default (2–100 ms), faster than OIP's own external-PLC path (20 ms);
 the panel shows the poll interval it actually reaches and how often OIP's values change.
+
+### Several PLCs on one OIP scene
+
+OIP itself can run a scene with several controllers. A part's tag names its controller
+(`Cell2::%IX0.0`; a tag without a name belongs to the default controller), and each controller runs
+in the simulator or on an external PLC. An external one either serves its points on a Modbus port of
+its own (the default controller on 5020, the next on 5021, ...) or connects to its PLC itself, over
+Modbus TCP, S7 PUT/GET, ADS, EtherNet/IP, OPC UA or SLMP.
+
+The bridge connects to one of these: the default controller, whose points **Export I/O List**
+writes (the export leaves out the tags of other controllers). Behind it, the bridge can still spread
+that controller's points over several PLCs. Other controllers of the same scene connect to their PLCs
+through OIP directly. Use the bridge for a controller when you need what OIP's own links do not
+offer: scaling and expressions on the way, a driver OIP does not have (for example symbolic access to
+optimized S7 data blocks with ToddySoft Connect), or one value going to several PLCs.
 
 **Where simulated sensors go in a real PLC:** a value written into the PLC's input image (`%I`) is
 overwritten every cycle by the input cards at those addresses. Use input addresses no module occupies,
@@ -286,7 +304,7 @@ of drivers like `simulated`) is set to errors only, because it warns on every ov
   and the affected lines show `failing` until it is back. With it on, only a stale PLC's scene
   actuators are switched off; nothing else is ever written in a PLC's place.
 - OIP: only what its Modbus server carries (bits, 16- and 32-bit values); the tags come from its
-  exported I/O list, not from the running simulation.
+  exported I/O list, not from the running simulation. One OIP controller per bridge: the default one.
 - Only what the PLC4X drivers offer: no arrays or structures on the scene side.
 - Live values in the UI are refreshed four times a second. Latency is measured per line (last
   transfer time), not graphed.

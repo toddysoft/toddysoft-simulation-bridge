@@ -99,7 +99,8 @@ public final class OipSimulator implements Simulator {
 
     @Override
     public String connectionHint() {
-        return "Is OIP's desktop app running with Simulation > External PLC… → \"The PLC polls the simulator\" on "
-            + "this port? Access from another machine needs \"Reachable from the network\".";
+        return "Is OIP's desktop app playing, with Simulation > Controller Properties… → \"An external PLC\", "
+            + "\"The PLC polls the simulator\" on this port? Access from another machine needs \"Reachable from the "
+            + "network\".";
     }
 }
