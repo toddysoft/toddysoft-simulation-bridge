@@ -42,13 +42,29 @@ once, before the bridge connects; the exact steps are in ToddySoft Connect's ADS
   IPC's user name and password, used once and not stored), or with TwinCAT's own route dialog with TLS. Without the
   route the connection fails with "unknown certificate" or "setup required".
 
-The first real run records these steps in `specs/005-multi-vendor-line/notes.md`.
+**Or with a pre-shared key (TLS-PSK)** instead of a certificate: the IPC's `StaticRoutes.xml` gets a
+`<Server><Tls><Psk>` entry with an identity and a password (TwinCAT then needs RUN > CONFIG > RUN), and the profile
+carries the identity and the key TwinCAT derives from them, SHA-256 of identity and password written together
+(`echo -n "<identity><password>" | shasum -a 256`):
+
+```
+m2-twincat.auth = pre-shared-key
+m2-twincat.psk-identity = <identity>
+m2-twincat.psk-key = <the 64 hex digits>
+```
+
+A PSK route has no setup function; create it on the IPC. If the bridge's machine also has a plain ADS route to the
+IPC, give the secure connection its own source address with `tls-psk.local-address=<address>`: a Secure ADS session
+from the plain route's address takes over that route on the IPC.
 
 ## The connection in the bridge
 
 ```
 ads:tls://<ipc-host>?auth-ref=m2-twincat&target-ams-net-id=<AMS Net ID>&target-ams-port=851
+ads:tls-psk://<ipc-host>:8016?auth-ref=m2-twincat&target-ams-port=851        (with a pre-shared key)
 ```
+
+Over TLS-PSK the connection to the CX9240 worked without `target-ams-net-id`; add it if yours does not connect.
 
 The AMS Net ID is on the IPC under **SYSTEM > General > AMS Net Id** in XAE (or the TwinCAT router's tray menu). Tags
 are the qualified names: `GVL_Sim.BeltRun`, `GVL_Line.M1_PartSeq`. The configuration template
