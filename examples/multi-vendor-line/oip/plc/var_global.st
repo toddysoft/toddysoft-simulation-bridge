@@ -3,10 +3,8 @@
 VAR_GLOBAL
   (* scene: sensors and actuators of all three machines *)
   (* hand-over: each machine's own values (_out_) and what Link delivered to its neighbours (_in_) *)
-  M1_out_PartSeq : INT;
-  M2_in_M1_PartSeq : INT;
-  M1_out_PartColour : INT;
-  M2_in_M1_PartColour : INT;
+  M1_out_PartToken : INT;
+  M2_in_M1_PartToken : INT;
   M1_out_Heartbeat : INT;
   M2_in_M1_Heartbeat : INT;
   M2_out_ReadyToReceive : BOOL;

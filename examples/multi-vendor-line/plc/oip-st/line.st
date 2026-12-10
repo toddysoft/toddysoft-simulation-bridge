@@ -3,10 +3,8 @@
 VAR_GLOBAL
   (* scene: sensors and actuators of all three machines *)
   (* hand-over: each machine's own values (_out_) and what Link delivered to its neighbours (_in_) *)
-  M1_out_PartSeq : INT;
-  M2_in_M1_PartSeq : INT;
-  M1_out_PartColour : INT;
-  M2_in_M1_PartColour : INT;
+  M1_out_PartToken : INT;
+  M2_in_M1_PartToken : INT;
   M1_out_Heartbeat : INT;
   M2_in_M1_Heartbeat : INT;
   M2_out_ReadyToReceive : BOOL;
@@ -130,7 +128,6 @@ VAR
   InspectIn : R_TRIG;
   InspectOut : F_TRIG;
   RejectIn : R_TRIG;
-  ExitIn : R_TRIG;
   ExitOut : F_TRIG;
   InspectF : TOF;                  (* eyes are debounced: a box must be gone 200 ms before the next one counts *)
   RejectF : TOF;
@@ -158,6 +155,7 @@ VAR
   QColour : ARRAY[1..8] OF INT;    (* boxes between the height gate and the reject diverter, oldest first; 0 = reject *)
   QCount : INT;
   XColour : ARRAY[1..8] OF INT;    (* good boxes between the reject diverter and the hand-over point *)
+  Seq : INT;                       (* sequence number of the last box handed to M2, 1..8191 *)
   XCount : INT;
   c : INT;
   i : INT;
@@ -180,7 +178,6 @@ END_VAR
   InspectIn(CLK := InspectF.Q);
   InspectOut(CLK := InspectF.Q);
   RejectIn(CLK := RejectF.Q);
-  ExitIn(CLK := ExitF.Q);
   ExitOut(CLK := ExitF.Q);
   Clock(IN := NOT Clock.Q, PT := T#1h);   (* restarting it each tick would lose a scan per tick: here one per hour *)
   ClockNow := TIME_TO_DINT(Clock.ET) / 100;
@@ -258,13 +255,11 @@ END_VAR
       XColour[XCount] := c;
     END_IF;
   END_IF;
-  IF ExitIn.Q AND XCount > 0 THEN
-    M1_out_PartColour := XColour[1];   (* the colour is out before the sequence number moves *)
-  END_IF;
   IF ExitOut.Q AND XCount > 0 THEN
+    IF Seq >= 8191 THEN Seq := 1; ELSE Seq := Seq + 1; END_IF;
+    M1_out_PartToken := Seq * 4 + XColour[1];   (* sequence number and colour in one value: they cannot arrive apart *)
     FOR i := 1 TO XCount - 1 DO XColour[i] := XColour[i + 1]; END_FOR;
     XCount := XCount - 1;
-    IF M1_out_PartSeq >= 32767 THEN M1_out_PartSeq := 1; ELSE M1_out_PartSeq := M1_out_PartSeq + 1; END_IF;
     M1_GoodCount := M1_GoodCount + 1;
     M1_CycleTimeMs := (Ticks - LastGoodTicks) * 100;
     LastGoodTicks := Ticks;
@@ -331,7 +326,7 @@ VAR
   LastHbDown : INT;
   JamEntry : TON;
   JamDiv : TON;
-  LastSeq : INT;
+  LastToken : INT;                 (* the last token M1 sent *)
   LastOverflow : INT;
   Announced : ARRAY[1..8] OF INT;  (* colours M1 announced, of boxes not yet at the entry eye *)
   ACount : INT;
@@ -350,7 +345,7 @@ END_VAR
   (* 1 inputs *)
   IF NOT Init THEN
     FOR j := 1 TO 8 DO Announced[j] := 0; BColour[j] := 0; BZone[j] := 0; END_FOR;
-    LastSeq := M2_in_M1_PartSeq;
+    LastToken := M2_in_M1_PartToken;
     LastOverflow := M2_OverflowCount;
     LastHbUp := M2_in_M1_Heartbeat;
     LastHbDown := M2_in_M3_Heartbeat;
@@ -408,11 +403,11 @@ END_VAR
   Run := Started;
 
   (* tracking *)
-  IF M2_in_M1_PartSeq <> LastSeq THEN
-    LastSeq := M2_in_M1_PartSeq;
+  IF M2_in_M1_PartToken <> LastToken THEN
+    LastToken := M2_in_M1_PartToken;
     IF ACount < 8 THEN
       ACount := ACount + 1;
-      Announced[ACount] := M2_in_M1_PartColour;
+      Announced[ACount] := M2_in_M1_PartToken MOD 4;   (* the token is sequence number * 4 + colour *)
     END_IF;
   END_IF;
   IF EntryIn.Q THEN
@@ -704,8 +699,7 @@ END_VAR
   IF Sample.Q THEN
     Sample(IN := FALSE, PT := Delay);
     LineOn := SwitchOn;
-    M2_in_M1_PartSeq := M1_out_PartSeq;
-    M2_in_M1_PartColour := M1_out_PartColour;
+    M2_in_M1_PartToken := M1_out_PartToken;
     M2_in_M1_Heartbeat := M1_out_Heartbeat;
     M1_in_M2_ReadyToReceive := M2_out_ReadyToReceive;
     IF NOT FreezeM2 THEN

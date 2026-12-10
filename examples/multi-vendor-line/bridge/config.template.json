@@ -1082,26 +1082,14 @@
       "enabled": true
     },
     {
-      "id": "m2.m1_partseq",
+      "id": "m2.m1_parttoken",
       "source": {
         "connectionId": "m1-s7",
-        "address": "\"Line\".PartSeq"
+        "address": "\"Line\".PartToken"
       },
       "target": {
         "connectionId": "m2-twincat",
-        "address": "GVL_Line.M1_PartSeq"
-      },
-      "enabled": true
-    },
-    {
-      "id": "m2.m1_partcolour",
-      "source": {
-        "connectionId": "m1-s7",
-        "address": "\"Line\".PartColour"
-      },
-      "target": {
-        "connectionId": "m2-twincat",
-        "address": "GVL_Line.M1_PartColour"
+        "address": "GVL_Line.M1_PartToken"
       },
       "enabled": true
     },

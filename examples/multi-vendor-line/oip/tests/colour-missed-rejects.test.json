@@ -48,7 +48,7 @@
   ],
   "checks": [
     {
-      "tag": "M1_out_PartSeq",
+      "tag": "M1_out_PartToken",
       "always": true,
       "max": 0
     },

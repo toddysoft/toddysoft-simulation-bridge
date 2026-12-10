@@ -20,7 +20,6 @@ VAR
   InspectIn : R_TRIG;
   InspectOut : F_TRIG;
   RejectIn : R_TRIG;
-  ExitIn : R_TRIG;
   ExitOut : F_TRIG;
   InspectF : TOF;                  (* eyes are debounced: a box must be gone 200 ms before the next one counts *)
   RejectF : TOF;
@@ -48,6 +47,7 @@ VAR
   QColour : ARRAY[1..8] OF INT;    (* boxes between the height gate and the reject diverter, oldest first; 0 = reject *)
   QCount : INT;
   XColour : ARRAY[1..8] OF INT;    (* good boxes between the reject diverter and the hand-over point *)
+  Seq : INT;                       (* sequence number of the last box handed to M2, 1..8191 *)
   XCount : INT;
   c : INT;
   i : INT;
@@ -70,7 +70,6 @@ END_VAR
   InspectIn(CLK := InspectF.Q);
   InspectOut(CLK := InspectF.Q);
   RejectIn(CLK := RejectF.Q);
-  ExitIn(CLK := ExitF.Q);
   ExitOut(CLK := ExitF.Q);
   Clock(IN := NOT Clock.Q, PT := T#1h);   (* restarting it each tick would lose a scan per tick: here one per hour *)
   ClockNow := TIME_TO_DINT(Clock.ET) / 100;
@@ -148,13 +147,11 @@ END_VAR
       XColour[XCount] := c;
     END_IF;
   END_IF;
-  IF ExitIn.Q AND XCount > 0 THEN
-    M1_out_PartColour := XColour[1];   (* the colour is out before the sequence number moves *)
-  END_IF;
   IF ExitOut.Q AND XCount > 0 THEN
+    IF Seq >= 8191 THEN Seq := 1; ELSE Seq := Seq + 1; END_IF;
+    M1_out_PartToken := Seq * 4 + XColour[1];   (* sequence number and colour in one value: they cannot arrive apart *)
     FOR i := 1 TO XCount - 1 DO XColour[i] := XColour[i + 1]; END_FOR;
     XCount := XCount - 1;
-    IF M1_out_PartSeq >= 32767 THEN M1_out_PartSeq := 1; ELSE M1_out_PartSeq := M1_out_PartSeq + 1; END_IF;
     M1_GoodCount := M1_GoodCount + 1;
     M1_CycleTimeMs := (Ticks - LastGoodTicks) * 100;
     LastGoodTicks := Ticks;

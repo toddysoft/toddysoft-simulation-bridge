@@ -70,5 +70,5 @@ network you trust, and switch to the pin right after.
 s7://<cpu-host>?auth-ref=m1-s7&min-protocol=v3-tls&tls.pinned-fingerprints=<SHA-256 fingerprint>
 ```
 
-Tags are the members, with the block name in quotes: `"SimIO".BeltRun`, `"Line".PartSeq`. The configuration template
+Tags are the members, with the block name in quotes: `"SimIO".BeltRun`, `"Line".PartToken`. The configuration template
 (`../../bridge/config.template.json`) has them all.

@@ -51,10 +51,8 @@ StartBtn,M3,sensor,BOOL,M3_StartBtn,,,Sim_StartBtn,,Start button
 StopBtn,M3,sensor,BOOL,M3_StopBtn,,,Sim_StopBtn,,Stop button
 ResetBtn,M3,sensor,BOOL,M3_ResetBtn,,,Sim_ResetBtn,,Reset button
 Light,M3,actuator,INT,M3_Light,,,Sim_Light,,"stack light: 1 green, 2 amber, 4 red"
-PartSeq,M1,handover,INT,,"""Line"".PartSeq",,,,"counts up per good box handed to M2 (1..32767, wraps to 1)"
-M1_PartSeq,M2,handover,INT,,,GVL_Line.M1_PartSeq,,M1,"from M1: counts up per good box handed to M2 (1..32767, wraps to 1)"
-PartColour,M1,handover,INT,,"""Line"".PartColour",,,,"colour of the box with that PartSeq (1 red, 2 green, 3 blue)"
-M1_PartColour,M2,handover,INT,,,GVL_Line.M1_PartColour,,M1,"from M1: colour of the box with that PartSeq (1 red, 2 green, 3 blue)"
+PartToken,M1,handover,INT,,"""Line"".PartToken",,,,"per good box handed to M2: sequence number * 4 + colour (sequence 1..8191, wraps to 1; colour 1 red, 2 green, 3 blue)"
+M1_PartToken,M2,handover,INT,,,GVL_Line.M1_PartToken,,M1,"from M1: per good box: sequence number * 4 + colour (sequence 1..8191, wraps to 1; colour 1 red, 2 green, 3 blue)"
 Heartbeat,M1,handover,INT,,"""Line"".Heartbeat",,,,counts up every second
 M1_Heartbeat,M2,handover,INT,,,GVL_Line.M1_Heartbeat,,M1,from M1: counts up every second
 ReadyToReceive,M2,handover,BOOL,,,GVL_Line.ReadyToReceive,,,M2 can take the next box

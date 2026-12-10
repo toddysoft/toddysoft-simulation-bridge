@@ -5,8 +5,7 @@ DATA_BLOCK "Line"
 VERSION : 0.1
 NON_RETAIN
    VAR
-      PartSeq : Int;                         // handover: counts up per good box handed to M2 (1..32767, wraps to 1)
-      PartColour : Int;                      // handover: colour of the box with that PartSeq (1 red, 2 green, 3 blue)
+      PartToken : Int;                       // handover: per good box handed to M2: sequence number * 4 + colour (sequence 1..8191, wraps to 1; colour 1 red, 2 green, 3 blue)
       Heartbeat : Int;                       // handover: counts up every second
       M2_ReadyToReceive : Bool;              // handover: from M2: M2 can take the next box
       M2_Heartbeat : Int;                    // handover: from M2: counts up every second

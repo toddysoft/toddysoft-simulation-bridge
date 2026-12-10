@@ -43,7 +43,7 @@ VAR
   LastHbDown : INT;
   JamEntry : TON;
   JamDiv : TON;
-  LastSeq : INT;
+  LastToken : INT;                 (* the last token M1 sent *)
   LastOverflow : INT;
   Announced : ARRAY[1..8] OF INT;  (* colours M1 announced, of boxes not yet at the entry eye *)
   ACount : INT;
@@ -62,7 +62,7 @@ END_VAR
   (* 1 inputs *)
   IF NOT Init THEN
     FOR j := 1 TO 8 DO Announced[j] := 0; BColour[j] := 0; BZone[j] := 0; END_FOR;
-    LastSeq := M2_in_M1_PartSeq;
+    LastToken := M2_in_M1_PartToken;
     LastOverflow := M2_OverflowCount;
     LastHbUp := M2_in_M1_Heartbeat;
     LastHbDown := M2_in_M3_Heartbeat;
@@ -120,11 +120,11 @@ END_VAR
   Run := Started;
 
   (* tracking *)
-  IF M2_in_M1_PartSeq <> LastSeq THEN
-    LastSeq := M2_in_M1_PartSeq;
+  IF M2_in_M1_PartToken <> LastToken THEN
+    LastToken := M2_in_M1_PartToken;
     IF ACount < 8 THEN
       ACount := ACount + 1;
-      Announced[ACount] := M2_in_M1_PartColour;
+      Announced[ACount] := M2_in_M1_PartToken MOD 4;   (* the token is sequence number * 4 + colour *)
     END_IF;
   END_IF;
   IF EntryIn.Q THEN

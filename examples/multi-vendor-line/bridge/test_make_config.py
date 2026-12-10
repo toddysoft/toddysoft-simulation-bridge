@@ -150,12 +150,12 @@ class MakeConfigTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             table = os.path.join(d, "signals.csv")
             with open(TABLE) as f:
-                lines = [l for l in f if not l.startswith("PartColour,M1,")]
+                lines = [l for l in f if not l.startswith("PartToken,M1,")]
             with open(table, "w") as f:
                 f.writelines(lines)
             code, err, _ = generate(table=table)
         self.assertEqual(1, code)
-        self.assertIn("M1_PartColour", err)
+        self.assertIn("M1_PartToken", err)
 
     def test_tables_markdown(self):
         p = subprocess.run([sys.executable, "-I", GENERATOR, TABLE, "--tables"], capture_output=True, text=True)
@@ -163,7 +163,7 @@ class MakeConfigTest(unittest.TestCase):
         self.assertEqual(4, len(re.findall(r"^### ", p.stdout, re.M)), "a table per machine and the production data")
         self.assertEqual(3, len(re.findall(r"^\| Signal \|", p.stdout, re.M)))
         self.assertIn('`"SimIO".BeltRun`', p.stdout)
-        self.assertIn("`GVL_Line.M1_PartSeq`", p.stdout)
+        self.assertIn("`GVL_Line.M1_PartToken`", p.stdout)
         self.assertIn("`Line_BatchesShipped`", p.stdout)
         # the production data: one row per name, its symbol on each PLC that has it
         data = p.stdout[p.stdout.index("### Production data"):]

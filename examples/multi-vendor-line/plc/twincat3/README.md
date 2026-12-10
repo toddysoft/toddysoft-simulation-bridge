@@ -67,5 +67,5 @@ ads:tls-psk://<ipc-host>:8016?auth-ref=m2-twincat&target-ams-port=851        (wi
 Over TLS-PSK the connection to the CX9240 worked without `target-ams-net-id`; add it if yours does not connect.
 
 The AMS Net ID is on the IPC under **SYSTEM > General > AMS Net Id** in XAE (or the TwinCAT router's tray menu). Tags
-are the qualified names: `GVL_Sim.BeltRun`, `GVL_Line.M1_PartSeq`. The configuration template
+are the qualified names: `GVL_Sim.BeltRun`, `GVL_Line.M1_PartToken`. The configuration template
 (`../../bridge/config.template.json`) has them all.

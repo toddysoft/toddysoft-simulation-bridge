@@ -19,7 +19,6 @@ VERSION : 0.1
       InspectIn {InstructionName := 'R_TRIG'; LibVersion := '1.0'} : R_TRIG;
       InspectOut {InstructionName := 'F_TRIG'; LibVersion := '1.0'} : F_TRIG;
       RejectIn {InstructionName := 'R_TRIG'; LibVersion := '1.0'} : R_TRIG;
-      ExitIn {InstructionName := 'R_TRIG'; LibVersion := '1.0'} : R_TRIG;
       ExitOut {InstructionName := 'F_TRIG'; LibVersion := '1.0'} : F_TRIG;
       InspectF {InstructionName := 'TOF_TIME'; LibVersion := '1.0'} : TOF_TIME;   // eyes are debounced: a box must be gone 200 ms before the next one counts
       RejectF {InstructionName := 'TOF_TIME'; LibVersion := '1.0'} : TOF_TIME;
@@ -47,6 +46,7 @@ VERSION : 0.1
       QColour : Array[1..8] of Int; // boxes between the height gate and the reject diverter, oldest first; 0 = reject
       QCount : Int;
       XColour : Array[1..8] of Int; // good boxes between the reject diverter and the hand-over point
+      Seq : Int;                    // sequence number of the last box handed to M2, 1..8191
       XCount : Int;
       c : Int;
       i : Int;
@@ -84,7 +84,6 @@ BEGIN
 	#InspectIn(CLK := #InspectF.Q);
 	#InspectOut(CLK := #InspectF.Q);
 	#RejectIn(CLK := #RejectF.Q);
-	#ExitIn(CLK := #ExitF.Q);
 	#ExitOut(CLK := #ExitF.Q);
 	#Clock(IN := NOT #Clock.Q, PT := T#1h);    // restarting it each tick would lose a scan per tick: here one per hour
 	#ClockNow := TIME_TO_DINT(#Clock.ET) / 100;
@@ -195,19 +194,17 @@ BEGIN
 	        #XColour[#XCount] := #c;
 	    END_IF;
 	END_IF;
-	IF #ExitIn.Q AND #XCount > 0 THEN
-	    "Line".PartColour := #XColour[1];    // the colour is out before the sequence number moves
-	END_IF;
 	IF #ExitOut.Q AND #XCount > 0 THEN
+	    IF #Seq >= 8191 THEN
+	        #Seq := 1;
+	    ELSE
+	        #Seq := #Seq + 1;
+	    END_IF;
+	    "Line".PartToken := #Seq * 4 + #XColour[1];    // sequence number and colour in one value: they cannot arrive apart
 	    FOR #i := 1 TO #XCount - 1 DO
 	        #XColour[#i] := #XColour[#i + 1];
 	    END_FOR;
 	    #XCount := #XCount - 1;
-	    IF "Line".PartSeq >= 32767 THEN
-	        "Line".PartSeq := 1;
-	    ELSE
-	        "Line".PartSeq := "Line".PartSeq + 1;
-	    END_IF;
 	    "Line".GoodCount := "Line".GoodCount + 1;
 	    "Line".CycleTimeMs := (#Ticks - #LastGoodTicks) * 100;
 	    #LastGoodTicks := #Ticks;

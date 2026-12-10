@@ -25,8 +25,8 @@ counts, cycle time, speed, alarms, run time), so the line can later feed ToddySo
 ```
 
 Boxes come in three colours. M1 reads each box's colour, rejects boxes that are too tall or whose colour it did not
-see, and hands good boxes to M2 one at a time, with the colour first and then a sequence number that counts up. M2
-learns each box's colour from that number and pushes it into the lane of its colour; it waits when that lane is full.
+see, and hands good boxes to M2 one at a time, announcing each with one value, its token: a sequence number that counts
+up, times four, plus the colour. M2 learns each box's colour from the token and pushes it into the lane of its colour; it waits when that lane is full.
 M3 collects four boxes per lane behind a blade stop and releases them as a batch onto the outfeed.
 
 The PLCs use no I/O: every simulated sensor and actuator is a plain variable of the PLC program, which the bridge
@@ -133,8 +133,7 @@ stops it until **Reset** (then **Start** again). Stack light: green running, amb
 | StopBtn | sensor | BOOL | `"SimIO".StopBtn` | `M1_StopBtn` | Stop button |
 | ResetBtn | sensor | BOOL | `"SimIO".ResetBtn` | `M1_ResetBtn` | Reset button |
 | Light | actuator | INT | `"SimIO".Light` | `M1_Light` | stack light: 1 green, 2 amber, 4 red |
-| PartSeq | handover | INT | `"Line".PartSeq` |  | counts up per good box handed to M2 (1..32767, wraps to 1) |
-| PartColour | handover | INT | `"Line".PartColour` |  | colour of the box with that PartSeq (1 red, 2 green, 3 blue) |
+| PartToken | handover | INT | `"Line".PartToken` |  | per good box handed to M2: sequence number * 4 + colour (sequence 1..8191, wraps to 1; colour 1 red, 2 green, 3 blue) |
 | Heartbeat | handover | INT | `"Line".Heartbeat` |  | counts up every second |
 | M2_ReadyToReceive | handover | BOOL | `"Line".M2_ReadyToReceive` | M2 | from M2: M2 can take the next box |
 | M2_Heartbeat | handover | INT | `"Line".M2_Heartbeat` | M2 | from M2: counts up every second |
@@ -166,8 +165,7 @@ stops it until **Reset** (then **Start** again). Stack light: green running, amb
 | StopBtn | sensor | BOOL | `GVL_Sim.StopBtn` | `M2_StopBtn` | Stop button |
 | ResetBtn | sensor | BOOL | `GVL_Sim.ResetBtn` | `M2_ResetBtn` | Reset button |
 | Light | actuator | INT | `GVL_Sim.Light` | `M2_Light` | stack light: 1 green, 2 amber, 4 red |
-| M1_PartSeq | handover | INT | `GVL_Line.M1_PartSeq` | M1 | from M1: counts up per good box handed to M2 (1..32767, wraps to 1) |
-| M1_PartColour | handover | INT | `GVL_Line.M1_PartColour` | M1 | from M1: colour of the box with that PartSeq (1 red, 2 green, 3 blue) |
+| M1_PartToken | handover | INT | `GVL_Line.M1_PartToken` | M1 | from M1: per good box: sequence number * 4 + colour (sequence 1..8191, wraps to 1; colour 1 red, 2 green, 3 blue) |
 | M1_Heartbeat | handover | INT | `GVL_Line.M1_Heartbeat` | M1 | from M1: counts up every second |
 | ReadyToReceive | handover | BOOL | `GVL_Line.ReadyToReceive` |  | M2 can take the next box |
 | Heartbeat | handover | INT | `GVL_Line.Heartbeat` |  | counts up every second |

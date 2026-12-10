@@ -16,8 +16,7 @@ END_VAR
   IF Sample.Q THEN
     Sample(IN := FALSE, PT := Delay);
     LineOn := SwitchOn;
-    M2_in_M1_PartSeq := M1_out_PartSeq;
-    M2_in_M1_PartColour := M1_out_PartColour;
+    M2_in_M1_PartToken := M1_out_PartToken;
     M2_in_M1_Heartbeat := M1_out_Heartbeat;
     M1_in_M2_ReadyToReceive := M2_out_ReadyToReceive;
     IF NOT FreezeM2 THEN

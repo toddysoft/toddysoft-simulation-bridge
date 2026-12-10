@@ -5,8 +5,7 @@
    (LineOn) and the production data of this machine. *)
 {attribute 'qualified_only'}
 VAR_GLOBAL
-  M1_PartSeq : INT;                 (* handover: from M1: counts up per good box handed to M2 (1..32767, wraps to 1) *)
-  M1_PartColour : INT;              (* handover: from M1: colour of the box with that PartSeq (1 red, 2 green, 3 blue) *)
+  M1_PartToken : INT;               (* handover: from M1: per good box: sequence number * 4 + colour (sequence 1..8191, wraps to 1; colour 1 red, 2 green, 3 blue) *)
   M1_Heartbeat : INT;               (* handover: from M1: counts up every second *)
   ReadyToReceive : BOOL;            (* handover: M2 can take the next box *)
   Heartbeat : INT;                  (* handover: counts up every second *)
