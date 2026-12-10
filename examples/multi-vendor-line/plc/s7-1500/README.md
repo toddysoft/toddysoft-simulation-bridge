@@ -9,21 +9,22 @@ writes the sensors from the OIP scene and reads the actuators back, over S7CommP
 | `SimIO.db` | `"SimIO"` (global DB) | the simulated sensors and actuators of M1 |
 | `Line.db` | `"Line"` (global DB) | hand-overs to and from M2, `LineOn` (the office switch), production data |
 | `M1Inspection.scl` | `"M1Inspection"` (FB), `"M1InspectionDB"` (its instance DB) | the machine's logic, four sections: inputs, states, outputs, data |
-| `Main.scl` | `"Main"` (OB1) | calls `"M1InspectionDB"()` every cycle |
 
 All data blocks are optimized and non-retain: after a restart the machine starts stopped with empty tracking queues.
 
 ## Load the program
 
 1. Create a project with your CPU (or open the one of this PLC; the program needs nothing else of it).
-2. In the project tree, under the CPU: **External source files > Add new external file**, add the four files.
+2. In the project tree, under the CPU: **External source files > Add new external file**, add the three files.
 3. Right-click each file and **Generate blocks from source**, in this order: `SimIO.db`, `Line.db`,
-   `M1Inspection.scl`, `Main.scl`. `Main.scl` replaces the project's empty `Main [OB1]`; if the CPU's OB1 already
-   calls other blocks, add the line `"M1InspectionDB"();` to it instead of generating `Main.scl`.
-4. **Compile > Software (rebuild all)**: no errors, no warnings expected.
-5. Check in `"SimIO"` and `"Line"` (open the DB) that the columns **Accessible from HMI/OPC UA/Web API** and
+   `M1Inspection.scl`.
+4. Call the FB from the CPU's existing `Main [OB1]`: in SCL add the line `"M1InspectionDB"();`, or in LAD/FBD drag
+   `M1Inspection` into a network (TIA Portal then asks for an instance DB; any name will do, and the unused
+   `"M1InspectionDB"` can be deleted). The bridge reads only `"SimIO"` and `"Line"`.
+5. **Compile > Software (rebuild all)**: no errors, no warnings expected.
+6. Check in `"SimIO"` and `"Line"` (open the DB) that the columns **Accessible from HMI/OPC UA/Web API** and
    **Writable from HMI/OPC UA/Web API** are ticked for every member (TIA Portal's default). The bridge needs both.
-6. Download to the CPU and set it to RUN.
+7. Download to the CPU and set it to RUN.
 
 ## What the bridge needs from the CPU
 
