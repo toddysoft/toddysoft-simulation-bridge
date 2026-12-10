@@ -1,0 +1,28 @@
+// The simulated machine: sensors written by the bridge from the OIP scene, actuators read by the bridge. Plain
+// variables, no I/O module; every member stays accessible from HMI/OPC UA (TIA Portal's default), which ToddySoft
+// Connect's symbolic access needs.
+DATA_BLOCK "SimIO"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+NON_RETAIN
+   VAR
+      BeltRun : Bool;                        // actuator: belt runs
+      BeltSpeedCmd : Real;                   // actuator: belt speed set-point, m/s
+      SpawnRun : Bool;                       // actuator: box feed runs
+      SpawnCount : DInt;                     // sensor: boxes fed so far
+      Colour : Int;                          // sensor: colour sensor: 0 none, 1 red, 2 green, 3 blue
+      HeightOk : Bool;                       // sensor: height gate clear: nothing taller than 0.45 m in it
+      InspectEye : Bool;                     // sensor: box in the height gate
+      Reject : Bool;                         // actuator: reject diverter out
+      RejectEye : Bool;                      // sensor: box in front of the reject diverter
+      RejectBinCount : Int;                  // sensor: boxes in the reject bin
+      ExitEye : Bool;                        // sensor: box at the hand-over end
+      StartBtn : Bool;                       // sensor: Start button
+      StopBtn : Bool;                        // sensor: Stop button
+      ResetBtn : Bool;                       // sensor: Reset button
+      Light : Int;                           // actuator: stack light: 1 green, 2 amber, 4 red
+   END_VAR
+
+BEGIN
+
+END_DATA_BLOCK

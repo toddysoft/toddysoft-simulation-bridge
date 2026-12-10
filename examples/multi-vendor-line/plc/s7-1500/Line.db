@@ -1,0 +1,26 @@
+// Line values: hand-overs to and from M2 (written and read by the bridge), the office switch (LineOn) and the
+// production data of this machine.
+DATA_BLOCK "Line"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+NON_RETAIN
+   VAR
+      PartSeq : Int;                         // handover: counts up per good box handed to M2 (1..32767, wraps to 1)
+      PartColour : Int;                      // handover: colour of the box with that PartSeq (1 red, 2 green, 3 blue)
+      Heartbeat : Int;                       // handover: counts up every second
+      M2_ReadyToReceive : Bool;              // handover: from M2: M2 can take the next box
+      M2_Heartbeat : Int;                    // handover: from M2: counts up every second
+      LineOn : Bool;                         // line: line switched on (office KNX switch)
+      State : Int;                           // data: 0 stopped, 1 idle, 2 running, 3 starved, 4 blocked, 9 faulted
+      GoodCount : DInt;                      // data: good boxes passed on (M1), sorted (M2), shipped (M3)
+      RejectCount : DInt;                    // data: boxes rejected (M1), run off unsorted (M2); 0 on M3
+      CycleTimeMs : DInt;                    // data: ms between the last two good boxes
+      BeltSpeed : Real;                      // data: commanded speed of the main belt, m/s
+      AlarmWord : Int;                       // data: bit 0 jam, 1 upstream heartbeat lost, 2 downstream heartbeat lost, 3 unannounced box (M2)
+      RunSeconds : DInt;                     // data: seconds in RUNNING since start-up
+      LastColour : Int;                      // data: colour of the last inspected box (0 none)
+   END_VAR
+
+BEGIN
+
+END_DATA_BLOCK

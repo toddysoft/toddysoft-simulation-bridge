@@ -1,0 +1,9 @@
+// OB1 of the S7-1500: runs M1 Infeed & Inspection every cycle with its instance DB "M1InspectionDB".
+ORGANIZATION_BLOCK "Main"
+TITLE = "Main Program Sweep (Cycle)"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+
+BEGIN
+	"M1InspectionDB"();
+END_ORGANIZATION_BLOCK
