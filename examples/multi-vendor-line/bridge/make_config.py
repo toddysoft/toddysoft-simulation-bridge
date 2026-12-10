@@ -136,6 +136,17 @@ def tables(rows):
             where = f"`{r['oip_tag']}`" if r["oip_tag"] else (r["from"] or "")
             out.append(f"| {r['signal']} | {r['kind']} | {r['type']} | `{symbol(r)}` | {where} | {r['description']} |")
         out.append("")
+    out += ["### Production data", "",
+            "Read by later data platforms, not mapped by the bridge. The same name means the same on every machine.", "",
+            "| Name | Type | Meaning | " + " | ".join(f"{m} symbol" for m in MACHINES) + " |",
+            "|---|---|---|" + "---|" * len(MACHINES)]
+    data = [r for r in rows if r["kind"] == "data"]
+    for name in dict.fromkeys(r["signal"] for r in data):
+        of = {r["machine"]: r for r in data if r["signal"] == name}
+        first = next(iter(of.values()))
+        cells = [f"`{symbol(of[m])}`" if m in of else "—" for m in MACHINES]
+        out.append(f"| {name} | {first['type']} | {first['description']} | " + " | ".join(cells) + " |")
+    out.append("")
     return "\n".join(out)
 
 

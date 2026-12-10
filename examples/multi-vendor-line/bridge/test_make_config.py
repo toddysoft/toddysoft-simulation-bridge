@@ -145,11 +145,18 @@ class MakeConfigTest(unittest.TestCase):
     def test_tables_markdown(self):
         p = subprocess.run([sys.executable, "-I", GENERATOR, TABLE, "--tables"], capture_output=True, text=True)
         self.assertEqual(0, p.returncode, p.stderr)
-        self.assertEqual(3, len(re.findall(r"^### ", p.stdout, re.M)))
+        self.assertEqual(4, len(re.findall(r"^### ", p.stdout, re.M)), "a table per machine and the production data")
         self.assertEqual(3, len(re.findall(r"^\| Signal \|", p.stdout, re.M)))
         self.assertIn('`"SimIO".BeltRun`', p.stdout)
         self.assertIn("`GVL_Line.M1_PartSeq`", p.stdout)
         self.assertIn("`Line_BatchesShipped`", p.stdout)
+        # the production data: one row per name, its symbol on each PLC that has it
+        data = p.stdout[p.stdout.index("### Production data"):]
+        self.assertIn('| GoodCount | DINT | good boxes passed on (M1), sorted (M2), shipped (M3) | `"Line".GoodCount` | '
+                      '`GVL_Line.GoodCount` | `Line_GoodCount` |', data)
+        self.assertIn("| Lane1Count | DINT | boxes sorted into lane 1 | — | `GVL_Line.Lane1Count` | — |", data)
+        names = [r["signal"] for r in rows() if r["kind"] == "data"]
+        self.assertEqual(len(dict.fromkeys(names)), len(re.findall(r"^\| (?!Name |---)\w+ \|", data, re.M)))
 
     def test_wrong_usage(self):
         p = subprocess.run([sys.executable, "-I", GENERATOR, TABLE], capture_output=True, text=True)
