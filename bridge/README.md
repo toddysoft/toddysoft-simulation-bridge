@@ -147,6 +147,9 @@ through OIP directly. Use the bridge for a controller when you need what OIP's o
 offer: scaling and expressions on the way, a driver OIP does not have (for example symbolic access to
 optimized S7 data blocks with ToddySoft Connect), or one value going to several PLCs.
 
+An example: [the multi-vendor line](../examples/multi-vendor-line/README.md), one OIP scene whose three
+machines run on an S7-1500, a TwinCAT 3 IPC and an M580, with a KNX switch as the line's main switch.
+
 **Where simulated sensors go in a real PLC:** a value written into the PLC's input image (`%I`) is
 overwritten every cycle by the input cards at those addresses. Use input addresses no module occupies,
 or memory/data-block areas, and use them in the PLC program. With an S7 PLC through ToddySoft
