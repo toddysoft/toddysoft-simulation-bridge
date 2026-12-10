@@ -62,6 +62,12 @@
       "equals": 0
     },
     {
+      "tag": "M1_out_Heartbeat",
+      "at": 179.5,
+      "min": 178,
+      "max": 179
+    },
+    {
       "tag": "M2_State",
       "eventually": true,
       "from": 150,
@@ -84,6 +90,12 @@
       "equals": 0
     },
     {
+      "tag": "M2_out_Heartbeat",
+      "at": 179.5,
+      "min": 178,
+      "max": 179
+    },
+    {
       "tag": "M3_State",
       "eventually": true,
       "from": 150,
@@ -104,6 +116,12 @@
       "tag": "M3_AlarmWord",
       "always": true,
       "equals": 0
+    },
+    {
+      "tag": "M3_out_Heartbeat",
+      "at": 179.5,
+      "min": 178,
+      "max": 179
     },
     {
       "tag": "M1_BeltSpeed",

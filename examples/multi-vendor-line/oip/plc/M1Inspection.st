@@ -25,7 +25,9 @@ VAR
   InspectF : TOF;                  (* eyes are debounced: a box must be gone 200 ms before the next one counts *)
   RejectF : TOF;
   ExitF : TOF;
-  Clock : TON;
+  Clock : TON;                     (* runs freely for an hour, then restarts; the program counts its elapsed time *)
+  ClockNow : DINT;                 (* tenths of a second on the clock *)
+  ClockDone : DINT;                (* tenths of a second already counted *)
   Ticks : DINT;                    (* tenths of a second since start-up *)
   Tenths : INT;
   LastGoodTicks : DINT;
@@ -70,9 +72,11 @@ END_VAR
   RejectIn(CLK := RejectF.Q);
   ExitIn(CLK := ExitF.Q);
   ExitOut(CLK := ExitF.Q);
-  Clock(IN := TRUE, PT := T#100ms);
-  IF Clock.Q THEN
-    Clock(IN := FALSE, PT := T#100ms);
+  Clock(IN := NOT Clock.Q, PT := T#1h);   (* restarting it each tick would lose a scan per tick: here one per hour *)
+  ClockNow := TIME_TO_DINT(Clock.ET) / 100;
+  IF ClockNow < ClockDone THEN ClockDone := ClockDone - 36000; END_IF;   (* the clock restarted *)
+  IF ClockDone < ClockNow THEN   (* one tenth per scan; a slow scan is caught up in the next ones *)
+    ClockDone := ClockDone + 1;
     Ticks := Ticks + 1;
     IF M1_BeltRun THEN Travel := Travel + Speed * 0.1; END_IF;
     Tenths := Tenths + 1;

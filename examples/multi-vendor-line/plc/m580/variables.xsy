@@ -176,6 +176,13 @@
 			<comment>a box of the releasing lane has passed its out eye</comment>
 		</variables>
 		<variables name="Clock" typeName="TON">
+			<comment>runs freely for an hour, then restarts; the program counts its elapsed time</comment>
+		</variables>
+		<variables name="ClockNow" typeName="DINT">
+			<comment>tenths of a second on the clock</comment>
+		</variables>
+		<variables name="ClockDone" typeName="DINT">
+			<comment>tenths of a second already counted</comment>
 		</variables>
 		<variables name="Ticks" typeName="DINT">
 		</variables>

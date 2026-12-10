@@ -24,7 +24,9 @@ VERSION : 0.1
       InspectF {InstructionName := 'TOF_TIME'; LibVersion := '1.0'} : TOF_TIME;   // eyes are debounced: a box must be gone 200 ms before the next one counts
       RejectF {InstructionName := 'TOF_TIME'; LibVersion := '1.0'} : TOF_TIME;
       ExitF {InstructionName := 'TOF_TIME'; LibVersion := '1.0'} : TOF_TIME;
-      Clock {InstructionName := 'TON_TIME'; LibVersion := '1.0'} : TON_TIME;
+      Clock {InstructionName := 'TON_TIME'; LibVersion := '1.0'} : TON_TIME;   // runs freely for an hour, then restarts; the program counts its elapsed time
+      ClockNow : DInt;              // tenths of a second on the clock
+      ClockDone : DInt;             // tenths of a second already counted
       Ticks : DInt;                 // tenths of a second since start-up
       Tenths : Int;
       LastGoodTicks : DInt;
@@ -84,9 +86,13 @@ BEGIN
 	#RejectIn(CLK := #RejectF.Q);
 	#ExitIn(CLK := #ExitF.Q);
 	#ExitOut(CLK := #ExitF.Q);
-	#Clock(IN := TRUE, PT := T#100ms);
-	IF #Clock.Q THEN
-	    #Clock(IN := FALSE, PT := T#100ms);
+	#Clock(IN := NOT #Clock.Q, PT := T#1h);    // restarting it each tick would lose a scan per tick: here one per hour
+	#ClockNow := TIME_TO_DINT(#Clock.ET) / 100;
+	IF #ClockNow < #ClockDone THEN    // the clock restarted
+	    #ClockDone := #ClockDone - 36000;
+	END_IF;
+	IF #ClockDone < #ClockNow THEN    // one tenth per scan; a slow scan is caught up in the next ones
+	    #ClockDone := #ClockDone + 1;
 	    #Ticks := #Ticks + 1;
 	    IF "SimIO".BeltRun THEN
 	        #Travel := #Travel + #Speed * 0.1;

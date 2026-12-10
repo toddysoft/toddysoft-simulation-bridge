@@ -19,9 +19,11 @@ In3F(IN := Sim_LaneIn3, PT := T#200ms);
 In1(CLK := In1F.Q);
 In2(CLK := In2F.Q);
 In3(CLK := In3F.Q);
-Clock(IN := TRUE, PT := T#100ms);
-IF Clock.Q THEN
-  Clock(IN := FALSE, PT := T#100ms);
+Clock(IN := NOT Clock.Q, PT := T#1h);   (* restarting it each tick would lose a scan per tick: here one per hour *)
+ClockNow := TIME_TO_DINT(Clock.ET) / 100;
+IF ClockNow < ClockDone THEN ClockDone := ClockDone - 36000; END_IF;   (* the clock restarted *)
+IF ClockDone < ClockNow THEN   (* one tenth per scan; a slow scan is caught up in the next ones *)
+  ClockDone := ClockDone + 1;
   Ticks := Ticks + 1;
   Tenths := Tenths + 1;
   IF Tenths >= 10 THEN
