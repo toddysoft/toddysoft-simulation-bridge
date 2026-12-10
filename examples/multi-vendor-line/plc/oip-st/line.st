@@ -148,6 +148,7 @@ VAR
   Push : TOF;
   RejectNow : BOOL;
   Travel : REAL;                   (* belt travel since the last new box, m *)
+  ExitTravel : REAL;               (* belt travel since the last box left M1, m *)
   LastSpawn : DINT;
   ColourSeen : R_TRIG;
   CQ : ARRAY[1..4] OF INT;         (* colours read, of boxes not yet at the height gate, oldest first *)
@@ -169,6 +170,7 @@ END_VAR
     LastHb := M1_in_M2_Heartbeat;
     LastSpawn := M1_SpawnCount;
     Travel := Pitch;
+    ExitTravel := Pitch;
     Init := TRUE;
   END_IF;
   StartEdge(CLK := M1_StartBtn);
@@ -181,13 +183,14 @@ END_VAR
   InspectOut(CLK := InspectF.Q);
   RejectIn(CLK := RejectF.Q);
   ExitOut(CLK := ExitF.Q);
+  IF ExitOut.Q THEN ExitTravel := 0.0; END_IF;
   Clock(IN := NOT Clock.Q, PT := T#1h);   (* restarting it each tick would lose a scan per tick: here one per hour *)
   ClockNow := TIME_TO_DINT(Clock.ET) / 100;
   IF ClockNow < ClockDone THEN ClockDone := ClockDone - 36000; END_IF;   (* the clock restarted *)
   IF ClockDone < ClockNow THEN   (* one tenth per scan; a slow scan is caught up in the next ones *)
     ClockDone := ClockDone + 1;
     Ticks := Ticks + 1;
-    IF M1_BeltRun THEN Travel := Travel + Speed * 0.1; END_IF;
+    IF M1_BeltRun THEN Travel := Travel + Speed * 0.1; ExitTravel := ExitTravel + Speed * 0.1; END_IF;
     Tenths := Tenths + 1;
     IF Tenths >= 10 THEN
       Tenths := 0;
@@ -216,7 +219,7 @@ END_VAR
     Started := TRUE;
   END_IF;
   Run := Started;
-  Hold := M1_ExitEye AND NOT M1_in_M2_ReadyToReceive;
+  Hold := NOT M1_in_M2_ReadyToReceive AND (M1_ExitEye OR ExitTravel < Pitch);   (* also stop while the last box is still close behind the hand-over: a box M2 has stopped there would be closed up on *)
   IF Faulted THEN M1_State := 9;
   ELSIF NOT Run THEN M1_State := 0;
   ELSIF Hold THEN M1_State := 4;
@@ -565,12 +568,14 @@ VAR
   OutfeedFull : TON;               (* a box stands at the outfeed's end: shipping takes nothing *)
   JamOutfeed : TON;
   LaneClear : TON;                 (* the releasing lane's out eye has been clear long enough: the batch is out *)
+  InQuiet : TON;                   (* no box has entered the releasing lane for longer than one takes to slide through it *)
   Spacing : TON;                   (* time since the last batch left, so batches do not land on each other *)
   Fill : ARRAY[1..3] OF INT;
   Releasing : INT;                 (* lane releasing its batch, 0 = none *)
   LastShip : INT;
   Shipped : INT;
   LaneOut : BOOL;
+  LaneIn : BOOL;                   (* the releasing lane's in eye, debounced *)
   Full : BOOL;
   Empty : BOOL;
   i : INT;
@@ -613,9 +618,15 @@ END_VAR
   ELSIF Releasing = 3 THEN LaneOut := M3_LaneOut3;
   ELSE LaneOut := FALSE;
   END_IF;
+  IF Releasing = 1 THEN LaneIn := In1F.Q;
+  ELSIF Releasing = 2 THEN LaneIn := In2F.Q;
+  ELSIF Releasing = 3 THEN LaneIn := In3F.Q;
+  ELSE LaneIn := FALSE;
+  END_IF;
   OutF(IN := LaneOut, PT := T#200ms);
   OutFall(CLK := OutF.Q);
   LaneClear(IN := Releasing > 0 AND NOT OutF.Q, PT := T#3s);
+  InQuiet(IN := Releasing > 0 AND NOT LaneIn, PT := T#12s);   (* a box takes about 9 s from the in eye to the out eye *)
 
   (* 2 states *)
   IF JamOutfeed.Q THEN AlarmJam := TRUE; END_IF;
@@ -647,7 +658,7 @@ END_VAR
   END_IF;
   IF Releasing > 0 THEN
     IF OutFall.Q AND Fill[Releasing] > 0 THEN Fill[Releasing] := Fill[Releasing] - 1; END_IF;
-    IF Fill[Releasing] = 0 OR LaneClear.Q THEN   (* the timer covers boxes that left touching and were seen as one *)
+    IF Fill[Releasing] = 0 OR (LaneClear.Q AND InQuiet.Q) THEN   (* the timer covers boxes that left touching and were seen as one; a box pushed in late, while the lane was already releasing, still goes out with the batch *)
       Fill[Releasing] := 0;
       Releasing := 0;
       M3_BatchesShipped := M3_BatchesShipped + 1;
@@ -706,14 +717,17 @@ VAR_INPUT
   Slow : BOOL;                     (* test: values arrive after 300 ms instead of 100 ms *)
   FreezeM2 : BOOL;                 (* test: M2's heartbeat stops reaching its neighbours *)
   BlockLane2 : BOOL;               (* test: M2 sees lane 2 as not ready *)
+  FreezeLanes : BOOL;              (* test: M3's lane readiness stops reaching M2, as over a slow link *)
 END_VAR
 VAR
   Sample : TON;
   Delay : TIME;
+  Tick : BOOL;
 END_VAR
   IF Slow THEN Delay := T#300ms; ELSE Delay := T#100ms; END_IF;
   Sample(IN := TRUE, PT := Delay);
-  IF Sample.Q THEN
+  Tick := Sample.Q;
+  IF Tick THEN
     Sample(IN := FALSE, PT := Delay);
     LineOn := SwitchOn;
     M2_in_M1_PartToken := M1_out_PartToken;
@@ -723,9 +737,11 @@ END_VAR
       M1_in_M2_Heartbeat := M2_out_Heartbeat;
       M3_in_M2_Heartbeat := M2_out_Heartbeat;
     END_IF;
+    M2_in_M3_Heartbeat := M3_out_Heartbeat;
+  END_IF;
+  IF Tick AND NOT FreezeLanes THEN
     M2_in_M3_LaneReady1 := M3_out_LaneReady1;
     M2_in_M3_LaneReady2 := M3_out_LaneReady2 AND NOT BlockLane2;
     M2_in_M3_LaneReady3 := M3_out_LaneReady3;
-    M2_in_M3_Heartbeat := M3_out_Heartbeat;
   END_IF;
 END_PROGRAM

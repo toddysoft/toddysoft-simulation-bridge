@@ -51,6 +51,7 @@
     "tests/m1-waits-keeps-colours.test.json",
     "tests/m2-reset-with-box-in-transit.test.json",
     "tests/m2-keeps-gaps.test.json",
-    "tests/m3-box-arrives-during-release.test.json"
+    "tests/m3-box-arrives-during-release.test.json",
+    "tests/m1-keeps-gap-at-handover.test.json"
   ]
 }

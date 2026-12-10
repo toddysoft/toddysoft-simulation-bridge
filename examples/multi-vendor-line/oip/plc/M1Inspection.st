@@ -38,6 +38,7 @@ VAR
   Push : TOF;
   RejectNow : BOOL;
   Travel : REAL;                   (* belt travel since the last new box, m *)
+  ExitTravel : REAL;               (* belt travel since the last box left M1, m *)
   LastSpawn : DINT;
   ColourSeen : R_TRIG;
   CQ : ARRAY[1..4] OF INT;         (* colours read, of boxes not yet at the height gate, oldest first *)
@@ -59,6 +60,7 @@ END_VAR
     LastHb := M1_in_M2_Heartbeat;
     LastSpawn := M1_SpawnCount;
     Travel := Pitch;
+    ExitTravel := Pitch;
     Init := TRUE;
   END_IF;
   StartEdge(CLK := M1_StartBtn);
@@ -71,13 +73,14 @@ END_VAR
   InspectOut(CLK := InspectF.Q);
   RejectIn(CLK := RejectF.Q);
   ExitOut(CLK := ExitF.Q);
+  IF ExitOut.Q THEN ExitTravel := 0.0; END_IF;
   Clock(IN := NOT Clock.Q, PT := T#1h);   (* restarting it each tick would lose a scan per tick: here one per hour *)
   ClockNow := TIME_TO_DINT(Clock.ET) / 100;
   IF ClockNow < ClockDone THEN ClockDone := ClockDone - 36000; END_IF;   (* the clock restarted *)
   IF ClockDone < ClockNow THEN   (* one tenth per scan; a slow scan is caught up in the next ones *)
     ClockDone := ClockDone + 1;
     Ticks := Ticks + 1;
-    IF M1_BeltRun THEN Travel := Travel + Speed * 0.1; END_IF;
+    IF M1_BeltRun THEN Travel := Travel + Speed * 0.1; ExitTravel := ExitTravel + Speed * 0.1; END_IF;
     Tenths := Tenths + 1;
     IF Tenths >= 10 THEN
       Tenths := 0;
@@ -106,7 +109,7 @@ END_VAR
     Started := TRUE;
   END_IF;
   Run := Started;
-  Hold := M1_ExitEye AND NOT M1_in_M2_ReadyToReceive;
+  Hold := NOT M1_in_M2_ReadyToReceive AND (M1_ExitEye OR ExitTravel < Pitch);   (* also stop while the last box is still close behind the hand-over: a box M2 has stopped there would be closed up on *)
   IF Faulted THEN M1_State := 9;
   ELSIF NOT Run THEN M1_State := 0;
   ELSIF Hold THEN M1_State := 4;

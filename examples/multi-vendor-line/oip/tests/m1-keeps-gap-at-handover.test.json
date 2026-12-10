@@ -1,0 +1,474 @@
+{
+  "name": "m1-keeps-gap-at-handover",
+  "duration": 200,
+  "inputs": [
+    {
+      "at": 0,
+      "tag": "Link.Slow",
+      "value": true
+    },
+    {
+      "at": 0.1,
+      "tag": "Link.SwitchOn",
+      "value": true
+    },
+    {
+      "at": 0.5,
+      "tag": "%IX0.4",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "%IX0.4",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "%IX1.3",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "%IX1.3",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "%IX2.5",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "%IX2.5",
+      "value": false
+    },
+    {
+      "at": 20,
+      "tag": "Link.BlockLane2",
+      "value": true
+    },
+    {
+      "at": 24,
+      "tag": "Link.BlockLane2",
+      "value": false
+    },
+    {
+      "at": 29,
+      "tag": "Link.BlockLane2",
+      "value": true
+    },
+    {
+      "at": 33,
+      "tag": "Link.BlockLane2",
+      "value": false
+    },
+    {
+      "at": 38,
+      "tag": "Link.BlockLane2",
+      "value": true
+    },
+    {
+      "at": 42,
+      "tag": "Link.BlockLane2",
+      "value": false
+    },
+    {
+      "at": 47,
+      "tag": "Link.BlockLane2",
+      "value": true
+    },
+    {
+      "at": 51,
+      "tag": "Link.BlockLane2",
+      "value": false
+    },
+    {
+      "at": 56,
+      "tag": "Link.BlockLane2",
+      "value": true
+    },
+    {
+      "at": 60,
+      "tag": "Link.BlockLane2",
+      "value": false
+    },
+    {
+      "at": 65,
+      "tag": "Link.BlockLane2",
+      "value": true
+    },
+    {
+      "at": 69,
+      "tag": "Link.BlockLane2",
+      "value": false
+    },
+    {
+      "at": 74,
+      "tag": "Link.BlockLane2",
+      "value": true
+    },
+    {
+      "at": 78,
+      "tag": "Link.BlockLane2",
+      "value": false
+    },
+    {
+      "at": 83,
+      "tag": "Link.BlockLane2",
+      "value": true
+    },
+    {
+      "at": 87,
+      "tag": "Link.BlockLane2",
+      "value": false
+    },
+    {
+      "at": 92,
+      "tag": "Link.BlockLane2",
+      "value": true
+    },
+    {
+      "at": 96,
+      "tag": "Link.BlockLane2",
+      "value": false
+    },
+    {
+      "at": 101,
+      "tag": "Link.BlockLane2",
+      "value": true
+    },
+    {
+      "at": 105,
+      "tag": "Link.BlockLane2",
+      "value": false
+    },
+    {
+      "at": 110,
+      "tag": "Link.BlockLane2",
+      "value": true
+    },
+    {
+      "at": 114,
+      "tag": "Link.BlockLane2",
+      "value": false
+    },
+    {
+      "at": 119,
+      "tag": "Link.BlockLane2",
+      "value": true
+    },
+    {
+      "at": 123,
+      "tag": "Link.BlockLane2",
+      "value": false
+    },
+    {
+      "at": 128,
+      "tag": "Link.BlockLane2",
+      "value": true
+    },
+    {
+      "at": 132,
+      "tag": "Link.BlockLane2",
+      "value": false
+    },
+    {
+      "at": 137,
+      "tag": "Link.BlockLane2",
+      "value": true
+    },
+    {
+      "at": 141,
+      "tag": "Link.BlockLane2",
+      "value": false
+    },
+    {
+      "at": 146,
+      "tag": "Link.BlockLane2",
+      "value": true
+    },
+    {
+      "at": 150,
+      "tag": "Link.BlockLane2",
+      "value": false
+    },
+    {
+      "at": 155,
+      "tag": "Link.BlockLane2",
+      "value": true
+    },
+    {
+      "at": 159,
+      "tag": "Link.BlockLane2",
+      "value": false
+    },
+    {
+      "at": 164,
+      "tag": "Link.BlockLane2",
+      "value": true
+    },
+    {
+      "at": 168,
+      "tag": "Link.BlockLane2",
+      "value": false
+    },
+    {
+      "at": 173,
+      "tag": "Link.BlockLane2",
+      "value": true
+    },
+    {
+      "at": 177,
+      "tag": "Link.BlockLane2",
+      "value": false
+    }
+  ],
+  "checks": [
+    {
+      "probe": {
+        "count": {
+          "zone": {
+            "min": [
+              -3.3,
+              0.6,
+              -1.0
+            ],
+            "max": [
+              -2.1999999999999997,
+              1.6,
+              0.1
+            ]
+          }
+        }
+      },
+      "always": true,
+      "max": 1
+    },
+    {
+      "probe": {
+        "count": {
+          "zone": {
+            "min": [
+              -2.7,
+              0.6,
+              -1.0
+            ],
+            "max": [
+              -1.6,
+              1.6,
+              0.1
+            ]
+          }
+        }
+      },
+      "always": true,
+      "max": 1
+    },
+    {
+      "probe": {
+        "count": {
+          "zone": {
+            "min": [
+              -2.1,
+              0.6,
+              -1.0
+            ],
+            "max": [
+              -1.0,
+              1.6,
+              0.1
+            ]
+          }
+        }
+      },
+      "always": true,
+      "max": 1
+    },
+    {
+      "probe": {
+        "count": {
+          "zone": {
+            "min": [
+              -0.15000000000000002,
+              0.6,
+              -1.0
+            ],
+            "max": [
+              1.15,
+              1.6,
+              0.1
+            ]
+          }
+        }
+      },
+      "always": true,
+      "max": 1
+    },
+    {
+      "probe": {
+        "count": {
+          "zone": {
+            "min": [
+              1.85,
+              0.6,
+              -1.0
+            ],
+            "max": [
+              3.15,
+              1.6,
+              0.1
+            ]
+          }
+        }
+      },
+      "always": true,
+      "max": 1
+    },
+    {
+      "probe": {
+        "count": {
+          "zone": {
+            "min": [
+              3.85,
+              0.6,
+              -1.0
+            ],
+            "max": [
+              5.15,
+              1.6,
+              0.1
+            ]
+          }
+        }
+      },
+      "always": true,
+      "max": 1
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              -0.09999999999999998,
+              0.6,
+              1.0
+            ],
+            "max": [
+              1.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "green"
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              -0.09999999999999998,
+              0.6,
+              1.0
+            ],
+            "max": [
+              1.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "blue"
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              1.9,
+              0.6,
+              1.0
+            ],
+            "max": [
+              3.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "red"
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              1.9,
+              0.6,
+              1.0
+            ],
+            "max": [
+              3.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "blue"
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              3.9,
+              0.6,
+              1.0
+            ],
+            "max": [
+              5.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "red"
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              3.9,
+              0.6,
+              1.0
+            ],
+            "max": [
+              5.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "green"
+        }
+      },
+      "always": true,
+      "max": 0
+    }
+  ]
+}

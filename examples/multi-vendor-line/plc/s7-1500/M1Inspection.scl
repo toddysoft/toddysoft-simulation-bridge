@@ -37,6 +37,7 @@ VERSION : 0.1
       Push {InstructionName := 'TOF_TIME'; LibVersion := '1.0'} : TOF_TIME;
       RejectNow : Bool;
       Travel : Real;                // belt travel since the last new box, m
+      ExitTravel : Real;            // belt travel since the last box left M1, m
       LastSpawn : DInt;
       ColourSeen {InstructionName := 'R_TRIG'; LibVersion := '1.0'} : R_TRIG;
       CQ : Array[1..4] of Int;      // colours read, of boxes not yet at the height gate, oldest first
@@ -73,6 +74,7 @@ BEGIN
 	    #LastHb := "Line".M2_Heartbeat;
 	    #LastSpawn := "SimIO".SpawnCount;
 	    #Travel := #Pitch;
+	    #ExitTravel := #Pitch;
 	    #Init := TRUE;
 	END_IF;
 	#StartEdge(CLK := "SimIO".StartBtn);
@@ -85,6 +87,9 @@ BEGIN
 	#InspectOut(CLK := #InspectF.Q);
 	#RejectIn(CLK := #RejectF.Q);
 	#ExitOut(CLK := #ExitF.Q);
+	IF #ExitOut.Q THEN
+	    #ExitTravel := 0.0;
+	END_IF;
 	#Clock(IN := NOT #Clock.Q, PT := T#1h);    // restarting it each tick would lose a scan per tick: here one per hour
 	#ClockNow := TIME_TO_DINT(#Clock.ET) / 100;
 	IF #ClockNow < #ClockDone THEN    // the clock restarted
@@ -95,6 +100,7 @@ BEGIN
 	    #Ticks := #Ticks + 1;
 	    IF "SimIO".BeltRun THEN
 	        #Travel := #Travel + #Speed * 0.1;
+	        #ExitTravel := #ExitTravel + #Speed * 0.1;
 	    END_IF;
 	    #Tenths := #Tenths + 1;
 	    IF #Tenths >= 10 THEN
@@ -143,7 +149,7 @@ BEGIN
 	    #Started := TRUE;
 	END_IF;
 	#Run := #Started;
-	#Hold := "SimIO".ExitEye AND NOT "Line".M2_ReadyToReceive;
+	#Hold := NOT "Line".M2_ReadyToReceive AND ("SimIO".ExitEye OR #ExitTravel < #Pitch);    // also stop while the last box is still close behind the hand-over: a box M2 has stopped there would be closed up on
 	IF #Faulted THEN
 	    "Line".State := 9;
 	ELSIF NOT #Run THEN
