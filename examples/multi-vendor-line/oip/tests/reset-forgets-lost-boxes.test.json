@@ -1,0 +1,276 @@
+{
+  "name": "reset-forgets-lost-boxes",
+  "duration": 150,
+  "inputs": [
+    {
+      "at": 0.1,
+      "tag": "Link.SwitchOn",
+      "value": true
+    },
+    {
+      "at": 0.5,
+      "tag": "%IX0.4",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "%IX0.4",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "%IX1.3",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "%IX1.3",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "%IX2.5",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "%IX2.5",
+      "value": false
+    },
+    {
+      "at": 35.5,
+      "tag": "%IX0.5",
+      "value": true
+    },
+    {
+      "at": 35.8,
+      "tag": "%IX0.5",
+      "value": false
+    },
+    {
+      "at": 36.0,
+      "tag": "%IX0.6",
+      "value": true
+    },
+    {
+      "at": 36.3,
+      "tag": "%IX0.6",
+      "value": false
+    },
+    {
+      "at": 36.7,
+      "tag": "%IX0.4",
+      "value": true
+    },
+    {
+      "at": 37.0,
+      "tag": "%IX0.4",
+      "value": false
+    }
+  ],
+  "faults": [
+    {
+      "at": 33.0,
+      "until": 35.0,
+      "part": "pt_6",
+      "kind": "sensorStuck",
+      "value": false
+    }
+  ],
+  "checks": [
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              -0.09999999999999998,
+              0.6,
+              1.0
+            ],
+            "max": [
+              1.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "green"
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              -0.09999999999999998,
+              0.6,
+              1.0
+            ],
+            "max": [
+              1.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "blue"
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              1.9,
+              0.6,
+              1.0
+            ],
+            "max": [
+              3.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "red"
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              1.9,
+              0.6,
+              1.0
+            ],
+            "max": [
+              3.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "blue"
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              3.9,
+              0.6,
+              1.0
+            ],
+            "max": [
+              5.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "red"
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              3.9,
+              0.6,
+              1.0
+            ],
+            "max": [
+              5.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "green"
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              -0.09999999999999998,
+              0.6,
+              1.0
+            ],
+            "max": [
+              1.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "red"
+        }
+      },
+      "eventually": true,
+      "min": 2
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              1.9,
+              0.6,
+              1.0
+            ],
+            "max": [
+              3.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "green"
+        }
+      },
+      "eventually": true,
+      "min": 2
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              3.9,
+              0.6,
+              1.0
+            ],
+            "max": [
+              5.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "blue"
+        }
+      },
+      "eventually": true,
+      "min": 2
+    },
+    {
+      "tag": "M1_State",
+      "at": 60,
+      "equals": 2
+    }
+  ]
+}

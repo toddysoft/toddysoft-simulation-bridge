@@ -126,6 +126,13 @@ BEGIN
 	    #AlarmJam := FALSE;
 	    #AlarmDown := FALSE;
 	END_IF;
+	IF #ResetEdge.Q AND NOT #Started THEN    // Reset on a stopped machine forgets the boxes it tracked; boxes left on the belt are rejected or run off, never sorted wrong
+	    #CCount := 0;
+	    #QCount := 0;
+	    #XCount := 0;
+	    #BoxColour := 0;
+	    #TooTall := FALSE;
+	END_IF;
 	#Faulted := #AlarmJam OR #AlarmDown;
 	IF #StopEdge.Q OR NOT "Line".LineOn THEN
 	    #Started := FALSE;

@@ -1,6 +1,6 @@
 {
   "name": "m1-jam-faults-and-resets",
-  "duration": 40,
+  "duration": 70,
   "inputs": [
     {
       "at": 0.1,
@@ -104,6 +104,132 @@
       "tag": "M1_AlarmWord",
       "at": 30,
       "equals": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              -0.09999999999999998,
+              0.6,
+              1.0
+            ],
+            "max": [
+              1.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "green"
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              -0.09999999999999998,
+              0.6,
+              1.0
+            ],
+            "max": [
+              1.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "blue"
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              1.9,
+              0.6,
+              1.0
+            ],
+            "max": [
+              3.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "red"
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              1.9,
+              0.6,
+              1.0
+            ],
+            "max": [
+              3.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "blue"
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              3.9,
+              0.6,
+              1.0
+            ],
+            "max": [
+              5.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "red"
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              3.9,
+              0.6,
+              1.0
+            ],
+            "max": [
+              5.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "green"
+        }
+      },
+      "always": true,
+      "max": 0
     }
   ]
 }

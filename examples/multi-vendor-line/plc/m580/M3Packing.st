@@ -49,6 +49,10 @@ LaneClear(IN := Releasing > 0 AND NOT OutF.Q, PT := T#3s);
 IF JamOutfeed.Q THEN AlarmJam := TRUE; END_IF;
 IF HbUp.Q THEN AlarmUp := TRUE; END_IF;
 IF ResetEdge.Q THEN AlarmJam := FALSE; AlarmUp := FALSE; END_IF;
+IF ResetEdge.Q AND NOT Started AND NOT Faulted THEN   (* Reset on a stopped, unfaulted machine forgets the boxes it counted: clear the lanes first *)
+  FOR i := 1 TO 3 DO Fill[i] := 0; END_FOR;
+  Releasing := 0;
+END_IF;
 Faulted := AlarmJam OR AlarmUp;
 IF StopEdge.Q OR NOT Line_LineOn THEN Started := FALSE; END_IF;
 IF Faulted THEN

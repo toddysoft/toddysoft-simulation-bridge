@@ -1,0 +1,259 @@
+{
+  "name": "m1-waits-keeps-colours",
+  "duration": 170,
+  "inputs": [
+    {
+      "at": 0.1,
+      "tag": "Link.SwitchOn",
+      "value": true
+    },
+    {
+      "at": 0.5,
+      "tag": "%IX0.4",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "%IX0.4",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "%IX1.3",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "%IX1.3",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "%IX2.5",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "%IX2.5",
+      "value": false
+    },
+    {
+      "at": 40,
+      "tag": "%IX1.4",
+      "value": true
+    },
+    {
+      "at": 40.3,
+      "tag": "%IX1.4",
+      "value": false
+    },
+    {
+      "at": 70,
+      "tag": "%IX1.3",
+      "value": true
+    },
+    {
+      "at": 70.3,
+      "tag": "%IX1.3",
+      "value": false
+    }
+  ],
+  "checks": [
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              -0.09999999999999998,
+              0.6,
+              1.0
+            ],
+            "max": [
+              1.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "green"
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              -0.09999999999999998,
+              0.6,
+              1.0
+            ],
+            "max": [
+              1.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "blue"
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              1.9,
+              0.6,
+              1.0
+            ],
+            "max": [
+              3.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "red"
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              1.9,
+              0.6,
+              1.0
+            ],
+            "max": [
+              3.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "blue"
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              3.9,
+              0.6,
+              1.0
+            ],
+            "max": [
+              5.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "red"
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              3.9,
+              0.6,
+              1.0
+            ],
+            "max": [
+              5.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "green"
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              -0.09999999999999998,
+              0.6,
+              1.0
+            ],
+            "max": [
+              1.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "red"
+        }
+      },
+      "eventually": true,
+      "min": 3
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              1.9,
+              0.6,
+              1.0
+            ],
+            "max": [
+              3.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "green"
+        }
+      },
+      "eventually": true,
+      "min": 3
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              3.9,
+              0.6,
+              1.0
+            ],
+            "max": [
+              5.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "blue"
+        }
+      },
+      "eventually": true,
+      "min": 3
+    },
+    {
+      "tag": "M1_State",
+      "eventually": true,
+      "from": 40,
+      "until": 70,
+      "equals": 4
+    }
+  ]
+}
