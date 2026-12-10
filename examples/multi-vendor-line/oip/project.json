@@ -46,6 +46,8 @@
     "tests/m2-new-partseq-only-once.test.json",
     "tests/m3-lane-full-not-ready.test.json",
     "tests/outfeed-blocked.test.json",
-    "tests/production-data.test.json"
+    "tests/production-data.test.json",
+    "tests/reset-forgets-lost-boxes.test.json",
+    "tests/m1-waits-keeps-colours.test.json"
   ]
 }
