@@ -6,14 +6,14 @@ A small production line in the [Open Industry Project](https://github.com/Open-I
 - **M1 Infeed & Inspection** on a Siemens **S7-1500**, over S7CommPlus (ToddySoft Connect `s7`);
 - **M2 Sorter** on a Beckhoff **TwinCAT 3** IPC, over Secure ADS (`ads`);
 - **M3 Packing & Outfeed** on a Schneider **M580**, over UMAS (`umas`);
-- an office **KNX** light switch as the line's main switch, over KNXnet/IP (`knxnet-ip`).
+- optionally, an office **KNX** light switch as the line's main switch, over KNXnet/IP (`knxnet-ip`).
 
-The bridge connects the scene to the three PLCs, carries the hand-over signals from PLC to PLC, and brings the
-switch to all three. OIP itself speaks none of these protocols. Every machine also reports production data (state,
+The bridge connects the scene to the three PLCs, carries the hand-over signals from PLC to PLC, and switches the line
+on in all three (always on, or with the KNX switch). OIP itself speaks none of these protocols. Every machine also reports production data (state,
 counts, cycle time, speed, alarms, run time), so the line can later feed ToddySoft Studio or a time-series database.
 
 ```
- KNX switch ──► LineOn (to all three PLCs)
+ always on, or the KNX switch ──► LineOn (to all three PLCs)
 
  ┌──────── M1 Infeed & Inspection ────────┐ ┌──────── M2 Sorter ─────────┐ ┌──── M3 Packing & Outfeed ────┐
  │ S7-1500 (S7CommPlus)                   │ │ TwinCAT 3 (Secure ADS)     │ │ M580 (UMAS)                  │
@@ -43,8 +43,8 @@ poll costs time, never a box.
 | `plc/s7-1500/` | M1 for TIA Portal V21 (SCL external sources), with its [README](plc/s7-1500/README.md) |
 | `plc/twincat3/` | M2 for TwinCAT 3.1.4026 (`.TcGVL`/`.TcPOU`), with its [README](plc/twincat3/README.md) |
 | `plc/m580/` | M3 for Control Expert V16.2 (`.xsy` variables, ST section), with its [README](plc/m580/README.md) |
-| `bridge/config.template.json` | the bridge configuration: 5 connections, 65 mappings, placeholders for every site value |
-| `bridge/make_config.py` | writes that template from `signals.csv` and the I/O list; `--tables` prints the tables below |
+| `bridge/config.template.json` | the bridge configuration: 4 connections, 65 mappings, placeholders for every site value |
+| `bridge/make_config.py` | writes that template from `signals.csv` and the I/O list (`--knx`: with the switch); `--tables` prints the tables below |
 | `tools/check_signals.py` | checks that a program declares every name of the table with its type, for each dialect |
 
 The OIP project was built and tested with OIP from source at commit `0989c474` (2026-12-09). OIP's project format
@@ -80,8 +80,6 @@ In this mode OIP runs no program: the scene is driven by the three PLCs through 
    | `m1-s7.invalid`, `tls.pinned-fingerprints=CHANGE-ME` | the S7-1500's address and its certificate's SHA-256 fingerprint |
    | `m2-twincat.invalid`, `target-ams-net-id=CHANGE-ME` | the IPC's address and AMS Net ID |
    | `m3-m580.invalid` | the M580's address |
-   | `knx-gateway.invalid` | the KNX IP interface's address |
-   | `0/0/1` (in `0/0/1:DPT1.001`, three mappings) | the switch's group address |
    | `ioList.path` (`CHANGE-ME/...`) | where `oip/io-list.csv` is on the bridge's machine (for **Re-import**) |
 
    Then **Import** it in the bridge (the bridge checks everything before it replaces anything).
@@ -89,22 +87,31 @@ In this mode OIP runs no program: the scene is driven by the three PLCs through 
    bridge's machine (readable by its owner only), under the profiles the connection strings name: `m1-s7` (the
    S7-1500's password, see its README) and `m2-twincat` (the bridge's client certificate for Secure ADS, see the
    TwinCAT README). Register the Secure ADS route once, before the bridge connects.
-6. **The KNX switch:** pick the group address the switch sends **and a device answers read requests for** (normally
-   the light actuator's switching object, with its read flag set). The bridge receives every telegram the switch
-   sends, and in addition asks for the value once a second; if nobody answers, the `KNX` mappings show a failing
-   read every second, while presses still get through.
-7. Press **Play** in OIP and turn the switch on, then press **Start** on the three machines.
+6. Press **Play** in OIP, then **Start** on the three machines (M3, M2, M1). After a stop of the bridge or a PLC,
+   press **Reset** first (see [When something stops](#when-something-stops)).
+
+The template switches the line on without KNX: its three `*.lineon` mappings hold each PLC's `LineOn` true (the
+expression `true`; their source, M1's colour sensor, is only there because a mapping needs one). To stop the whole
+line, set the three expressions to `false`.
+
+**With the KNX switch:** generate the configuration with `--knx`
+(`bridge/make_config.py signals.csv oip/io-list.csv -o <your config> --knx`). It adds the connection `KNX` and takes
+`LineOn` from the switch. Two more placeholders: `knx-gateway.invalid` (the KNX IP interface's address) and `0/0/1`
+in `0/0/1:DPT1.001` (three mappings, the switch's group address). Pick the group address the switch sends **and a
+device answers read requests for** (normally the light actuator's switching object, with its read flag set). The
+bridge receives every telegram the switch sends, and in addition asks for the value once a second; if nobody
+answers, the `KNX` mappings show a failing read every second, while presses still get through.
 
 To switch back to the simulator, set **Runs on: the simulator** again; nothing else changes.
 
 ## Signals
 
 What the bridge maps: sensors from OIP to the machine's PLC, actuators from the PLC to OIP (each actuator has exactly
-one writer), hand-overs from PLC to PLC, the switch to each PLC's `LineOn`. "OIP tag / from" is the scene tag for
+one writer), hand-overs from PLC to PLC, and each PLC's `LineOn` (held true, or from the switch with `--knx`). "OIP tag / from" is the scene tag for
 sensors and actuators, and the sending machine (or `KNX`) for inputs from elsewhere.
 
 Each machine: `State` 0 stopped, 2 running, 3 starved (waiting for boxes), 4 blocked (waiting for the next machine), 9
-faulted. `LineOn` and the machine's own **Start** (latched) let it run; **Stop** or the switch off stops it; a fault
+faulted. `LineOn` and the machine's own **Start** (latched) let it run; **Stop** or `LineOn` off stops it; a fault
 stops it until **Reset** (then **Start** again). Stack light: green running, amber waiting, red faulted.
 
 ### M1 Infeed & Inspection (S7-1500)
@@ -253,9 +260,9 @@ values from the PLCs directly, with the same drivers; the bridge does not map th
 
 ## When something stops
 
-- **The switch is turned off:** every machine stops at once (actuators off, `State` 0) and starts again only with
-  the switch on and its **Start** pressed. Boxes on the belts stay where they are and are tracked on.
-- **The KNX connection drops:** the PLCs keep the last `LineOn`; the line carries on as it was.
+- **`LineOn` goes off** (the `*.lineon` expressions set to `false`, or the KNX switch turned off): every machine
+  stops at once (actuators off, `State` 0) and starts again only with `LineOn` back on and its **Start** pressed. Boxes on the belts stay where they are and are tracked on.
+- **The KNX connection drops** (with `--knx`): the PLCs keep the last `LineOn`; the line carries on as it was.
 - **A PLC stops answering:** the bridge's watchdog switches that machine's actuators in the scene off; its neighbours
   see its heartbeat stop and fault after 3 s (`AlarmWord` bit 1 or 2), so the line stops instead of piling up boxes.
   When it answers again: **Reset**, then **Start** on the faulted machines.

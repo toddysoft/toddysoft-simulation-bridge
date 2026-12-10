@@ -15,10 +15,11 @@ TABLE = os.path.join(EXAMPLE, "signals.csv")
 IO_LIST = os.path.join(EXAMPLE, "oip", "io-list.csv")
 
 
-def generate(table=TABLE, io_list=IO_LIST):
+def generate(table=TABLE, io_list=IO_LIST, *options):
     with tempfile.TemporaryDirectory() as d:
         out = os.path.join(d, "config.json")
-        p = subprocess.run([sys.executable, "-I", GENERATOR, table, io_list, "-o", out], capture_output=True, text=True)
+        p = subprocess.run([sys.executable, "-I", GENERATOR, table, io_list, "-o", out, *options],
+                           capture_output=True, text=True)
         config = None
         if p.returncode == 0:
             with open(out) as f:
@@ -50,7 +51,7 @@ class MakeConfigTest(unittest.TestCase):
         self.assertEqual(2, self.config["version"])
         self.assertEqual("oip", self.config["simulator"])
         self.assertEqual({"enabled": True, "timeoutMs": 1000}, self.config["watchdog"])
-        self.assertEqual(["OIP", "M1_S7", "M2_TwinCAT", "M3_M580", "KNX"], [c["name"] for c in self.config["connections"]])
+        self.assertEqual(["OIP", "M1_S7", "M2_TwinCAT", "M3_M580"], [c["name"] for c in self.config["connections"]])
         self.assertEqual("scene", self.conn["OIP"]["role"])
         self.assertTrue(all(c["role"] == "plc" for n, c in self.conn.items() if n != "OIP"))
         self.assertEqual(len(self.config["mappings"]), len({m["id"] for m in self.config["mappings"]}))
@@ -72,7 +73,7 @@ class MakeConfigTest(unittest.TestCase):
                               and s["machine"] == r["from"] and f'{r["from"]}_{s["signal"]}' == r["signal"])
                 expected.append((plc[r["from"]], sender[column[r["from"]]], plc[r["machine"]], symbol))
             elif r["kind"] == "line":
-                expected.append(("KNX", "0/0/1:DPT1.001", plc[r["machine"]], symbol))
+                expected.append(("OIP", self.scene["M1_Colour"], plc[r["machine"]], symbol))
         self.assertEqual(sorted(expected), sorted(ends))
         data = {r[column[r["machine"]]] for r in table if r["kind"] == "data"}
         self.assertFalse(data & {e[1] for e in ends} | data & {e[3] for e in ends}, "data rows are not mapped")
@@ -81,9 +82,25 @@ class MakeConfigTest(unittest.TestCase):
         targets = [(e[2], e[3]) for e in self.ends()]
         self.assertEqual(len(targets), len(set(targets)))
 
+    def test_line_is_on_without_knx(self):
+        # without the switch, each PLC's LineOn is held true: a mapping whose expression ignores its source
+        line = [m for m in self.config["mappings"] if m["id"].endswith(".lineon")]
+        self.assertEqual(3, len(line))
+        self.assertTrue(all(m["transformation"] == {"expression": "true"} for m in line), line)
+        self.assertTrue(all("transformation" not in m for m in self.config["mappings"] if m not in line))
+
     def test_knx_is_only_a_source(self):
-        # the switch is read, never written: nothing goes back onto the KNX bus
-        knx = [e for e in self.ends() if "KNX" in (e[0], e[2])]
+        # with --knx the switch drives LineOn; it is read, never written: nothing goes back onto the KNX bus
+        code, err, config = generate(TABLE, IO_LIST, "--knx")
+        self.assertEqual(0, code, err)
+        name_of = {c["id"]: c["name"] for c in config["connections"]}
+        self.assertEqual(["OIP", "M1_S7", "M2_TwinCAT", "M3_M580", "KNX"], [c["name"] for c in config["connections"]])
+        self.assertEqual("knxnet-ip:udp://knx-gateway.invalid:3671?request-timeout-ms=1000",
+                         config["connections"][-1]["connectionString"])
+        ends = [(name_of[m["source"]["connectionId"]], m["source"]["address"],
+                 name_of[m["target"]["connectionId"]], m["target"]["address"]) for m in config["mappings"]]
+        self.assertTrue(all("transformation" not in m for m in config["mappings"]))
+        knx = [e for e in ends if "KNX" in (e[0], e[2])]
         self.assertEqual(3, len(knx))
         self.assertTrue(all(e[0] == "KNX" and e[2] != "KNX" for e in knx), knx)
         self.assertEqual({("M1_S7", '"Line".LineOn'), ("M2_TwinCAT", "GVL_Line.LineOn"), ("M3_M580", "Line_LineOn")},
@@ -98,8 +115,6 @@ class MakeConfigTest(unittest.TestCase):
         self.assertEqual("ads:tls://m2-twincat.invalid?auth-ref=m2-twincat&target-ams-net-id=CHANGE-ME&target-ams-port=851",
                          self.conn["M2_TwinCAT"]["connectionString"])
         self.assertEqual("umas:tcp://m3-m580.invalid?unit-identifier=1", self.conn["M3_M580"]["connectionString"])
-        self.assertEqual("knxnet-ip:udp://knx-gateway.invalid:3671?request-timeout-ms=1000",
-                         self.conn["KNX"]["connectionString"])
 
     def test_no_site_values(self):
         text = json.dumps(self.config)

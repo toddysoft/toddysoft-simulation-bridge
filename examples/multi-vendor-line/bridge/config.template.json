@@ -31,12 +31,6 @@
       "name": "M3_M580",
       "role": "plc",
       "connectionString": "umas:tcp://m3-m580.invalid?unit-identifier=1"
-    },
-    {
-      "id": "knx",
-      "name": "KNX",
-      "role": "plc",
-      "connectionString": "knxnet-ip:udp://knx-gateway.invalid:3671?request-timeout-ms=1000"
     }
   ],
   "tags": [],
@@ -1210,38 +1204,47 @@
     {
       "id": "m1.lineon",
       "source": {
-        "connectionId": "knx",
-        "address": "0/0/1:DPT1.001"
+        "connectionId": "oip",
+        "address": "%IW0"
       },
       "target": {
         "connectionId": "m1-s7",
         "address": "\"Line\".LineOn"
       },
-      "enabled": true
+      "enabled": true,
+      "transformation": {
+        "expression": "true"
+      }
     },
     {
       "id": "m2.lineon",
       "source": {
-        "connectionId": "knx",
-        "address": "0/0/1:DPT1.001"
+        "connectionId": "oip",
+        "address": "%IW0"
       },
       "target": {
         "connectionId": "m2-twincat",
         "address": "GVL_Line.LineOn"
       },
-      "enabled": true
+      "enabled": true,
+      "transformation": {
+        "expression": "true"
+      }
     },
     {
       "id": "m3.lineon",
       "source": {
-        "connectionId": "knx",
-        "address": "0/0/1:DPT1.001"
+        "connectionId": "oip",
+        "address": "%IW0"
       },
       "target": {
         "connectionId": "m3-m580",
         "address": "Line_LineOn"
       },
-      "enabled": true
+      "enabled": true,
+      "transformation": {
+        "expression": "true"
+      }
     }
   ]
 }

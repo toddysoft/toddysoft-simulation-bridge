@@ -2,11 +2,16 @@
 """Write the bridge configuration of the multi-vendor line from its signal table and OIP's I/O list.
 
     make_config.py <signals.csv> <io-list.csv> -o <config.template.json>
+    make_config.py <signals.csv> <io-list.csv> -o <config.json> --knx   # the office KNX switch turns the line on
     make_config.py <signals.csv> --tables          # Markdown signal tables per machine, for the README
 
 The configuration is the bridge's config.json (version 2, as its Export writes it) with placeholders for every site
 value: hosts end in .invalid, secrets are CHANGE-ME, the KNX group address is 0/0/1. Import it into the bridge after
 filling them in.
+
+Without --knx, each PLC's LineOn is held true by a mapping with the expression `true` (its source, a scene sensor, is
+only there because a mapping needs one): the line runs as soon as its machines are started. Set the expression to
+`false` to switch the line off.
 
 Exit 0: written. 1: findings, one per line on stderr. 2: wrong usage.
 """
@@ -17,6 +22,7 @@ import json
 import sys
 
 KNX_GROUP = "0/0/1:DPT1.001"  # the switch's group address, a DPT 1.001 switch value
+LINE_ON_SOURCE = "M1_Colour"  # without KNX: the scene sensor the always-true LineOn mappings are attached to
 SCENE = {"id": "oip", "name": "OIP", "role": "scene",
          "connectionString": "modbus-tcp://oip-sim.invalid:5020?default-payload-byte-order=LITTLE_ENDIAN_BYTE_SWAP"
                              "&ping-address=coil:1",
@@ -67,15 +73,16 @@ def symbol(row):
     return row[PLCS[row["machine"]]["column"]]
 
 
-def build(rows, io_tags, io_hash):
+def build(rows, io_tags, io_hash, knx=False):
     findings, mappings = [], []
     scene = {t["name"]: t for t in io_tags}
 
     def ref(connection, address):
         return {"connectionId": connection, "address": address}
 
-    def add(mapping_id, source, target):
-        mappings.append({"id": mapping_id, "source": source, "target": target, "enabled": True})
+    def add(mapping_id, source, target, transformation=None):
+        mappings.append({"id": mapping_id, "source": source, "target": target, "enabled": True,
+                         **({"transformation": transformation} if transformation else {})})
 
     for r in rows:
         machine, kind, plc = r["machine"], r["kind"], PLCS[r["machine"]]
@@ -99,8 +106,11 @@ def build(rows, io_tags, io_hash):
                 continue
             add(f"{machine}.{r['signal']}".lower(), ref(PLCS[r["from"]]["id"], symbol(sender[0])),
                 ref(plc["id"], symbol(r)))
-        elif kind == "line":
+        elif kind == "line" and knx:
             add(f"{machine}.lineon".lower(), ref(KNX["id"], KNX_GROUP), ref(plc["id"], symbol(r)))
+        elif kind == "line":
+            add(f"{machine}.lineon".lower(), ref("oip", scene[LINE_ON_SOURCE]["address"]), ref(plc["id"], symbol(r)),
+                {"expression": "true"})
 
     targets = {}
     for m in mappings:
@@ -110,7 +120,7 @@ def build(rows, io_tags, io_hash):
         targets[key] = m["id"]
 
     connections = [SCENE] + [{"id": p["id"], "name": p["name"], "role": "plc",
-                              "connectionString": p["connectionString"]} for p in PLCS.values()] + [KNX]
+                              "connectionString": p["connectionString"]} for p in PLCS.values()] + ([KNX] if knx else [])
     config = {
         "version": 2,
         "simulator": "oip",
@@ -156,6 +166,7 @@ def main(argv):
     parser.add_argument("io_list", nargs="?")
     parser.add_argument("-o", dest="output")
     parser.add_argument("--tables", action="store_true")
+    parser.add_argument("--knx", action="store_true", help="the office KNX switch turns the line on")
     args = parser.parse_args(argv)
     if args.tables == bool(args.io_list or args.output) or (not args.tables and not (args.io_list and args.output)):
         parser.error("give <io-list.csv> -o <file>, or --tables")
@@ -163,7 +174,7 @@ def main(argv):
     if args.tables:
         print(tables(rows))
         return 0
-    config, findings = build(rows, *read_io_list(args.io_list))
+    config, findings = build(rows, *read_io_list(args.io_list), knx=args.knx)
     for finding in findings:
         print(finding, file=sys.stderr)
     if findings:
