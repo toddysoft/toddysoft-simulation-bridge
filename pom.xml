@@ -58,7 +58,7 @@
         <!-- Versions as Apache PLC4X 1.0.0 manages them (plc4x-parent 1.0.0). -->
         <plc4x.version>1.0.0</plc4x.version>
         <!-- ToddySoft Connect drivers, used only by the bridge distribution's tsc-drivers profile. -->
-        <tsc.version>1.3.0-SNAPSHOT</tsc.version>
+        <tsc.version>1.4.0-SNAPSHOT</tsc.version>
         <jackson.version>2.22.2</jackson.version>
         <jackson-annotations.version>2.22</jackson-annotations.version>
         <slf4j.version>2.0.18</slf4j.version>
