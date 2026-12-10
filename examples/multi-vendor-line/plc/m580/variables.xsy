@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<VariablesExchangeFile>
+	<fileHeader company="Schneider Automation" product="Control Expert V16.2" dateTime="date_and_time#2026-12-10-0:0:0" content="Variable source file" DTDVersion="41"></fileHeader>
+	<contentHeader name="Project" version="0.0.000" dateTime="date_and_time#2026-12-10-0:0:0"></contentHeader>
+	<dataBlock>
+		<variables name="Sim_Lane1Run" typeName="BOOL">
+			<comment>actuator: lane 1 rollers run</comment>
+		</variables>
+		<variables name="Sim_Lane2Run" typeName="BOOL">
+			<comment>actuator: lane 2 rollers run</comment>
+		</variables>
+		<variables name="Sim_Lane3Run" typeName="BOOL">
+			<comment>actuator: lane 3 rollers run</comment>
+		</variables>
+		<variables name="Sim_Stop1" typeName="BOOL">
+			<comment>actuator: lane 1 blade stop raised</comment>
+		</variables>
+		<variables name="Sim_Stop2" typeName="BOOL">
+			<comment>actuator: lane 2 blade stop raised</comment>
+		</variables>
+		<variables name="Sim_Stop3" typeName="BOOL">
+			<comment>actuator: lane 3 blade stop raised</comment>
+		</variables>
+		<variables name="Sim_LaneIn1" typeName="BOOL">
+			<comment>sensor: box entering lane 1</comment>
+		</variables>
+		<variables name="Sim_LaneIn2" typeName="BOOL">
+			<comment>sensor: box entering lane 2</comment>
+		</variables>
+		<variables name="Sim_LaneIn3" typeName="BOOL">
+			<comment>sensor: box entering lane 3</comment>
+		</variables>
+		<variables name="Sim_LaneOut1" typeName="BOOL">
+			<comment>sensor: box leaving lane 1 past its stop</comment>
+		</variables>
+		<variables name="Sim_LaneOut2" typeName="BOOL">
+			<comment>sensor: box leaving lane 2 past its stop</comment>
+		</variables>
+		<variables name="Sim_LaneOut3" typeName="BOOL">
+			<comment>sensor: box leaving lane 3 past its stop</comment>
+		</variables>
+		<variables name="Sim_OutfeedRun" typeName="BOOL">
+			<comment>actuator: outfeed belt runs</comment>
+		</variables>
+		<variables name="Sim_OutfeedSpeedCmd" typeName="REAL">
+			<comment>actuator: outfeed belt speed set-point, m/s</comment>
+		</variables>
+		<variables name="Sim_OutfeedEndEye" typeName="BOOL">
+			<comment>sensor: box at the outfeed's end</comment>
+		</variables>
+		<variables name="Sim_ShipCount" typeName="INT">
+			<comment>sensor: boxes shipped</comment>
+		</variables>
+		<variables name="Sim_ShipRate" typeName="REAL">
+			<comment>sensor: boxes shipped per minute</comment>
+		</variables>
+		<variables name="Sim_ShipCycle" typeName="REAL">
+			<comment>sensor: average box lead time, s</comment>
+		</variables>
+		<variables name="Sim_OutfeedBlock" typeName="BOOL">
+			<comment>actuator: downstream refuses boxes (shipping blocked)</comment>
+		</variables>
+		<variables name="Sim_StartBtn" typeName="BOOL">
+			<comment>sensor: Start button</comment>
+		</variables>
+		<variables name="Sim_StopBtn" typeName="BOOL">
+			<comment>sensor: Stop button</comment>
+		</variables>
+		<variables name="Sim_ResetBtn" typeName="BOOL">
+			<comment>sensor: Reset button</comment>
+		</variables>
+		<variables name="Sim_Light" typeName="INT">
+			<comment>actuator: stack light: 1 green, 2 amber, 4 red</comment>
+		</variables>
+		<variables name="Line_M2_Heartbeat" typeName="INT">
+			<comment>handover: from M2: counts up every second</comment>
+		</variables>
+		<variables name="Line_LaneReady1" typeName="BOOL">
+			<comment>handover: lane 1 can take another box</comment>
+		</variables>
+		<variables name="Line_LaneReady2" typeName="BOOL">
+			<comment>handover: lane 2 can take another box</comment>
+		</variables>
+		<variables name="Line_LaneReady3" typeName="BOOL">
+			<comment>handover: lane 3 can take another box</comment>
+		</variables>
+		<variables name="Line_Heartbeat" typeName="INT">
+			<comment>handover: counts up every second</comment>
+		</variables>
+		<variables name="Line_LineOn" typeName="BOOL">
+			<comment>line: line switched on (office KNX switch)</comment>
+		</variables>
+		<variables name="Line_State" typeName="INT">
+			<comment>data: 0 stopped, 1 idle, 2 running, 3 starved, 4 blocked, 9 faulted</comment>
+		</variables>
+		<variables name="Line_GoodCount" typeName="DINT">
+			<comment>data: good boxes passed on (M1), sorted (M2), shipped (M3)</comment>
+		</variables>
+		<variables name="Line_RejectCount" typeName="DINT">
+			<comment>data: boxes rejected (M1), run off unsorted (M2); 0 on M3</comment>
+		</variables>
+		<variables name="Line_CycleTimeMs" typeName="DINT">
+			<comment>data: ms between the last two good boxes</comment>
+		</variables>
+		<variables name="Line_BeltSpeed" typeName="REAL">
+			<comment>data: commanded speed of the main belt, m/s</comment>
+		</variables>
+		<variables name="Line_AlarmWord" typeName="INT">
+			<comment>data: bit 0 jam, 1 upstream heartbeat lost, 2 downstream heartbeat lost, 3 unannounced box (M2)</comment>
+		</variables>
+		<variables name="Line_RunSeconds" typeName="DINT">
+			<comment>data: seconds in RUNNING since start-up</comment>
+		</variables>
+		<variables name="Line_Lane1Fill" typeName="INT">
+			<comment>data: boxes held in lane 1</comment>
+		</variables>
+		<variables name="Line_Lane2Fill" typeName="INT">
+			<comment>data: boxes held in lane 2</comment>
+		</variables>
+		<variables name="Line_Lane3Fill" typeName="INT">
+			<comment>data: boxes held in lane 3</comment>
+		</variables>
+		<variables name="Line_BatchesShipped" typeName="DINT">
+			<comment>data: batches of 4 released</comment>
+		</variables>
+		<variables name="DownstreamStop" typeName="BOOL">
+			<comment>operator: shipping refuses boxes</comment>
+		</variables>
+		<variables name="JamTime" typeName="TIME">
+			<comment>set value</comment>
+			<variableInit value="T#4s"></variableInit>
+		</variables>
+		<variables name="BatchSize" typeName="INT">
+			<comment>set value</comment>
+			<variableInit value="4"></variableInit>
+		</variables>
+		<variables name="Speed" typeName="REAL">
+			<comment>set value: outfeed speed, m/s</comment>
+			<variableInit value="0.6"></variableInit>
+		</variables>
+		<variables name="Init" typeName="BOOL">
+		</variables>
+		<variables name="Started" typeName="BOOL">
+		</variables>
+		<variables name="Run" typeName="BOOL">
+		</variables>
+		<variables name="Faulted" typeName="BOOL">
+		</variables>
+		<variables name="AlarmJam" typeName="BOOL">
+		</variables>
+		<variables name="AlarmUp" typeName="BOOL">
+			<comment>M2's heartbeat stopped</comment>
+		</variables>
+		<variables name="StartEdge" typeName="R_TRIG">
+		</variables>
+		<variables name="StopEdge" typeName="R_TRIG">
+		</variables>
+		<variables name="ResetEdge" typeName="R_TRIG">
+		</variables>
+		<variables name="In1" typeName="R_TRIG">
+		</variables>
+		<variables name="In2" typeName="R_TRIG">
+		</variables>
+		<variables name="In3" typeName="R_TRIG">
+		</variables>
+		<variables name="In1F" typeName="TOF">
+			<comment>eyes are debounced: a box must be gone 200 ms before the next one counts</comment>
+		</variables>
+		<variables name="In2F" typeName="TOF">
+		</variables>
+		<variables name="In3F" typeName="TOF">
+		</variables>
+		<variables name="OutF" typeName="TOF">
+		</variables>
+		<variables name="OutFall" typeName="F_TRIG">
+			<comment>a box of the releasing lane has passed its out eye</comment>
+		</variables>
+		<variables name="Clock" typeName="TON">
+		</variables>
+		<variables name="Ticks" typeName="DINT">
+		</variables>
+		<variables name="Tenths" typeName="INT">
+		</variables>
+		<variables name="LastGoodTicks" typeName="DINT">
+		</variables>
+		<variables name="HbUp" typeName="TON">
+		</variables>
+		<variables name="LastHbUp" typeName="INT">
+		</variables>
+		<variables name="OutfeedFull" typeName="TON">
+			<comment>a box stands at the outfeed's end: shipping takes nothing</comment>
+		</variables>
+		<variables name="JamOutfeed" typeName="TON">
+		</variables>
+		<variables name="LaneClear" typeName="TON">
+			<comment>the releasing lane's out eye has been clear long enough: the batch is out</comment>
+		</variables>
+		<variables name="Spacing" typeName="TON">
+			<comment>time since the last batch left, so batches do not land on each other</comment>
+		</variables>
+		<variables name="Fill" typeName="ARRAY[1..3] OF INT">
+		</variables>
+		<variables name="Releasing" typeName="INT">
+			<comment>lane releasing its batch, 0 = none</comment>
+		</variables>
+		<variables name="LastShip" typeName="INT">
+		</variables>
+		<variables name="Shipped" typeName="INT">
+		</variables>
+		<variables name="LaneOut" typeName="BOOL">
+		</variables>
+		<variables name="Full" typeName="BOOL">
+		</variables>
+		<variables name="Empty" typeName="BOOL">
+		</variables>
+		<variables name="i" typeName="INT">
+		</variables>
+	</dataBlock>
+</VariablesExchangeFile>
