@@ -48,6 +48,8 @@
     "tests/outfeed-blocked.test.json",
     "tests/production-data.test.json",
     "tests/reset-forgets-lost-boxes.test.json",
-    "tests/m1-waits-keeps-colours.test.json"
+    "tests/m1-waits-keeps-colours.test.json",
+    "tests/m2-reset-with-box-in-transit.test.json",
+    "tests/m2-keeps-gaps.test.json"
   ]
 }

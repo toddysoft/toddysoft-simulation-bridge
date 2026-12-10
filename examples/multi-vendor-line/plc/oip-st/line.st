@@ -288,7 +288,8 @@ PROGRAM M2Sorter
 (* M2 Sorter: takes the boxes M1 announces, pushes each into the lane of its colour; waits when that lane is full *)
 VAR CONSTANT
   JamTime : TIME := T#4s;
-  PushPulse : TIME := T#1s;
+  PushPulse : TIME := T#500ms;    (* the blade is out in 0.25 s and back in 0.25 s: it blocks the belt about 0.75 s *)
+  MinAge : DINT := 15;             (* tenths of a second: an announcement younger than this cannot be the entering box *)
   Speed : REAL := 0.5;
   Capacity : INT := 6;             (* boxes announced or on the sorter before M2 stops taking more *)
 END_VAR
@@ -332,6 +333,7 @@ VAR
   LastToken : INT;                 (* the last token M1 sent *)
   LastOverflow : INT;
   Announced : ARRAY[1..8] OF INT;  (* colours M1 announced, of boxes not yet at the entry eye *)
+  AnnTicks : ARRAY[1..8] OF DINT;  (* when each announcement arrived *)
   ACount : INT;
   BColour : ARRAY[1..8] OF INT;    (* boxes on the sorter, oldest first *)
   BZone : ARRAY[1..8] OF INT;      (* 0 before diverter 1, d after diverter d, 9 = gone *)
@@ -415,17 +417,19 @@ END_VAR
     IF ACount < 8 THEN
       ACount := ACount + 1;
       Announced[ACount] := M2_in_M1_PartToken MOD 4;   (* the token is sequence number * 4 + colour *)
+      AnnTicks[ACount] := Ticks;
     END_IF;
   END_IF;
   IF EntryIn.Q THEN
-    IF ACount > 0 THEN
-      c := Announced[1];
-      FOR j := 1 TO ACount - 1 DO Announced[j] := Announced[j + 1]; END_FOR;
-      ACount := ACount - 1;
-    ELSE
-      c := 0;
-      AlarmUnannounced := TRUE;
+    c := 0;   (* unknown: runs off the end *)
+    IF ACount > 0 THEN   (* nested: ST evaluates every operand *)
+      IF Ticks - AnnTicks[1] >= MinAge THEN   (* a box takes only an announcement old enough to be its own *)
+        c := Announced[1];
+        FOR j := 1 TO ACount - 1 DO Announced[j] := Announced[j + 1]; AnnTicks[j] := AnnTicks[j + 1]; END_FOR;
+        ACount := ACount - 1;
+      END_IF;
     END_IF;
+    IF c = 0 THEN AlarmUnannounced := TRUE; END_IF;
     IF BCount < 8 THEN
       BCount := BCount + 1;
       BColour[BCount] := c;

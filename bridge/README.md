@@ -115,7 +115,9 @@ for the cause).
 ## Using the bridge with Open Industry Project
 
 OIP's desktop app (Windows or Linux; external PLCs do not work in the web version) has a Modbus TCP
-server that a PLC polls. The bridge is that PLC, so OIP needs no changes:
+server that a PLC polls. The bridge is that PLC, so OIP needs no changes. Modbus cannot browse: it knows
+only numbered coils and registers, without names or types. So the bridge takes the scene's tags (name,
+address, type, sensor or actuator) from the I/O list that OIP exports:
 
 1. **In OIP:** wire the scene's sensors and actuators, then **Simulation > Assign I/O Addresses**:
    every wired tag gets an address (`%IX0.0` for bit sensors, `%QX0.0` for bit actuators, `%IW0` for
