@@ -1,0 +1,1247 @@
+{
+  "version": 2,
+  "simulator": "oip",
+  "paused": false,
+  "watchdog": {
+    "enabled": true,
+    "timeoutMs": 1000
+  },
+  "connections": [
+    {
+      "id": "oip",
+      "name": "OIP",
+      "role": "scene",
+      "connectionString": "modbus-tcp://oip-sim.invalid:5020?default-payload-byte-order=LITTLE_ENDIAN_BYTE_SWAP&ping-address=coil:1",
+      "pollIntervalMs": 5
+    },
+    {
+      "id": "m1-s7",
+      "name": "M1_S7",
+      "role": "plc",
+      "connectionString": "s7://m1-s7.invalid?auth-ref=m1-s7&min-protocol=v3-tls&tls.pinned-fingerprints=CHANGE-ME"
+    },
+    {
+      "id": "m2-twincat",
+      "name": "M2_TwinCAT",
+      "role": "plc",
+      "connectionString": "ads:tls://m2-twincat.invalid?auth-ref=m2-twincat&target-ams-net-id=CHANGE-ME&target-ams-port=851"
+    },
+    {
+      "id": "m3-m580",
+      "name": "M3_M580",
+      "role": "plc",
+      "connectionString": "umas:tcp://m3-m580.invalid?unit-identifier=1"
+    },
+    {
+      "id": "knx",
+      "name": "KNX",
+      "role": "plc",
+      "connectionString": "knxnet-ip:udp://knx-gateway.invalid:3671?request-timeout-ms=1000"
+    }
+  ],
+  "tags": [],
+  "ioList": {
+    "path": "CHANGE-ME/examples/multi-vendor-line/oip/io-list.csv",
+    "fileHash": "sha256:f41091ea22d8d6ac57d98e7af98c57800816390bc57c5847c26680810f1a4cb2",
+    "tags": [
+      {
+        "name": "M1_BeltRun",
+        "address": "%QX0.0",
+        "type": "BOOL",
+        "direction": "actuator",
+        "device": "M1 Belt.runTag",
+        "line": 3
+      },
+      {
+        "name": "M1_SpawnRun",
+        "address": "%QX0.1",
+        "type": "BOOL",
+        "direction": "actuator",
+        "device": "M1 Spawner.runTag",
+        "line": 4
+      },
+      {
+        "name": "M1_Reject",
+        "address": "%QX0.2",
+        "type": "BOOL",
+        "direction": "actuator",
+        "device": "M1 Reject.tag",
+        "line": 5
+      },
+      {
+        "name": "M2_BeltRun",
+        "address": "%QX0.3",
+        "type": "BOOL",
+        "direction": "actuator",
+        "device": "M2 Sorter Belt.runTag",
+        "line": 6
+      },
+      {
+        "name": "M2_Divert1",
+        "address": "%QX0.4",
+        "type": "BOOL",
+        "direction": "actuator",
+        "device": "M2 Diverter 1.tag",
+        "line": 7
+      },
+      {
+        "name": "M2_Divert2",
+        "address": "%QX0.5",
+        "type": "BOOL",
+        "direction": "actuator",
+        "device": "M2 Diverter 2.tag",
+        "line": 8
+      },
+      {
+        "name": "M2_Divert3",
+        "address": "%QX0.6",
+        "type": "BOOL",
+        "direction": "actuator",
+        "device": "M2 Diverter 3.tag",
+        "line": 9
+      },
+      {
+        "name": "M3_Lane1Run",
+        "address": "%QX0.7",
+        "type": "BOOL",
+        "direction": "actuator",
+        "device": "M3 Lane 1.runTag",
+        "line": 10
+      },
+      {
+        "name": "M3_Lane2Run",
+        "address": "%QX1.0",
+        "type": "BOOL",
+        "direction": "actuator",
+        "device": "M3 Lane 2.runTag",
+        "line": 11
+      },
+      {
+        "name": "M3_Lane3Run",
+        "address": "%QX1.1",
+        "type": "BOOL",
+        "direction": "actuator",
+        "device": "M3 Lane 3.runTag",
+        "line": 12
+      },
+      {
+        "name": "M3_Stop1",
+        "address": "%QX1.2",
+        "type": "BOOL",
+        "direction": "actuator",
+        "device": "M3 Stop 1.tag",
+        "line": 13
+      },
+      {
+        "name": "M3_Stop2",
+        "address": "%QX1.3",
+        "type": "BOOL",
+        "direction": "actuator",
+        "device": "M3 Stop 2.tag",
+        "line": 14
+      },
+      {
+        "name": "M3_Stop3",
+        "address": "%QX1.4",
+        "type": "BOOL",
+        "direction": "actuator",
+        "device": "M3 Stop 3.tag",
+        "line": 15
+      },
+      {
+        "name": "M3_OutfeedRun",
+        "address": "%QX1.5",
+        "type": "BOOL",
+        "direction": "actuator",
+        "device": "M3 Outfeed.runTag",
+        "line": 16
+      },
+      {
+        "name": "M3_OutfeedBlock",
+        "address": "%QX1.6",
+        "type": "BOOL",
+        "direction": "actuator",
+        "device": "M3 Shipping.blockTag",
+        "line": 17
+      },
+      {
+        "name": "M1_HeightOk",
+        "address": "%IX0.0",
+        "type": "BOOL",
+        "direction": "sensor",
+        "device": "M1 Height Gate.tag",
+        "line": 18
+      },
+      {
+        "name": "M1_InspectEye",
+        "address": "%IX0.1",
+        "type": "BOOL",
+        "direction": "sensor",
+        "device": "M1 Height Eye.tag",
+        "line": 19
+      },
+      {
+        "name": "M1_RejectEye",
+        "address": "%IX0.2",
+        "type": "BOOL",
+        "direction": "sensor",
+        "device": "M1 Reject Eye.tag",
+        "line": 20
+      },
+      {
+        "name": "M1_ExitEye",
+        "address": "%IX0.3",
+        "type": "BOOL",
+        "direction": "sensor",
+        "device": "M1 Exit Eye.tag",
+        "line": 21
+      },
+      {
+        "name": "M1_StartBtn",
+        "address": "%IX0.4",
+        "type": "BOOL",
+        "direction": "sensor",
+        "device": "M1 Start.tag",
+        "line": 22
+      },
+      {
+        "name": "M1_StopBtn",
+        "address": "%IX0.5",
+        "type": "BOOL",
+        "direction": "sensor",
+        "device": "M1 Stop.tag",
+        "line": 23
+      },
+      {
+        "name": "M1_ResetBtn",
+        "address": "%IX0.6",
+        "type": "BOOL",
+        "direction": "sensor",
+        "device": "M1 Reset.tag",
+        "line": 24
+      },
+      {
+        "name": "M2_EntryEye",
+        "address": "%IX0.7",
+        "type": "BOOL",
+        "direction": "sensor",
+        "device": "M2 Entry Eye.tag",
+        "line": 25
+      },
+      {
+        "name": "M2_DivertEye1",
+        "address": "%IX1.0",
+        "type": "BOOL",
+        "direction": "sensor",
+        "device": "M2 Divert Eye 1.tag",
+        "line": 26
+      },
+      {
+        "name": "M2_DivertEye2",
+        "address": "%IX1.1",
+        "type": "BOOL",
+        "direction": "sensor",
+        "device": "M2 Divert Eye 2.tag",
+        "line": 27
+      },
+      {
+        "name": "M2_DivertEye3",
+        "address": "%IX1.2",
+        "type": "BOOL",
+        "direction": "sensor",
+        "device": "M2 Divert Eye 3.tag",
+        "line": 28
+      },
+      {
+        "name": "M2_StartBtn",
+        "address": "%IX1.3",
+        "type": "BOOL",
+        "direction": "sensor",
+        "device": "M2 Start.tag",
+        "line": 29
+      },
+      {
+        "name": "M2_StopBtn",
+        "address": "%IX1.4",
+        "type": "BOOL",
+        "direction": "sensor",
+        "device": "M2 Stop.tag",
+        "line": 30
+      },
+      {
+        "name": "M2_ResetBtn",
+        "address": "%IX1.5",
+        "type": "BOOL",
+        "direction": "sensor",
+        "device": "M2 Reset.tag",
+        "line": 31
+      },
+      {
+        "name": "M3_LaneIn1",
+        "address": "%IX1.6",
+        "type": "BOOL",
+        "direction": "sensor",
+        "device": "M3 Lane Eye 1.tag",
+        "line": 32
+      },
+      {
+        "name": "M3_LaneIn2",
+        "address": "%IX1.7",
+        "type": "BOOL",
+        "direction": "sensor",
+        "device": "M3 Lane Eye 2.tag",
+        "line": 33
+      },
+      {
+        "name": "M3_LaneIn3",
+        "address": "%IX2.0",
+        "type": "BOOL",
+        "direction": "sensor",
+        "device": "M3 Lane Eye 3.tag",
+        "line": 34
+      },
+      {
+        "name": "M3_LaneOut1",
+        "address": "%IX2.1",
+        "type": "BOOL",
+        "direction": "sensor",
+        "device": "M3 Out Eye 1.tag",
+        "line": 35
+      },
+      {
+        "name": "M3_LaneOut2",
+        "address": "%IX2.2",
+        "type": "BOOL",
+        "direction": "sensor",
+        "device": "M3 Out Eye 2.tag",
+        "line": 36
+      },
+      {
+        "name": "M3_LaneOut3",
+        "address": "%IX2.3",
+        "type": "BOOL",
+        "direction": "sensor",
+        "device": "M3 Out Eye 3.tag",
+        "line": 37
+      },
+      {
+        "name": "M3_OutfeedEndEye",
+        "address": "%IX2.4",
+        "type": "BOOL",
+        "direction": "sensor",
+        "device": "M3 Outfeed End Eye.tag",
+        "line": 38
+      },
+      {
+        "name": "M3_StartBtn",
+        "address": "%IX2.5",
+        "type": "BOOL",
+        "direction": "sensor",
+        "device": "M3 Start.tag",
+        "line": 39
+      },
+      {
+        "name": "M3_StopBtn",
+        "address": "%IX2.6",
+        "type": "BOOL",
+        "direction": "sensor",
+        "device": "M3 Stop.tag",
+        "line": 40
+      },
+      {
+        "name": "M3_ResetBtn",
+        "address": "%IX2.7",
+        "type": "BOOL",
+        "direction": "sensor",
+        "device": "M3 Reset.tag",
+        "line": 41
+      },
+      {
+        "name": "M1_Light",
+        "address": "%QW0",
+        "type": "INT",
+        "direction": "actuator",
+        "device": "M1 Light.tag",
+        "line": 42
+      },
+      {
+        "name": "M2_Light",
+        "address": "%QW1",
+        "type": "INT",
+        "direction": "actuator",
+        "device": "M2 Light.tag",
+        "line": 43
+      },
+      {
+        "name": "M3_Light",
+        "address": "%QW2",
+        "type": "INT",
+        "direction": "actuator",
+        "device": "M3 Light.tag",
+        "line": 44
+      },
+      {
+        "name": "M1_BeltSpeedCmd",
+        "address": "%QD50",
+        "type": "REAL",
+        "direction": "actuator",
+        "device": "M1 Belt.speedTag",
+        "line": 45
+      },
+      {
+        "name": "M2_BeltSpeedCmd",
+        "address": "%QD51",
+        "type": "REAL",
+        "direction": "actuator",
+        "device": "M2 Sorter Belt.speedTag",
+        "line": 46
+      },
+      {
+        "name": "M3_OutfeedSpeedCmd",
+        "address": "%QD52",
+        "type": "REAL",
+        "direction": "actuator",
+        "device": "M3 Outfeed.speedTag",
+        "line": 47
+      },
+      {
+        "name": "M1_Colour",
+        "address": "%IW0",
+        "type": "INT",
+        "direction": "sensor",
+        "device": "M1 Colour.colorTag",
+        "line": 48
+      },
+      {
+        "name": "M1_RejectBinCount",
+        "address": "%IW1",
+        "type": "INT",
+        "direction": "sensor",
+        "device": "M1 Reject Bin.countTag",
+        "line": 49
+      },
+      {
+        "name": "M2_OverflowCount",
+        "address": "%IW2",
+        "type": "INT",
+        "direction": "sensor",
+        "device": "M2 Overflow.countTag",
+        "line": 50
+      },
+      {
+        "name": "M3_ShipCount",
+        "address": "%IW3",
+        "type": "INT",
+        "direction": "sensor",
+        "device": "M3 Shipping.countTag",
+        "line": 51
+      },
+      {
+        "name": "M1_SpawnCount",
+        "address": "%ID50",
+        "type": "DINT",
+        "direction": "sensor",
+        "device": "M1 Spawner.countTag",
+        "line": 52
+      },
+      {
+        "name": "M3_ShipRate",
+        "address": "%ID51",
+        "type": "REAL",
+        "direction": "sensor",
+        "device": "M3 Shipping.rateTag",
+        "line": 53
+      },
+      {
+        "name": "M3_ShipCycle",
+        "address": "%ID52",
+        "type": "REAL",
+        "direction": "sensor",
+        "device": "M3 Shipping.cycleTag",
+        "line": 54
+      }
+    ]
+  },
+  "mappings": [
+    {
+      "id": "m1.beltrun",
+      "source": {
+        "connectionId": "m1-s7",
+        "address": "\"SimIO\".BeltRun"
+      },
+      "target": {
+        "connectionId": "oip",
+        "address": "%QX0.0"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m1.beltspeedcmd",
+      "source": {
+        "connectionId": "m1-s7",
+        "address": "\"SimIO\".BeltSpeedCmd"
+      },
+      "target": {
+        "connectionId": "oip",
+        "address": "%QD50"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m1.spawnrun",
+      "source": {
+        "connectionId": "m1-s7",
+        "address": "\"SimIO\".SpawnRun"
+      },
+      "target": {
+        "connectionId": "oip",
+        "address": "%QX0.1"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m1.spawncount",
+      "source": {
+        "connectionId": "oip",
+        "address": "%ID50"
+      },
+      "target": {
+        "connectionId": "m1-s7",
+        "address": "\"SimIO\".SpawnCount"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m1.colour",
+      "source": {
+        "connectionId": "oip",
+        "address": "%IW0"
+      },
+      "target": {
+        "connectionId": "m1-s7",
+        "address": "\"SimIO\".Colour"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m1.heightok",
+      "source": {
+        "connectionId": "oip",
+        "address": "%IX0.0"
+      },
+      "target": {
+        "connectionId": "m1-s7",
+        "address": "\"SimIO\".HeightOk"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m1.inspecteye",
+      "source": {
+        "connectionId": "oip",
+        "address": "%IX0.1"
+      },
+      "target": {
+        "connectionId": "m1-s7",
+        "address": "\"SimIO\".InspectEye"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m1.reject",
+      "source": {
+        "connectionId": "m1-s7",
+        "address": "\"SimIO\".Reject"
+      },
+      "target": {
+        "connectionId": "oip",
+        "address": "%QX0.2"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m1.rejecteye",
+      "source": {
+        "connectionId": "oip",
+        "address": "%IX0.2"
+      },
+      "target": {
+        "connectionId": "m1-s7",
+        "address": "\"SimIO\".RejectEye"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m1.rejectbincount",
+      "source": {
+        "connectionId": "oip",
+        "address": "%IW1"
+      },
+      "target": {
+        "connectionId": "m1-s7",
+        "address": "\"SimIO\".RejectBinCount"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m1.exiteye",
+      "source": {
+        "connectionId": "oip",
+        "address": "%IX0.3"
+      },
+      "target": {
+        "connectionId": "m1-s7",
+        "address": "\"SimIO\".ExitEye"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m1.startbtn",
+      "source": {
+        "connectionId": "oip",
+        "address": "%IX0.4"
+      },
+      "target": {
+        "connectionId": "m1-s7",
+        "address": "\"SimIO\".StartBtn"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m1.stopbtn",
+      "source": {
+        "connectionId": "oip",
+        "address": "%IX0.5"
+      },
+      "target": {
+        "connectionId": "m1-s7",
+        "address": "\"SimIO\".StopBtn"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m1.resetbtn",
+      "source": {
+        "connectionId": "oip",
+        "address": "%IX0.6"
+      },
+      "target": {
+        "connectionId": "m1-s7",
+        "address": "\"SimIO\".ResetBtn"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m1.light",
+      "source": {
+        "connectionId": "m1-s7",
+        "address": "\"SimIO\".Light"
+      },
+      "target": {
+        "connectionId": "oip",
+        "address": "%QW0"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m2.beltrun",
+      "source": {
+        "connectionId": "m2-twincat",
+        "address": "GVL_Sim.BeltRun"
+      },
+      "target": {
+        "connectionId": "oip",
+        "address": "%QX0.3"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m2.beltspeedcmd",
+      "source": {
+        "connectionId": "m2-twincat",
+        "address": "GVL_Sim.BeltSpeedCmd"
+      },
+      "target": {
+        "connectionId": "oip",
+        "address": "%QD51"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m2.entryeye",
+      "source": {
+        "connectionId": "oip",
+        "address": "%IX0.7"
+      },
+      "target": {
+        "connectionId": "m2-twincat",
+        "address": "GVL_Sim.EntryEye"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m2.divert1",
+      "source": {
+        "connectionId": "m2-twincat",
+        "address": "GVL_Sim.Divert1"
+      },
+      "target": {
+        "connectionId": "oip",
+        "address": "%QX0.4"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m2.divert2",
+      "source": {
+        "connectionId": "m2-twincat",
+        "address": "GVL_Sim.Divert2"
+      },
+      "target": {
+        "connectionId": "oip",
+        "address": "%QX0.5"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m2.divert3",
+      "source": {
+        "connectionId": "m2-twincat",
+        "address": "GVL_Sim.Divert3"
+      },
+      "target": {
+        "connectionId": "oip",
+        "address": "%QX0.6"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m2.diverteye1",
+      "source": {
+        "connectionId": "oip",
+        "address": "%IX1.0"
+      },
+      "target": {
+        "connectionId": "m2-twincat",
+        "address": "GVL_Sim.DivertEye1"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m2.diverteye2",
+      "source": {
+        "connectionId": "oip",
+        "address": "%IX1.1"
+      },
+      "target": {
+        "connectionId": "m2-twincat",
+        "address": "GVL_Sim.DivertEye2"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m2.diverteye3",
+      "source": {
+        "connectionId": "oip",
+        "address": "%IX1.2"
+      },
+      "target": {
+        "connectionId": "m2-twincat",
+        "address": "GVL_Sim.DivertEye3"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m2.overflowcount",
+      "source": {
+        "connectionId": "oip",
+        "address": "%IW2"
+      },
+      "target": {
+        "connectionId": "m2-twincat",
+        "address": "GVL_Sim.OverflowCount"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m2.startbtn",
+      "source": {
+        "connectionId": "oip",
+        "address": "%IX1.3"
+      },
+      "target": {
+        "connectionId": "m2-twincat",
+        "address": "GVL_Sim.StartBtn"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m2.stopbtn",
+      "source": {
+        "connectionId": "oip",
+        "address": "%IX1.4"
+      },
+      "target": {
+        "connectionId": "m2-twincat",
+        "address": "GVL_Sim.StopBtn"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m2.resetbtn",
+      "source": {
+        "connectionId": "oip",
+        "address": "%IX1.5"
+      },
+      "target": {
+        "connectionId": "m2-twincat",
+        "address": "GVL_Sim.ResetBtn"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m2.light",
+      "source": {
+        "connectionId": "m2-twincat",
+        "address": "GVL_Sim.Light"
+      },
+      "target": {
+        "connectionId": "oip",
+        "address": "%QW1"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m3.lane1run",
+      "source": {
+        "connectionId": "m3-m580",
+        "address": "Sim_Lane1Run"
+      },
+      "target": {
+        "connectionId": "oip",
+        "address": "%QX0.7"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m3.lane2run",
+      "source": {
+        "connectionId": "m3-m580",
+        "address": "Sim_Lane2Run"
+      },
+      "target": {
+        "connectionId": "oip",
+        "address": "%QX1.0"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m3.lane3run",
+      "source": {
+        "connectionId": "m3-m580",
+        "address": "Sim_Lane3Run"
+      },
+      "target": {
+        "connectionId": "oip",
+        "address": "%QX1.1"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m3.stop1",
+      "source": {
+        "connectionId": "m3-m580",
+        "address": "Sim_Stop1"
+      },
+      "target": {
+        "connectionId": "oip",
+        "address": "%QX1.2"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m3.stop2",
+      "source": {
+        "connectionId": "m3-m580",
+        "address": "Sim_Stop2"
+      },
+      "target": {
+        "connectionId": "oip",
+        "address": "%QX1.3"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m3.stop3",
+      "source": {
+        "connectionId": "m3-m580",
+        "address": "Sim_Stop3"
+      },
+      "target": {
+        "connectionId": "oip",
+        "address": "%QX1.4"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m3.lanein1",
+      "source": {
+        "connectionId": "oip",
+        "address": "%IX1.6"
+      },
+      "target": {
+        "connectionId": "m3-m580",
+        "address": "Sim_LaneIn1"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m3.lanein2",
+      "source": {
+        "connectionId": "oip",
+        "address": "%IX1.7"
+      },
+      "target": {
+        "connectionId": "m3-m580",
+        "address": "Sim_LaneIn2"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m3.lanein3",
+      "source": {
+        "connectionId": "oip",
+        "address": "%IX2.0"
+      },
+      "target": {
+        "connectionId": "m3-m580",
+        "address": "Sim_LaneIn3"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m3.laneout1",
+      "source": {
+        "connectionId": "oip",
+        "address": "%IX2.1"
+      },
+      "target": {
+        "connectionId": "m3-m580",
+        "address": "Sim_LaneOut1"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m3.laneout2",
+      "source": {
+        "connectionId": "oip",
+        "address": "%IX2.2"
+      },
+      "target": {
+        "connectionId": "m3-m580",
+        "address": "Sim_LaneOut2"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m3.laneout3",
+      "source": {
+        "connectionId": "oip",
+        "address": "%IX2.3"
+      },
+      "target": {
+        "connectionId": "m3-m580",
+        "address": "Sim_LaneOut3"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m3.outfeedrun",
+      "source": {
+        "connectionId": "m3-m580",
+        "address": "Sim_OutfeedRun"
+      },
+      "target": {
+        "connectionId": "oip",
+        "address": "%QX1.5"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m3.outfeedspeedcmd",
+      "source": {
+        "connectionId": "m3-m580",
+        "address": "Sim_OutfeedSpeedCmd"
+      },
+      "target": {
+        "connectionId": "oip",
+        "address": "%QD52"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m3.outfeedendeye",
+      "source": {
+        "connectionId": "oip",
+        "address": "%IX2.4"
+      },
+      "target": {
+        "connectionId": "m3-m580",
+        "address": "Sim_OutfeedEndEye"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m3.shipcount",
+      "source": {
+        "connectionId": "oip",
+        "address": "%IW3"
+      },
+      "target": {
+        "connectionId": "m3-m580",
+        "address": "Sim_ShipCount"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m3.shiprate",
+      "source": {
+        "connectionId": "oip",
+        "address": "%ID51"
+      },
+      "target": {
+        "connectionId": "m3-m580",
+        "address": "Sim_ShipRate"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m3.shipcycle",
+      "source": {
+        "connectionId": "oip",
+        "address": "%ID52"
+      },
+      "target": {
+        "connectionId": "m3-m580",
+        "address": "Sim_ShipCycle"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m3.outfeedblock",
+      "source": {
+        "connectionId": "m3-m580",
+        "address": "Sim_OutfeedBlock"
+      },
+      "target": {
+        "connectionId": "oip",
+        "address": "%QX1.6"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m3.startbtn",
+      "source": {
+        "connectionId": "oip",
+        "address": "%IX2.5"
+      },
+      "target": {
+        "connectionId": "m3-m580",
+        "address": "Sim_StartBtn"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m3.stopbtn",
+      "source": {
+        "connectionId": "oip",
+        "address": "%IX2.6"
+      },
+      "target": {
+        "connectionId": "m3-m580",
+        "address": "Sim_StopBtn"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m3.resetbtn",
+      "source": {
+        "connectionId": "oip",
+        "address": "%IX2.7"
+      },
+      "target": {
+        "connectionId": "m3-m580",
+        "address": "Sim_ResetBtn"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m3.light",
+      "source": {
+        "connectionId": "m3-m580",
+        "address": "Sim_Light"
+      },
+      "target": {
+        "connectionId": "oip",
+        "address": "%QW2"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m2.m1_partseq",
+      "source": {
+        "connectionId": "m1-s7",
+        "address": "\"Line\".PartSeq"
+      },
+      "target": {
+        "connectionId": "m2-twincat",
+        "address": "GVL_Line.M1_PartSeq"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m2.m1_partcolour",
+      "source": {
+        "connectionId": "m1-s7",
+        "address": "\"Line\".PartColour"
+      },
+      "target": {
+        "connectionId": "m2-twincat",
+        "address": "GVL_Line.M1_PartColour"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m2.m1_heartbeat",
+      "source": {
+        "connectionId": "m1-s7",
+        "address": "\"Line\".Heartbeat"
+      },
+      "target": {
+        "connectionId": "m2-twincat",
+        "address": "GVL_Line.M1_Heartbeat"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m1.m2_readytoreceive",
+      "source": {
+        "connectionId": "m2-twincat",
+        "address": "GVL_Line.ReadyToReceive"
+      },
+      "target": {
+        "connectionId": "m1-s7",
+        "address": "\"Line\".M2_ReadyToReceive"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m1.m2_heartbeat",
+      "source": {
+        "connectionId": "m2-twincat",
+        "address": "GVL_Line.Heartbeat"
+      },
+      "target": {
+        "connectionId": "m1-s7",
+        "address": "\"Line\".M2_Heartbeat"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m3.m2_heartbeat",
+      "source": {
+        "connectionId": "m2-twincat",
+        "address": "GVL_Line.Heartbeat"
+      },
+      "target": {
+        "connectionId": "m3-m580",
+        "address": "Line_M2_Heartbeat"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m2.m3_laneready1",
+      "source": {
+        "connectionId": "m3-m580",
+        "address": "Line_LaneReady1"
+      },
+      "target": {
+        "connectionId": "m2-twincat",
+        "address": "GVL_Line.M3_LaneReady1"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m2.m3_laneready2",
+      "source": {
+        "connectionId": "m3-m580",
+        "address": "Line_LaneReady2"
+      },
+      "target": {
+        "connectionId": "m2-twincat",
+        "address": "GVL_Line.M3_LaneReady2"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m2.m3_laneready3",
+      "source": {
+        "connectionId": "m3-m580",
+        "address": "Line_LaneReady3"
+      },
+      "target": {
+        "connectionId": "m2-twincat",
+        "address": "GVL_Line.M3_LaneReady3"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m2.m3_heartbeat",
+      "source": {
+        "connectionId": "m3-m580",
+        "address": "Line_Heartbeat"
+      },
+      "target": {
+        "connectionId": "m2-twincat",
+        "address": "GVL_Line.M3_Heartbeat"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m1.lineon",
+      "source": {
+        "connectionId": "knx",
+        "address": "0/0/1:DPT1.001"
+      },
+      "target": {
+        "connectionId": "m1-s7",
+        "address": "\"Line\".LineOn"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m2.lineon",
+      "source": {
+        "connectionId": "knx",
+        "address": "0/0/1:DPT1.001"
+      },
+      "target": {
+        "connectionId": "m2-twincat",
+        "address": "GVL_Line.LineOn"
+      },
+      "enabled": true
+    },
+    {
+      "id": "m3.lineon",
+      "source": {
+        "connectionId": "knx",
+        "address": "0/0/1:DPT1.001"
+      },
+      "target": {
+        "connectionId": "m3-m580",
+        "address": "Line_LineOn"
+      },
+      "enabled": true
+    }
+  ]
+}
