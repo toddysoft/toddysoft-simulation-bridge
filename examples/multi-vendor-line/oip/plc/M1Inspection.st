@@ -98,11 +98,11 @@ END_VAR
   IF JamInspect.Q OR JamReject.Q OR JamExit.Q THEN AlarmJam := TRUE; END_IF;
   IF HbWatch.Q THEN AlarmDown := TRUE; END_IF;
   IF ResetEdge.Q THEN AlarmJam := FALSE; AlarmDown := FALSE; END_IF;   (* latched again next scan if the cause is still there *)
-  IF ResetEdge.Q AND NOT Started THEN   (* Reset on a stopped machine forgets the boxes it tracked; boxes left on the belt are rejected or run off, never sorted wrong *)
+  IF ResetEdge.Q THEN   (* Reset stops the machine and forgets the boxes it tracked; boxes left on the belt are rejected or run off, never sorted wrong *)
     CCount := 0; QCount := 0; XCount := 0; BoxColour := 0; TooTall := FALSE;
   END_IF;
   Faulted := AlarmJam OR AlarmDown;
-  IF StopEdge.Q OR NOT LineOn THEN Started := FALSE; END_IF;
+  IF StopEdge.Q OR ResetEdge.Q OR NOT LineOn THEN Started := FALSE; END_IF;   (* Reset also stops: Start runs the machine again *)
   IF Faulted THEN
     Started := FALSE;
   ELSIF StartEdge.Q AND LineOn THEN

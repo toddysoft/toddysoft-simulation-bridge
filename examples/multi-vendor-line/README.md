@@ -38,7 +38,7 @@ poll costs time, never a box.
 | Path | Content |
 |---|---|
 | `signals.csv` | every name of the line in one table: OIP tag, PLC symbol, kind, type, meaning; the tables below come from it |
-| `oip/` | the OIP project: scene, the simulator program, 25 kept tests, the exported I/O list (`io-list.csv`) |
+| `oip/` | the OIP project: scene, the simulator program, 26 kept tests, the exported I/O list (`io-list.csv`) |
 | `plc/oip-st/line.st` | the simulator program as one text: the reference the three PLC programs are translated from |
 | `plc/s7-1500/` | M1 for TIA Portal V21 (SCL external sources), with its [README](plc/s7-1500/README.md) |
 | `plc/twincat3/` | M2 for TwinCAT 3.1.4026 (`.TcGVL`/`.TcPOU`), with its [README](plc/twincat3/README.md) |
@@ -115,11 +115,12 @@ faulted. `LineOn` and the machine's own **Start** (latched) let it run; **Stop**
 stops it until **Reset** (then **Start** again). Stack light: green running, amber waiting, red faulted.
 
 M1 and M2 follow each box from sensor to sensor. A box taken off the belt by hand, or boxes pushed together behind a
-jam, would put that tracking one box off for good, and every box after would land in a wrong lane. So **Reset on a
-stopped M1 or M2 forgets the boxes they tracked**: boxes still on their belts are then rejected at M1 or run off the
-end of the sorter (M2 `AlarmWord` bit 3), but never sorted into a wrong lane. M3 counts the boxes waiting in its lanes;
-its Reset clears those counts only when M3 is stopped without a fault, so empty its lanes first. To start clean: stop
-the machines, take the boxes off, press **Reset**, then **Start** M3, M2, M1.
+jam, would put that tracking one box off for good, and every box after would land in a wrong lane. So **Reset stops a
+machine and makes M1 and M2 forget the boxes they tracked**: boxes still on their belts are then rejected at M1 or run
+off the end of the sorter (M2 `AlarmWord` bit 3), but never sorted into a wrong lane. M3 counts the boxes waiting in its
+lanes; its Reset clears those counts too, except the Reset that clears a fault (so a bridge restart does not lose them):
+press Reset once more to clear them as well, and empty its lanes first. To start clean: take the boxes off, press
+**Reset** on all three, then **Start** M3, M2, M1.
 
 ### M1 Infeed & Inspection (S7-1500)
 
@@ -276,7 +277,7 @@ values from the PLCs directly, with the same drivers; the bridge does not map th
 
 ## Tests and checks
 
-- **In the simulator:** the 25 kept tests (Tests overlay > Run Project Tests, or `npm run test-project -- <path to
+- **In the simulator:** the 26 kept tests (Tests overlay > Run Project Tests, or `npm run test-project -- <path to
   oip/> --jobs 1` in OIP's source checkout) cover each machine, the whole line, the hand-overs with a 300 ms delay,
   the switch turned off with boxes in transit, a lost neighbour, a missed colour, full lanes, a blocked outfeed and
   the production data. With OIP at the commit above, running the whole suite from the app's Tests overlay fails

@@ -208,11 +208,11 @@ END_VAR
   IF JamInspect.Q OR JamReject.Q OR JamExit.Q THEN AlarmJam := TRUE; END_IF;
   IF HbWatch.Q THEN AlarmDown := TRUE; END_IF;
   IF ResetEdge.Q THEN AlarmJam := FALSE; AlarmDown := FALSE; END_IF;   (* latched again next scan if the cause is still there *)
-  IF ResetEdge.Q AND NOT Started THEN   (* Reset on a stopped machine forgets the boxes it tracked; boxes left on the belt are rejected or run off, never sorted wrong *)
+  IF ResetEdge.Q THEN   (* Reset stops the machine and forgets the boxes it tracked; boxes left on the belt are rejected or run off, never sorted wrong *)
     CCount := 0; QCount := 0; XCount := 0; BoxColour := 0; TooTall := FALSE;
   END_IF;
   Faulted := AlarmJam OR AlarmDown;
-  IF StopEdge.Q OR NOT LineOn THEN Started := FALSE; END_IF;
+  IF StopEdge.Q OR ResetEdge.Q OR NOT LineOn THEN Started := FALSE; END_IF;   (* Reset also stops: Start runs the machine again *)
   IF Faulted THEN
     Started := FALSE;
   ELSIF StartEdge.Q AND LineOn THEN
@@ -403,12 +403,12 @@ END_VAR
   IF HbUp.Q THEN AlarmUp := TRUE; END_IF;
   IF HbDown.Q THEN AlarmDown := TRUE; END_IF;
   IF ResetEdge.Q THEN AlarmJam := FALSE; AlarmUp := FALSE; AlarmDown := FALSE; AlarmUnannounced := FALSE; END_IF;
-  IF ResetEdge.Q AND NOT Started THEN   (* Reset on a stopped machine forgets the boxes it tracked; boxes left on the belt are rejected or run off, never sorted wrong *)
+  IF ResetEdge.Q THEN   (* Reset stops the machine and forgets the boxes it tracked; boxes left on the belt are rejected or run off, never sorted wrong *)
     ACount := 0; BCount := 0; Waiting := FALSE; WaitLane := 0;
     LastToken := M2_in_M1_PartToken;
   END_IF;
   Faulted := AlarmJam OR AlarmUp OR AlarmDown;
-  IF StopEdge.Q OR NOT LineOn THEN Started := FALSE; END_IF;
+  IF StopEdge.Q OR ResetEdge.Q OR NOT LineOn THEN Started := FALSE; END_IF;   (* Reset also stops: Start runs the machine again *)
   IF Faulted THEN
     Started := FALSE;
   ELSIF StartEdge.Q AND LineOn THEN
@@ -632,12 +632,12 @@ END_VAR
   IF JamOutfeed.Q THEN AlarmJam := TRUE; END_IF;
   IF HbUp.Q THEN AlarmUp := TRUE; END_IF;
   IF ResetEdge.Q THEN AlarmJam := FALSE; AlarmUp := FALSE; END_IF;
-  IF ResetEdge.Q AND NOT Started AND NOT Faulted THEN   (* Reset on a stopped, unfaulted machine forgets the boxes it counted: clear the lanes first *)
+  IF ResetEdge.Q AND NOT Faulted THEN   (* Reset stops the machine and forgets the boxes it counted, but not the Reset that clears a fault: clear the lanes first *)
     FOR i := 1 TO 3 DO Fill[i] := 0; END_FOR;
     Releasing := 0;
   END_IF;
   Faulted := AlarmJam OR AlarmUp;
-  IF StopEdge.Q OR NOT LineOn THEN Started := FALSE; END_IF;
+  IF StopEdge.Q OR ResetEdge.Q OR NOT LineOn THEN Started := FALSE; END_IF;   (* Reset also stops: Start runs the machine again *)
   IF Faulted THEN
     Started := FALSE;
   ELSIF StartEdge.Q AND LineOn THEN

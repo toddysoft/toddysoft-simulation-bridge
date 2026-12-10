@@ -120,12 +120,12 @@ END_VAR
   IF HbUp.Q THEN AlarmUp := TRUE; END_IF;
   IF HbDown.Q THEN AlarmDown := TRUE; END_IF;
   IF ResetEdge.Q THEN AlarmJam := FALSE; AlarmUp := FALSE; AlarmDown := FALSE; AlarmUnannounced := FALSE; END_IF;
-  IF ResetEdge.Q AND NOT Started THEN   (* Reset on a stopped machine forgets the boxes it tracked; boxes left on the belt are rejected or run off, never sorted wrong *)
+  IF ResetEdge.Q THEN   (* Reset stops the machine and forgets the boxes it tracked; boxes left on the belt are rejected or run off, never sorted wrong *)
     ACount := 0; BCount := 0; Waiting := FALSE; WaitLane := 0;
     LastToken := GVL_Line.M1_PartToken;
   END_IF;
   Faulted := AlarmJam OR AlarmUp OR AlarmDown;
-  IF StopEdge.Q OR NOT GVL_Line.LineOn THEN Started := FALSE; END_IF;
+  IF StopEdge.Q OR ResetEdge.Q OR NOT GVL_Line.LineOn THEN Started := FALSE; END_IF;   (* Reset also stops: Start runs the machine again *)
   IF Faulted THEN
     Started := FALSE;
   ELSIF StartEdge.Q AND GVL_Line.LineOn THEN
