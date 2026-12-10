@@ -57,7 +57,12 @@ m1-s7.password = <the access-level password>
 ```
 
 Add `m1-s7.username = <user>` if the CPU uses user management (TIA Portal V19+) instead of a single access-level
-password.
+password. The `auth` value must be `s7commplus-legitimation`: a profile with `auth = username-password` is refused
+("Driver 's7' does not accept 'username-password' credentials").
+
+**The fingerprint without TIA Portal:** connect once with `tls.verify=false` in place of `tls.pinned-fingerprints=`.
+The driver logs the CPU certificate's SHA-256 and the exact `tls.pinned-fingerprints=...` to use. Only do this on a
+network you trust, and switch to the pin right after.
 
 ## The connection in the bridge
 
