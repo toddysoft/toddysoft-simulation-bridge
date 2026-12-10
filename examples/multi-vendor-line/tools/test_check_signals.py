@@ -116,6 +116,16 @@ class CheckerTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("M2_in_M1_PartSeq", err)
 
+    def test_oip_scene_tags_may_be_located(self):
+        # in bridge mode the simulator's scene tags sit at the I/O addresses the bridge reads and writes
+        st = ('VAR_GLOBAL\n  M1_Eye AT %IX0.0 : BOOL;\n  M1_out_PartSeq : INT;\n  M2_in_M1_PartSeq : INT;\n'
+              '  LineOn : BOOL;\n  M3_State : INT;\nEND_VAR\n')
+        code, err = run(SMALL, {"line.st": st}, "oip")
+        self.assertEqual(code, 0, err)
+        code, err = run(SMALL, {"line.st": st.replace("M3_State :", "M3_State AT %MW0 :")}, "oip")
+        self.assertEqual(code, 1)
+        self.assertIn("M3_State", err)
+
     def test_wrong_usage(self):
         p = subprocess.run([sys.executable, "-I", CHECKER, "x.csv"], capture_output=True, text=True)
         self.assertEqual(p.returncode, 2)

@@ -25,6 +25,8 @@ import com.toddysoft.simulationbridge.model.RejectedRow;
 import com.toddysoft.simulationbridge.model.SceneTag;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -71,6 +73,31 @@ class IoListParserTest {
         assertEquals("DINT", count.type());
         assertEquals(SceneTag.SENSOR, count.direction());
         assertEquals("Spawner.countTag", count.device());
+    }
+
+    /** The I/O list of the multi-vendor line example carries every scene tag of its signal table. */
+    @Test
+    void readsTheMultiVendorLineExport() throws Exception {
+        Path example = Path.of("..", "examples", "multi-vendor-line");
+        IoListParser.Result result = IoListParser.parse(Files.readAllBytes(example.resolve("oip").resolve("io-list.csv")));
+        assertTrue(result.rejected().isEmpty(), result.rejected().toString());
+        assertTrue(result.flagged().isEmpty(), result.flagged().toString());
+        Map<String, SceneTag> tags = result.tags().stream().collect(Collectors.toMap(SceneTag::name, Function.identity()));
+        List<String> rows = Files.readAllLines(example.resolve("signals.csv"));
+        int scene = 0;
+        for (String row : rows.subList(1, rows.size())) {
+            // signal, machine, kind, type, oip_tag: the first five columns never hold quotes or commas
+            String[] f = row.split(",", 6);
+            if (!f[2].equals("sensor") && !f[2].equals("actuator")) {
+                continue;
+            }
+            scene++;
+            SceneTag tag = tags.get(f[4]);
+            assertTrue(tag != null, f[4] + " is not in the I/O list");
+            assertEquals(f[3], tag.type(), f[4]);
+            assertEquals(f[2].equals("sensor") ? SceneTag.SENSOR : SceneTag.ACTUATOR, tag.direction(), f[4]);
+        }
+        assertEquals(scene, result.tags().size(), "the I/O list has no tag the signal table does not name");
     }
 
     @Test

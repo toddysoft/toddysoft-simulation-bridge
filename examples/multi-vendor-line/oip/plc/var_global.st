@@ -2,58 +2,6 @@
    hand-over signals between them with a delay, standing in for the ToddySoft Simulation Bridge. *)
 VAR_GLOBAL
   (* scene: sensors and actuators of all three machines *)
-  M1_BeltRun : BOOL;
-  M1_BeltSpeedCmd : REAL;
-  M1_SpawnRun : BOOL;
-  M1_SpawnCount : DINT;
-  M1_Colour : INT;
-  M1_HeightOk : BOOL;
-  M1_InspectEye : BOOL;
-  M1_Reject : BOOL;
-  M1_RejectEye : BOOL;
-  M1_RejectBinCount : INT;
-  M1_ExitEye : BOOL;
-  M1_StartBtn : BOOL;
-  M1_StopBtn : BOOL;
-  M1_ResetBtn : BOOL;
-  M1_Light : INT;
-  M2_BeltRun : BOOL;
-  M2_BeltSpeedCmd : REAL;
-  M2_EntryEye : BOOL;
-  M2_Divert1 : BOOL;
-  M2_Divert2 : BOOL;
-  M2_Divert3 : BOOL;
-  M2_DivertEye1 : BOOL;
-  M2_DivertEye2 : BOOL;
-  M2_DivertEye3 : BOOL;
-  M2_OverflowCount : INT;
-  M2_StartBtn : BOOL;
-  M2_StopBtn : BOOL;
-  M2_ResetBtn : BOOL;
-  M2_Light : INT;
-  M3_Lane1Run : BOOL;
-  M3_Lane2Run : BOOL;
-  M3_Lane3Run : BOOL;
-  M3_Stop1 : BOOL;
-  M3_Stop2 : BOOL;
-  M3_Stop3 : BOOL;
-  M3_LaneIn1 : BOOL;
-  M3_LaneIn2 : BOOL;
-  M3_LaneIn3 : BOOL;
-  M3_LaneOut1 : BOOL;
-  M3_LaneOut2 : BOOL;
-  M3_LaneOut3 : BOOL;
-  M3_OutfeedRun : BOOL;
-  M3_OutfeedSpeedCmd : REAL;
-  M3_OutfeedEndEye : BOOL;
-  M3_ShipCount : INT;
-  M3_ShipRate : REAL;
-  M3_ShipCycle : REAL;
-  M3_OutfeedBlock : BOOL;
-  M3_StartBtn : BOOL;
-  M3_StopBtn : BOOL;
-  M3_ResetBtn : BOOL;
-  M3_Light : INT;
   (* hand-over: each machine's own values (_out_) and what Link delivered to its neighbours (_in_) *)
   M1_out_PartSeq : INT;
   M2_in_M1_PartSeq : INT;

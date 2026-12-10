@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check that a PLC program declares every name the signal table gives its dialect, with the table's type, and that
-it declares no located variable (AT, %I/%Q/%M).
+it declares no located variable (AT, %I/%Q/%M). The one exception is the simulator's program (dialect oip): its
+scene tags sit at the I/O addresses the bridge reads and writes.
 
     check_signals.py <signals.csv> <source-dir> --dialect oip|s7|twincat|m580
 
@@ -118,6 +119,10 @@ def main(argv):
     with open(args.table, newline="") as f:
         rows = list(csv.DictReader(f))
     declared, findings = scan(args.dialect, args.sources)
+    if args.dialect == "oip":
+        scene = {r["oip_tag"] for r in rows if r["kind"] in ("sensor", "actuator")}
+        findings = [f for f in findings
+                    if not (m := re.search(r": (\w+) is located at ", f)) or m.group(1) not in scene]
     for name, typ in sorted(required(args.dialect, rows).items()):
         if name not in declared:
             findings.append(f"missing: {name} : {typ}")

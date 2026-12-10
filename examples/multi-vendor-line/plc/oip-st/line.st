@@ -2,58 +2,6 @@
    hand-over signals between them with a delay, standing in for the ToddySoft Simulation Bridge. *)
 VAR_GLOBAL
   (* scene: sensors and actuators of all three machines *)
-  M1_BeltRun : BOOL;
-  M1_BeltSpeedCmd : REAL;
-  M1_SpawnRun : BOOL;
-  M1_SpawnCount : DINT;
-  M1_Colour : INT;
-  M1_HeightOk : BOOL;
-  M1_InspectEye : BOOL;
-  M1_Reject : BOOL;
-  M1_RejectEye : BOOL;
-  M1_RejectBinCount : INT;
-  M1_ExitEye : BOOL;
-  M1_StartBtn : BOOL;
-  M1_StopBtn : BOOL;
-  M1_ResetBtn : BOOL;
-  M1_Light : INT;
-  M2_BeltRun : BOOL;
-  M2_BeltSpeedCmd : REAL;
-  M2_EntryEye : BOOL;
-  M2_Divert1 : BOOL;
-  M2_Divert2 : BOOL;
-  M2_Divert3 : BOOL;
-  M2_DivertEye1 : BOOL;
-  M2_DivertEye2 : BOOL;
-  M2_DivertEye3 : BOOL;
-  M2_OverflowCount : INT;
-  M2_StartBtn : BOOL;
-  M2_StopBtn : BOOL;
-  M2_ResetBtn : BOOL;
-  M2_Light : INT;
-  M3_Lane1Run : BOOL;
-  M3_Lane2Run : BOOL;
-  M3_Lane3Run : BOOL;
-  M3_Stop1 : BOOL;
-  M3_Stop2 : BOOL;
-  M3_Stop3 : BOOL;
-  M3_LaneIn1 : BOOL;
-  M3_LaneIn2 : BOOL;
-  M3_LaneIn3 : BOOL;
-  M3_LaneOut1 : BOOL;
-  M3_LaneOut2 : BOOL;
-  M3_LaneOut3 : BOOL;
-  M3_OutfeedRun : BOOL;
-  M3_OutfeedSpeedCmd : REAL;
-  M3_OutfeedEndEye : BOOL;
-  M3_ShipCount : INT;
-  M3_ShipRate : REAL;
-  M3_ShipCycle : REAL;
-  M3_OutfeedBlock : BOOL;
-  M3_StartBtn : BOOL;
-  M3_StopBtn : BOOL;
-  M3_ResetBtn : BOOL;
-  M3_Light : INT;
   (* hand-over: each machine's own values (_out_) and what Link delivered to its neighbours (_in_) *)
   M1_out_PartSeq : INT;
   M2_in_M1_PartSeq : INT;
@@ -105,6 +53,60 @@ VAR_GLOBAL
   M3_Lane3Fill : INT;
   M3_BatchesShipped : DINT;
   LineOn : BOOL;            (* the office KNX switch, delivered by Link *)
+END_VAR
+VAR_GLOBAL
+  M1_BeltRun AT %QX0.0 : BOOL;
+  M1_BeltSpeedCmd AT %QD50 : REAL;
+  M1_SpawnRun AT %QX0.1 : BOOL;
+  M1_SpawnCount AT %ID50 : DINT;
+  M1_Colour AT %IW0 : INT;
+  M1_HeightOk AT %IX0.0 : BOOL;
+  M1_InspectEye AT %IX0.1 : BOOL;
+  M1_Reject AT %QX0.2 : BOOL;
+  M1_RejectEye AT %IX0.2 : BOOL;
+  M1_RejectBinCount AT %IW1 : INT;
+  M1_ExitEye AT %IX0.3 : BOOL;
+  M1_StartBtn AT %IX0.4 : BOOL;
+  M1_StopBtn AT %IX0.5 : BOOL;
+  M1_ResetBtn AT %IX0.6 : BOOL;
+  M1_Light AT %QW0 : INT;
+  M2_BeltRun AT %QX0.3 : BOOL;
+  M2_BeltSpeedCmd AT %QD51 : REAL;
+  M2_EntryEye AT %IX0.7 : BOOL;
+  M2_Divert1 AT %QX0.4 : BOOL;
+  M2_Divert2 AT %QX0.5 : BOOL;
+  M2_Divert3 AT %QX0.6 : BOOL;
+  M2_DivertEye1 AT %IX1.0 : BOOL;
+  M2_DivertEye2 AT %IX1.1 : BOOL;
+  M2_DivertEye3 AT %IX1.2 : BOOL;
+  M2_OverflowCount AT %IW2 : INT;
+  M2_StartBtn AT %IX1.3 : BOOL;
+  M2_StopBtn AT %IX1.4 : BOOL;
+  M2_ResetBtn AT %IX1.5 : BOOL;
+  M2_Light AT %QW1 : INT;
+  M3_Lane1Run AT %QX0.7 : BOOL;
+  M3_Lane2Run AT %QX1.0 : BOOL;
+  M3_Lane3Run AT %QX1.1 : BOOL;
+  M3_Stop1 AT %QX1.2 : BOOL;
+  M3_Stop2 AT %QX1.3 : BOOL;
+  M3_Stop3 AT %QX1.4 : BOOL;
+  M3_LaneIn1 AT %IX1.6 : BOOL;
+  M3_LaneIn2 AT %IX1.7 : BOOL;
+  M3_LaneIn3 AT %IX2.0 : BOOL;
+  M3_LaneOut1 AT %IX2.1 : BOOL;
+  M3_LaneOut2 AT %IX2.2 : BOOL;
+  M3_LaneOut3 AT %IX2.3 : BOOL;
+  M3_OutfeedRun AT %QX1.5 : BOOL;
+  M3_OutfeedSpeedCmd AT %QD52 : REAL;
+  M3_OutfeedEndEye AT %IX2.4 : BOOL;
+  M3_ShipCount AT %IW3 : INT;
+  M3_ShipRate AT %ID51 : REAL;
+  M3_ShipCycle AT %ID52 : REAL;
+  M3_OutfeedBlock AT %QX1.6 : BOOL;
+  M3_StartBtn AT %IX2.5 : BOOL;
+  M3_StopBtn AT %IX2.6 : BOOL;
+  M3_ResetBtn AT %IX2.7 : BOOL;
+  M3_Light AT %QW2 : INT;
 END_VAR
 PROGRAM M1Inspection
 (* M1 Infeed & Inspection: feeds boxes, rejects those too tall or of unknown colour, hands good boxes to M2 *)

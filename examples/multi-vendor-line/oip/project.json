@@ -20,6 +20,7 @@
   "scene": "scene.json",
   "program": [
     "plc/var_global.st",
+    "plc/var_global-2.st",
     "plc/M1Inspection.st",
     "plc/M2Sorter.st",
     "plc/M3Packing.st",

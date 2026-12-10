@@ -9,32 +9,32 @@
     },
     {
       "at": 0.5,
-      "tag": "M1_StartBtn",
+      "tag": "%IX0.4",
       "value": true
     },
     {
       "at": 0.8,
-      "tag": "M1_StartBtn",
+      "tag": "%IX0.4",
       "value": false
     },
     {
       "at": 0.5,
-      "tag": "M3_StartBtn",
+      "tag": "%IX2.5",
       "value": true
     },
     {
       "at": 0.8,
-      "tag": "M3_StartBtn",
+      "tag": "%IX2.5",
       "value": false
     },
     {
       "at": 30,
-      "tag": "M2_StartBtn",
+      "tag": "%IX1.3",
       "value": true
     },
     {
       "at": 30.3,
-      "tag": "M2_StartBtn",
+      "tag": "%IX1.3",
       "value": false
     }
   ],

@@ -1,0 +1,54 @@
+# I/O list - multi-vendor-line
+Tag,Address,Type,Direction,Modbus point,Device
+M1_BeltRun,%QX0.0,BOOL,PLC output,coil 0,M1 Belt.runTag
+M1_SpawnRun,%QX0.1,BOOL,PLC output,coil 1,M1 Spawner.runTag
+M1_Reject,%QX0.2,BOOL,PLC output,coil 2,M1 Reject.tag
+M2_BeltRun,%QX0.3,BOOL,PLC output,coil 3,M2 Sorter Belt.runTag
+M2_Divert1,%QX0.4,BOOL,PLC output,coil 4,M2 Diverter 1.tag
+M2_Divert2,%QX0.5,BOOL,PLC output,coil 5,M2 Diverter 2.tag
+M2_Divert3,%QX0.6,BOOL,PLC output,coil 6,M2 Diverter 3.tag
+M3_Lane1Run,%QX0.7,BOOL,PLC output,coil 7,M3 Lane 1.runTag
+M3_Lane2Run,%QX1.0,BOOL,PLC output,coil 8,M3 Lane 2.runTag
+M3_Lane3Run,%QX1.1,BOOL,PLC output,coil 9,M3 Lane 3.runTag
+M3_Stop1,%QX1.2,BOOL,PLC output,coil 10,M3 Stop 1.tag
+M3_Stop2,%QX1.3,BOOL,PLC output,coil 11,M3 Stop 2.tag
+M3_Stop3,%QX1.4,BOOL,PLC output,coil 12,M3 Stop 3.tag
+M3_OutfeedRun,%QX1.5,BOOL,PLC output,coil 13,M3 Outfeed.runTag
+M3_OutfeedBlock,%QX1.6,BOOL,PLC output,coil 14,M3 Shipping.blockTag
+M1_HeightOk,%IX0.0,BOOL,PLC input,discrete input 0,M1 Height Gate.tag
+M1_InspectEye,%IX0.1,BOOL,PLC input,discrete input 1,M1 Height Eye.tag
+M1_RejectEye,%IX0.2,BOOL,PLC input,discrete input 2,M1 Reject Eye.tag
+M1_ExitEye,%IX0.3,BOOL,PLC input,discrete input 3,M1 Exit Eye.tag
+M1_StartBtn,%IX0.4,BOOL,PLC input,discrete input 4,M1 Start.tag
+M1_StopBtn,%IX0.5,BOOL,PLC input,discrete input 5,M1 Stop.tag
+M1_ResetBtn,%IX0.6,BOOL,PLC input,discrete input 6,M1 Reset.tag
+M2_EntryEye,%IX0.7,BOOL,PLC input,discrete input 7,M2 Entry Eye.tag
+M2_DivertEye1,%IX1.0,BOOL,PLC input,discrete input 8,M2 Divert Eye 1.tag
+M2_DivertEye2,%IX1.1,BOOL,PLC input,discrete input 9,M2 Divert Eye 2.tag
+M2_DivertEye3,%IX1.2,BOOL,PLC input,discrete input 10,M2 Divert Eye 3.tag
+M2_StartBtn,%IX1.3,BOOL,PLC input,discrete input 11,M2 Start.tag
+M2_StopBtn,%IX1.4,BOOL,PLC input,discrete input 12,M2 Stop.tag
+M2_ResetBtn,%IX1.5,BOOL,PLC input,discrete input 13,M2 Reset.tag
+M3_LaneIn1,%IX1.6,BOOL,PLC input,discrete input 14,M3 Lane Eye 1.tag
+M3_LaneIn2,%IX1.7,BOOL,PLC input,discrete input 15,M3 Lane Eye 2.tag
+M3_LaneIn3,%IX2.0,BOOL,PLC input,discrete input 16,M3 Lane Eye 3.tag
+M3_LaneOut1,%IX2.1,BOOL,PLC input,discrete input 17,M3 Out Eye 1.tag
+M3_LaneOut2,%IX2.2,BOOL,PLC input,discrete input 18,M3 Out Eye 2.tag
+M3_LaneOut3,%IX2.3,BOOL,PLC input,discrete input 19,M3 Out Eye 3.tag
+M3_OutfeedEndEye,%IX2.4,BOOL,PLC input,discrete input 20,M3 Outfeed End Eye.tag
+M3_StartBtn,%IX2.5,BOOL,PLC input,discrete input 21,M3 Start.tag
+M3_StopBtn,%IX2.6,BOOL,PLC input,discrete input 22,M3 Stop.tag
+M3_ResetBtn,%IX2.7,BOOL,PLC input,discrete input 23,M3 Reset.tag
+M1_Light,%QW0,INT,PLC output,holding register 0,M1 Light.tag
+M2_Light,%QW1,INT,PLC output,holding register 1,M2 Light.tag
+M3_Light,%QW2,INT,PLC output,holding register 2,M3 Light.tag
+M1_BeltSpeedCmd,%QD50,REAL,PLC output,holding registers 100-101,M1 Belt.speedTag
+M2_BeltSpeedCmd,%QD51,REAL,PLC output,holding registers 102-103,M2 Sorter Belt.speedTag
+M3_OutfeedSpeedCmd,%QD52,REAL,PLC output,holding registers 104-105,M3 Outfeed.speedTag
+M1_Colour,%IW0,INT,PLC input,input register 0,M1 Colour.colorTag
+M1_RejectBinCount,%IW1,INT,PLC input,input register 1,M1 Reject Bin.countTag
+M2_OverflowCount,%IW2,INT,PLC input,input register 2,M2 Overflow.countTag
+M3_ShipCount,%IW3,INT,PLC input,input register 3,M3 Shipping.countTag
+M1_SpawnCount,%ID50,DINT,PLC input,input registers 100-101,M1 Spawner.countTag
+M3_ShipRate,%ID51,REAL,PLC input,input registers 102-103,M3 Shipping.rateTag
+M3_ShipCycle,%ID52,REAL,PLC input,input registers 104-105,M3 Shipping.cycleTag

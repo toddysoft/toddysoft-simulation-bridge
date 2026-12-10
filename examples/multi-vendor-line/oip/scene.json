@@ -128,9 +128,9 @@
         "legSpacing": 3.05,
         "exclusionStart": 0,
         "exclusionEnd": 0,
-        "speedTag": "M1_BeltSpeedCmd",
+        "speedTag": "%QD50",
         "speedFpmTag": "",
-        "runTag": "M1_BeltRun",
+        "runTag": "%QX0.0",
         "runningTag": "",
         "speedAt30": 2,
         "speedAt30Fpm": 394,
@@ -172,8 +172,8 @@
         "release": "interval",
         "keepSpacing": false,
         "conveyorId": "",
-        "runTag": "M1_SpawnRun",
-        "countTag": "M1_SpawnCount"
+        "runTag": "%QX0.1",
+        "countTag": "%ID50"
       }
     },
     {
@@ -192,7 +192,7 @@
         "showBeam": true,
         "colors": "#ff0000,#00ff00,#0000ff",
         "tolerance": 80,
-        "colorTag": "M1_Colour"
+        "colorTag": "%IW0"
       }
     },
     {
@@ -212,7 +212,7 @@
         "showBeam": true,
         "normallyClosed": false,
         "mark": "",
-        "tag": "M1_InspectEye"
+        "tag": "%IX0.1"
       }
     },
     {
@@ -231,7 +231,7 @@
         "divertTime": 0.25,
         "divertDistance": 0.75,
         "standHeight": 0.9,
-        "tag": "M1_Reject"
+        "tag": "%QX0.2"
       }
     },
     {
@@ -251,7 +251,7 @@
         "showBeam": true,
         "normallyClosed": false,
         "mark": "",
-        "tag": "M1_ExitEye"
+        "tag": "%IX0.3"
       }
     },
     {
@@ -271,7 +271,7 @@
         "height": 1,
         "countOnly": "",
         "showReadout": false,
-        "countTag": "M1_RejectBinCount",
+        "countTag": "%IW1",
         "rateTag": "",
         "cycleTag": "",
         "blockTag": ""
@@ -294,7 +294,7 @@
         "showBeam": true,
         "normallyClosed": false,
         "mark": "",
-        "tag": "M1_RejectEye"
+        "tag": "%IX0.2"
       }
     },
     {
@@ -364,9 +364,9 @@
         "legSpacing": 3.05,
         "exclusionStart": 0,
         "exclusionEnd": 0,
-        "speedTag": "M2_BeltSpeedCmd",
+        "speedTag": "%QD51",
         "speedFpmTag": "",
-        "runTag": "M2_BeltRun",
+        "runTag": "%QX0.3",
         "runningTag": "",
         "speedAt30": 2,
         "speedAt30Fpm": 394,
@@ -393,7 +393,7 @@
         "showBeam": true,
         "normallyClosed": false,
         "mark": "",
-        "tag": "M2_EntryEye"
+        "tag": "%IX0.7"
       }
     },
     {
@@ -412,7 +412,7 @@
         "divertTime": 0.6,
         "divertDistance": 0.75,
         "standHeight": 0.9,
-        "tag": "M2_Divert1"
+        "tag": "%QX0.4"
       }
     },
     {
@@ -432,7 +432,7 @@
         "showBeam": true,
         "normallyClosed": false,
         "mark": "",
-        "tag": "M2_DivertEye1"
+        "tag": "%IX1.0"
       }
     },
     {
@@ -465,7 +465,7 @@
         "standHeight": 0.75,
         "speedTag": "",
         "speedFpmTag": "",
-        "runTag": "M3_Lane1Run",
+        "runTag": "%QX0.7",
         "runningTag": "",
         "speedAt30": 1,
         "speedAt30Fpm": 197,
@@ -491,7 +491,7 @@
         "divertTime": 0.6,
         "divertDistance": 0.75,
         "standHeight": 0.9,
-        "tag": "M2_Divert2"
+        "tag": "%QX0.5"
       }
     },
     {
@@ -511,7 +511,7 @@
         "showBeam": true,
         "normallyClosed": false,
         "mark": "",
-        "tag": "M2_DivertEye2"
+        "tag": "%IX1.1"
       }
     },
     {
@@ -544,7 +544,7 @@
         "standHeight": 0.75,
         "speedTag": "",
         "speedFpmTag": "",
-        "runTag": "M3_Lane2Run",
+        "runTag": "%QX1.0",
         "runningTag": "",
         "speedAt30": 1,
         "speedAt30Fpm": 197,
@@ -570,7 +570,7 @@
         "divertTime": 0.6,
         "divertDistance": 0.75,
         "standHeight": 0.9,
-        "tag": "M2_Divert3"
+        "tag": "%QX0.6"
       }
     },
     {
@@ -590,7 +590,7 @@
         "showBeam": true,
         "normallyClosed": false,
         "mark": "",
-        "tag": "M2_DivertEye3"
+        "tag": "%IX1.2"
       }
     },
     {
@@ -623,7 +623,7 @@
         "standHeight": 0.75,
         "speedTag": "",
         "speedFpmTag": "",
-        "runTag": "M3_Lane3Run",
+        "runTag": "%QX1.1",
         "runningTag": "",
         "speedAt30": 1,
         "speedAt30Fpm": 197,
@@ -650,7 +650,7 @@
         "height": 1,
         "countOnly": "",
         "showReadout": false,
-        "countTag": "M2_OverflowCount",
+        "countTag": "%IW2",
         "rateTag": "",
         "cycleTag": "",
         "blockTag": ""
@@ -672,7 +672,7 @@
         "active": false,
         "raiseHeight": 0.04,
         "airPressureHeight": 0.07,
-        "tag": "M3_Stop1"
+        "tag": "%QX1.2"
       }
     },
     {
@@ -692,7 +692,7 @@
         "showBeam": true,
         "normallyClosed": false,
         "mark": "",
-        "tag": "M3_LaneIn1"
+        "tag": "%IX1.6"
       }
     },
     {
@@ -712,7 +712,7 @@
         "showBeam": true,
         "normallyClosed": false,
         "mark": "",
-        "tag": "M3_LaneOut1"
+        "tag": "%IX2.1"
       }
     },
     {
@@ -731,7 +731,7 @@
         "active": false,
         "raiseHeight": 0.04,
         "airPressureHeight": 0.07,
-        "tag": "M3_Stop2"
+        "tag": "%QX1.3"
       }
     },
     {
@@ -751,7 +751,7 @@
         "showBeam": true,
         "normallyClosed": false,
         "mark": "",
-        "tag": "M3_LaneIn2"
+        "tag": "%IX1.7"
       }
     },
     {
@@ -771,7 +771,7 @@
         "showBeam": true,
         "normallyClosed": false,
         "mark": "",
-        "tag": "M3_LaneOut2"
+        "tag": "%IX2.2"
       }
     },
     {
@@ -790,7 +790,7 @@
         "active": false,
         "raiseHeight": 0.04,
         "airPressureHeight": 0.07,
-        "tag": "M3_Stop3"
+        "tag": "%QX1.4"
       }
     },
     {
@@ -810,7 +810,7 @@
         "showBeam": true,
         "normallyClosed": false,
         "mark": "",
-        "tag": "M3_LaneIn3"
+        "tag": "%IX2.0"
       }
     },
     {
@@ -830,7 +830,7 @@
         "showBeam": true,
         "normallyClosed": false,
         "mark": "",
-        "tag": "M3_LaneOut3"
+        "tag": "%IX2.3"
       }
     },
     {
@@ -884,9 +884,9 @@
         "legSpacing": 3.05,
         "exclusionStart": 0,
         "exclusionEnd": 0,
-        "speedTag": "M3_OutfeedSpeedCmd",
+        "speedTag": "%QD52",
         "speedFpmTag": "",
-        "runTag": "M3_OutfeedRun",
+        "runTag": "%QX1.5",
         "runningTag": "",
         "speedAt30": 2,
         "speedAt30Fpm": 394,
@@ -913,7 +913,7 @@
         "showBeam": true,
         "normallyClosed": false,
         "mark": "",
-        "tag": "M3_OutfeedEndEye"
+        "tag": "%IX2.4"
       }
     },
     {
@@ -933,10 +933,10 @@
         "height": 1,
         "countOnly": "",
         "showReadout": false,
-        "countTag": "M3_ShipCount",
-        "rateTag": "M3_ShipRate",
-        "cycleTag": "M3_ShipCycle",
-        "blockTag": "M3_OutfeedBlock"
+        "countTag": "%IW3",
+        "rateTag": "%ID51",
+        "cycleTag": "%ID52",
+        "blockTag": "%QX1.6"
       }
     },
     {
@@ -960,7 +960,7 @@
         "startStruck": false,
         "normallyClosed": false,
         "lampSource": "press",
-        "tag": "M1_StartBtn",
+        "tag": "%IX0.4",
         "lampTag": ""
       }
     },
@@ -985,7 +985,7 @@
         "startStruck": false,
         "normallyClosed": false,
         "lampSource": "press",
-        "tag": "M1_StopBtn",
+        "tag": "%IX0.5",
         "lampTag": ""
       }
     },
@@ -1010,7 +1010,7 @@
         "startStruck": false,
         "normallyClosed": false,
         "lampSource": "press",
-        "tag": "M1_ResetBtn",
+        "tag": "%IX0.6",
         "lampTag": ""
       }
     },
@@ -1028,7 +1028,7 @@
       "params": {
         "segments": 3,
         "value": 1,
-        "tag": "M1_Light"
+        "tag": "%QW0"
       }
     },
     {
@@ -1052,7 +1052,7 @@
         "startStruck": false,
         "normallyClosed": false,
         "lampSource": "press",
-        "tag": "M2_StartBtn",
+        "tag": "%IX1.3",
         "lampTag": ""
       }
     },
@@ -1077,7 +1077,7 @@
         "startStruck": false,
         "normallyClosed": false,
         "lampSource": "press",
-        "tag": "M2_StopBtn",
+        "tag": "%IX1.4",
         "lampTag": ""
       }
     },
@@ -1102,7 +1102,7 @@
         "startStruck": false,
         "normallyClosed": false,
         "lampSource": "press",
-        "tag": "M2_ResetBtn",
+        "tag": "%IX1.5",
         "lampTag": ""
       }
     },
@@ -1120,7 +1120,7 @@
       "params": {
         "segments": 3,
         "value": 1,
-        "tag": "M2_Light"
+        "tag": "%QW1"
       }
     },
     {
@@ -1144,7 +1144,7 @@
         "startStruck": false,
         "normallyClosed": false,
         "lampSource": "press",
-        "tag": "M3_StartBtn",
+        "tag": "%IX2.5",
         "lampTag": ""
       }
     },
@@ -1169,7 +1169,7 @@
         "startStruck": false,
         "normallyClosed": false,
         "lampSource": "press",
-        "tag": "M3_StopBtn",
+        "tag": "%IX2.6",
         "lampTag": ""
       }
     },
@@ -1194,7 +1194,7 @@
         "startStruck": false,
         "normallyClosed": false,
         "lampSource": "press",
-        "tag": "M3_ResetBtn",
+        "tag": "%IX2.7",
         "lampTag": ""
       }
     },
@@ -1212,7 +1212,7 @@
       "params": {
         "segments": 3,
         "value": 1,
-        "tag": "M3_Light"
+        "tag": "%QW2"
       }
     },
     {
@@ -1294,9 +1294,17 @@
         "fieldBottom": 1.25,
         "fieldHeight": 0.3,
         "showBeam": true,
-        "tag": "M1_HeightOk",
+        "tag": "%IX0.0",
         "mutingLampTag": ""
       }
+    }
+  ],
+  "plcs": [
+    {
+      "name": "PLC1",
+      "runsOn": "app",
+      "protocol": "serve",
+      "connect": true
     }
   ]
 }
