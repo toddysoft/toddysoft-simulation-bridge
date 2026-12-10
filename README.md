@@ -1,11 +1,15 @@
 # ToddySoft Simulation Bridge
 
+![oip-simulation.jpg](docs/img/oip-simulation.jpg)
+
 Run a simulated machine or line against real PLCs. The bridge connects one simulation scene, from
 [Open Industry Project](https://www.openindustryproject.org/) (OIP) or [Factory I/O](https://factoryio.com),
 to as many PLCs as the scene needs, and copies values along mappings you draw in a browser: the scene's
 sensors to PLC inputs, PLC outputs to the scene's actuators, and PLC values to other PLCs. It talks to
 every PLC through the [Apache PLC4X](https://plc4x.apache.org) 1.0.0 API, so any PLC4X driver works:
 Apache PLC4X's own, or ToddySoft Connect's (S7 with S7CommPlus, Secure ADS, UMAS, KNX and many more).
+
+![simulation-bridge-ui.png](docs/img/simulation-bridge-ui.png)
 
 ```
   simulation scene                 ToddySoft Simulation Bridge               PLCs
