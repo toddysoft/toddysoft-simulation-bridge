@@ -67,8 +67,13 @@ network you trust, and switch to the pin right after.
 ## The connection in the bridge
 
 ```
-s7://<cpu-host>?auth-ref=m1-s7&min-protocol=v3-tls&tls.pinned-fingerprints=<SHA-256 fingerprint>
+s7://<cpu-host>?auth-ref=m1-s7&min-protocol=v3-tls&tls.pinned-fingerprints=<SHA-256 fingerprint>&poll-interval-ms=50
 ```
+
+`poll-interval-ms=50` matters: the S7 driver follows the PLC's values by polling them, every 1000 ms by
+default. The scene would then see M1's outputs (belt, reject diverter) up to a second late, and a
+pulse shorter than the interval not at all. At 50 ms the outputs arrive within about a twentieth of a
+second.
 
 Tags are the members, with the block name in quotes: `"SimIO".BeltRun`, `"Line".PartToken`. The configuration template
 (`../../bridge/config.template.json`) has them all.

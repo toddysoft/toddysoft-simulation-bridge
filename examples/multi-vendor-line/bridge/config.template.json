@@ -18,7 +18,7 @@
       "id": "m1-s7",
       "name": "M1_S7",
       "role": "plc",
-      "connectionString": "s7://m1-s7.invalid?auth-ref=m1-s7&min-protocol=v3-tls&tls.pinned-fingerprints=CHANGE-ME"
+      "connectionString": "s7://m1-s7.invalid?auth-ref=m1-s7&min-protocol=v3-tls&tls.pinned-fingerprints=CHANGE-ME&poll-interval-ms=50"
     },
     {
       "id": "m2-twincat",

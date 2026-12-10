@@ -110,7 +110,7 @@ class MakeConfigTest(unittest.TestCase):
     def test_connection_strings(self):
         self.assertEqual("modbus-tcp://oip-sim.invalid:5020?default-payload-byte-order=LITTLE_ENDIAN_BYTE_SWAP"
                          "&ping-address=coil:1", self.conn["OIP"]["connectionString"])
-        self.assertEqual("s7://m1-s7.invalid?auth-ref=m1-s7&min-protocol=v3-tls&tls.pinned-fingerprints=CHANGE-ME",
+        self.assertEqual("s7://m1-s7.invalid?auth-ref=m1-s7&min-protocol=v3-tls&tls.pinned-fingerprints=CHANGE-ME&poll-interval-ms=50",
                          self.conn["M1_S7"]["connectionString"])
         self.assertEqual("ads:tls://m2-twincat.invalid?auth-ref=m2-twincat&target-ams-net-id=CHANGE-ME&target-ams-port=851",
                          self.conn["M2_TwinCAT"]["connectionString"])

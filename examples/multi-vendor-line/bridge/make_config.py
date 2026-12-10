@@ -29,7 +29,7 @@ SCENE = {"id": "oip", "name": "OIP", "role": "scene",
          "pollIntervalMs": 5}
 PLCS = {
     "M1": {"id": "m1-s7", "name": "M1_S7", "column": "s7_symbol",
-           "connectionString": "s7://m1-s7.invalid?auth-ref=m1-s7&min-protocol=v3-tls&tls.pinned-fingerprints=CHANGE-ME"},
+           "connectionString": "s7://m1-s7.invalid?auth-ref=m1-s7&min-protocol=v3-tls&tls.pinned-fingerprints=CHANGE-ME&poll-interval-ms=50"},
     "M2": {"id": "m2-twincat", "name": "M2_TwinCAT", "column": "ads_symbol",
            "connectionString": "ads:tls://m2-twincat.invalid?auth-ref=m2-twincat&target-ams-net-id=CHANGE-ME"
                                "&target-ams-port=851"},
