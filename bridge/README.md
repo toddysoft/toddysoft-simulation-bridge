@@ -15,12 +15,10 @@
 -->
 # ToddySoft Simulation Bridge
 
-Drives one simulation scene, from [Factory I/O](https://factoryio.com) or from the
-[Open Industry Project](https://www.openindustryproject.org/) (OIP), from several PLCs at once.
-Factory I/O talks to one PLC at a time; the bridge is that PLC for the simulator and fans the scene
-out to as many real PLCs as you need. OIP can connect several PLCs itself; there the bridge stands in
-for one of OIP's controllers (see [Several PLCs on one OIP scene](#several-plcs-on-one-oip-scene)).
-It connects to the scene and to every PLC through the
+Drives one simulation scene, from the [Open Industry Project](https://www.openindustryproject.org/) (OIP)
+or from [Factory I/O](https://factoryio.com), from several PLCs at once. To the simulator the bridge is
+its PLC, and it fans the scene out to as many real PLCs as you need: each machine of a line can run on
+its own PLC, from its own vendor. It connects to the scene and to every PLC through the
 [Apache PLC4X](https://plc4x.apache.org) 1.0.0 API, and
 copies values along mappings you draw in a browser: a line from a tag on one side to a tag on the
 other. Sensors of the scene go to PLC inputs, PLC outputs go to the scene's actuators, and a PLC
@@ -30,23 +28,30 @@ The bridge has no driver-specific code. Every PLC4X driver on its class path wor
 PLC4X or from elsewhere: S7, Modbus TCP, OPC UA, ADS and others. Each configuration names its
 simulator (chosen in the header, never guessed):
 
-- **Factory I/O** through one of the two Factory I/O drivers of this repository:
-  [`factory-io-web`](../factoryio-web-driver/README.md) (Factory I/O's Web
-  API, any OS) or [`factory-io-shm`](../factoryio-shm-driver/README.md)
-  (shared memory, fastest, but only on the Factory I/O machine);
 - **Open Industry Project** through OIP's built-in Modbus TCP server and whichever `modbus-tcp` driver
   is installed (the distribution bundles one); see [Using the bridge with Open Industry
   Project](#using-the-bridge-with-open-industry-project).
+- **Factory I/O** through one of the two Factory I/O drivers of this repository:
+  [`factory-io-web`](../factoryio-web-driver/README.md) (Factory I/O's Web
+  API, any OS) or [`factory-io-shm`](../factoryio-shm-driver/README.md)
+  (shared memory, fastest, but only on the Factory I/O machine); see [Using the bridge with Factory
+  I/O](#using-the-bridge-with-factory-io).
+
+For a complete example, see [the multi-vendor line](../examples/multi-vendor-line/README.md): one OIP
+scene whose three machines run on an S7-1500, a TwinCAT 3 IPC and an M580.
 
 > **Unofficial.** Not affiliated with or endorsed by Real Games or the Open Industry Project.
 
 ## Requirements
 
 - Java 22 or newer (`JAVA_HOME` or `java` on the `PATH`).
-- Factory I/O **Ultimate** (the trial includes it), with one of:
-  - the Web API enabled (`app.web_server = True` in Factory I/O's console);
-  - for `factory-io-shm`, the bridge running on the same Windows machine, in the same user session
-    and at the same elevation, with Factory I/O's driver set to **None**.
+- The simulator:
+  - **OIP:** the desktop app (Windows or Linux; external PLCs do not work in the web version), with
+    its Modbus TCP server reachable from the bridge;
+  - **Factory I/O:** the **Ultimate** edition (the trial includes it), with the Web API enabled
+    (`app.web_server = True` in Factory I/O's console), or, for `factory-io-shm`, the bridge running
+    on the same Windows machine, in the same user session and at the same elevation, with Factory
+    I/O's driver set to **None**.
 - The PLCs reachable over the network. The bridge is just one more client to them.
 
 ## Start
@@ -72,7 +77,7 @@ Exit codes: 0 normal stop, 1 error (for example the port is in use or the settin
 
 - **Left: PLC connections** with their tags. **Right: the scene** with its inputs (sensors) and
   outputs (actuators). Each tag shows its live value.
-- **Simulator** (header): Factory I/O or Open Industry Project. Switching pauses bridging and, after
+- **Simulator** (header): Open Industry Project or Factory I/O. Switching pauses bridging and, after
   asking, removes the scene connection and the mappings to the scene; PLCs and their mappings stay.
 - **+ Connection** adds a connection: a name, the role (PLC or scene, at most one scene), and the
   PLC4X connection string; for an OIP scene just host and port. The dialog lists the installed
@@ -82,9 +87,9 @@ Exit codes: 0 normal stop, 1 error (for example the port is in use or the settin
   `factory-io-shm://localhost`.
 - **Tags** come from browsing when the driver can browse; the browse query (`*` by default) is a
   per-connection setting, because queries are driver-specific. Otherwise add a tag by its address,
-  in the driver's own syntax (for example `%DB1.DBD0:REAL`, `holding-register:1:INT`). Factory I/O's
-  tags come from browsing, again every 5 s, so renamed tags show their new names; OIP's come from its
-  exported I/O list. A PLC is browsed on connect and when you click **Browse again**.
+  in the driver's own syntax (for example `%DB1.DBD0:REAL`, `holding-register:1:INT`). OIP's tags
+  come from its exported I/O list; Factory I/O's from browsing, again every 5 s, so renamed tags show
+  their new names. A PLC is browsed on connect and when you click **Browse again**.
 - **Drag** from a tag's dot to another tag to create a mapping. While you drag, the tags that can take
   the line are highlighted. When a line is refused, the UI says why.
 - **Click a line** to open its details: source and target values, state and cause, time of the last
@@ -92,9 +97,9 @@ Exit codes: 0 normal stop, 1 error (for example the port is in use or the settin
 - **Click a connection** to open its details: state, the last error and the next attempt,
   capabilities (read, write, subscribe, browse), edit, browse again, delete (it lists the mappings
   that go with it and asks first).
-- **Header:** the simulator, Pause/Resume, the scene's state (Factory I/O: its run state, read from
-  `INPUT/BIT/496` "FACTORY I/O (Running)" or the connection's `runStateTag`; OIP: how fast it is
-  polled and how often its values change), **Watchdog**, **Measure**, Export and Import.
+- **Header:** the simulator, Pause/Resume, the scene's state (OIP: how fast it is polled and how
+  often its values change; Factory I/O: its run state, read from `INPUT/BIT/496` "FACTORY I/O
+  (Running)" or the connection's `runStateTag`), **Watchdog**, **Measure**, Export and Import.
 - **Watchdog:** when on, the scene actuators a PLC drives are switched off (`false`, `0`) once that PLC
   has not answered for the timeout (default 1000 ms), as the simulator would do with that PLC alone;
   the other PLCs carry on, and the actuators follow the PLC again when it answers. On by default for
@@ -123,7 +128,7 @@ server that a PLC polls. The bridge is that PLC, so OIP needs no changes:
    give its path on the bridge's machine (remembered for **Re-import** and watched for changes) or
    upload it. Rows the bridge cannot carry (memory `%M`, bytes `%IB`, 64-bit `%IL`, malformed
    addresses, a word inside a double word) are listed with their line.
-4. **Map** OIP's sensors to PLC inputs and PLC outputs to OIP's actuators, as for Factory I/O.
+4. **Map** OIP's sensors to PLC inputs and PLC outputs to OIP's actuators.
 
 When the scene changes, export again and **Re-import**: mappings stay with their tags (matched by
 name, else by address), and new, removed, renamed, moved and re-typed tags are marked until you mark
@@ -148,12 +153,29 @@ offer: scaling and expressions on the way, a driver OIP does not have (for examp
 optimized S7 data blocks with ToddySoft Connect), or one value going to several PLCs.
 
 An example: [the multi-vendor line](../examples/multi-vendor-line/README.md), one OIP scene whose three
-machines run on an S7-1500, a TwinCAT 3 IPC and an M580, with a KNX switch as the line's main switch.
+machines run on an S7-1500, a TwinCAT 3 IPC and an M580, coupled PLC to PLC through the bridge.
 
 **Where simulated sensors go in a real PLC:** a value written into the PLC's input image (`%I`) is
 overwritten every cycle by the input cards at those addresses. Use input addresses no module occupies,
 or memory/data-block areas, and use them in the PLC program. With an S7 PLC through ToddySoft
 Connect, optimized data blocks can be addressed symbolically.
+
+## Using the bridge with Factory I/O
+
+Factory I/O talks to one PLC at a time; the bridge is that PLC and passes the scene on to several.
+
+1. **In Factory I/O:** open the scene and either enable the Web API (`app.web_server = True` in the
+   console) for `factory-io-web`, or set the driver to **None** for `factory-io-shm`.
+2. **In the bridge:** choose **Factory I/O** as the simulator and add the scene connection, for example
+   `factory-io-web://localhost`, `factory-io-web://<host>?allow-insecure=true` (the Web API has no
+   authentication or encryption; see [its security notes](../factoryio-web-driver/README.md#security)),
+   or `factory-io-shm://localhost`. There is no fallback between the two; the connection string decides.
+3. **Map** the scene's sensors to PLC inputs and PLC outputs to the scene's actuators. The scene's tags
+   come from browsing, are referenced by address (`INPUT/FLOAT/0`), and keep their mappings when you
+   rename them in the scene.
+
+Factory I/O exchanges its I/O once per rendered frame (about 17 ms at 60 FPS), so the scene is polled
+at that rate. The watchdog is off by default for Factory I/O.
 
 ## Mapping rules
 
@@ -162,11 +184,11 @@ Connect, optimized data blocks can be addressed symbolically.
   be either, if the driver reports it readable or writable.
 - Each target has at most one source. A source can feed many targets.
 - Chains (A → B → C) are fine; a loop is refused, and the refusal lists the loop.
-- Factory I/O tags are referenced by address (`INPUT/FLOAT/0`), not by name. Renaming a tag in the
-  scene keeps its mappings.
+- Scene tags are referenced by address (OIP `%IX0.0`, Factory I/O `INPUT/FLOAT/0`), not by name, so
+  renaming a tag in the scene keeps its mappings.
 - The source is read by change-of-state subscription, plus a verification read once a second, when
-  the driver supports it. Otherwise it is polled every `pollIntervalMs` (50 ms for PLCs, 17 ms, one
-  frame, for the scene). Writes are coalesced per target: the latest value wins and nothing is lost
+  the driver supports it. Otherwise it is polled every `pollIntervalMs` (50 ms for PLCs; an OIP scene
+  every 5 ms by default, a Factory I/O scene every 17 ms, one frame). Writes are coalesced per target: the latest value wins and nothing is lost
   at the end.
 
 ## Values, types and transformations
@@ -192,7 +214,7 @@ or an expression with `x` as the source value: `+ - * /`, `< <= > >= == !=`, `an
 `round(x * 2764.8)`, `x > 5.0`, `not x`, `min(max(x, 0), 100)`.
 
 Optional **limits** (min and/or max) apply last. A clamped value is written and the line shows
-`limited`. Example, 0–10 V from Factory I/O to a Siemens analog value: scale `0 → 0, 10 → 27648`,
+`limited`. Example, a 0–10 V sensor of the scene to a Siemens analog value: scale `0 → 0, 10 → 27648`,
 round, limits `0–27648`.
 
 Syntax and type errors are refused when you save (the editor checks as you type). Division by zero
@@ -252,7 +274,7 @@ Details and risks:
   `remote.allowHttp: true` allows plain HTTP as an explicit downgrade, with a warning on every start.
   The password and all values then cross the network unencrypted. Use it only on a network you
   control.
-- Anyone who can log in can change what your PLCs receive. Factory I/O is a simulation, but the
+- Anyone who can log in can change what your PLCs receive. The scene is a simulation, but the
   PLCs may be real.
 
 ## Adding drivers
@@ -272,7 +294,7 @@ another implementation, remove the bundled one from `drivers/` first.
 
 **ToddySoft Connect drivers.** `./mvnw -pl distribution -am package -Ptsc-drivers` builds
 `toddysoft-simulation-bridge-<version>-tsc.zip`, which has every standard ToddySoft Connect driver
-(its `driver-all` package, version `tsc.version` in the root POM, at least 1.3.0) instead of PLC4X's:
+(its `driver-all` package, version `tsc.version` in the root POM) instead of PLC4X's:
 besides S7 (including S7CommPlus), ADS (including Secure ADS), Modbus and OPC UA, also UMAS, KNXnet/IP,
 EtherNet/IP, BACnet/IP, PROFINET, EtherCAT, IEC 60870 and 61850, MTConnect and more. Where PLC4X has the
 protocol too, they use the same protocol codes (`s7`, `ads`, `modbus-tcp`, `opcua`, …), so connection
@@ -283,8 +305,12 @@ licensed under the ToddySoft Proprietary License and check their licence at run 
 
 ## Unattended start
 
-**Windows with `factory-io-shm`.** The bridge must run in the same user session as Factory I/O, so
-start it at logon, not as a Windows service:
+**In general** the bridge runs well as a service (Windows service wrapper, launchd, systemd): it needs
+no desktop session, only network access to the simulator and the PLCs. Point `--data` at a fixed
+directory. This holds for OIP and for Factory I/O through `factory-io-web`.
+
+**Windows with `factory-io-shm`** is the exception. The bridge must run in the same user session as
+Factory I/O, so start it at logon, not as a Windows service:
 
 ```bat
 schtasks /Create /TN "Factory IO bridge" /SC ONLOGON /IT /RL LIMITED ^
@@ -294,10 +320,6 @@ schtasks /Create /TN "Factory IO bridge" /SC ONLOGON /IT /RL LIMITED ^
 Use `/RL HIGHEST` instead of `/RL LIMITED` only if Factory I/O runs elevated (the elevation must
 match).
 
-**With `factory-io-web://localhost`, or on macOS and Linux,** a service works too (Windows service
-wrapper, launchd, systemd), because the Web API does not depend on the session. Point `--data` at a
-fixed directory.
-
 The log goes to standard error, with timestamps; `conf/simplelogger.properties` sets levels and
 format. It records connects and disconnects, failures (once per transition), configuration changes and
 logins, never individual values or passwords. One PLC4X logger (`TagBatch`, the subscription emulation
@@ -305,7 +327,7 @@ of drivers like `simulated`) is set to errors only, because it warns on every ov
 
 ## Limitations
 
-- One scene (Factory I/O or OIP) per bridge. One user account.
+- One scene (OIP or Factory I/O) per bridge. One user account.
 - With the watchdog off, no substitute values when a connection fails: targets keep their last value,
   and the affected lines show `failing` until it is back. With it on, only a stale PLC's scene
   actuators are switched off; nothing else is ever written in a PLC's place.

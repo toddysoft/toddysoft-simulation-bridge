@@ -1,177 +1,81 @@
 # ToddySoft Simulation Bridge
 
-Drive a [Factory I/O](https://factoryio.com) or [Open Industry Project](https://www.openindustryproject.org/)
-scene from several real PLCs, and access Factory I/O's simulation I/O from Java:
+Run a simulated machine or line against real PLCs. The bridge connects one simulation scene, from
+[Open Industry Project](https://www.openindustryproject.org/) (OIP) or [Factory I/O](https://factoryio.com),
+to as many PLCs as the scene needs, and copies values along mappings you draw in a browser: the scene's
+sensors to PLC inputs, PLC outputs to the scene's actuators, and PLC values to other PLCs. It talks to
+every PLC through the [Apache PLC4X](https://plc4x.apache.org) 1.0.0 API, so any PLC4X driver works:
+Apache PLC4X's own, or ToddySoft Connect's (S7 with S7CommPlus, Secure ADS, UMAS, KNX and many more).
 
-- **[toddysoft-simulation-bridge](bridge/README.md)**: a service with a web UI that drives one scene
-  from several PLCs (any PLC4X driver): draw lines from tag to tag, optionally with scaling or an
-  expression; for OIP it imports the scene's exported I/O list and talks to OIP's Modbus server.
-  Shipped as a zip by `toddysoft-simulation-bridge-dist`.
-- **toddysoft-simulation-bridge-factoryio-engineio** (Java package `com.toddysoft.simulationbridge.factoryio.engineio`): a small library that gives a Java application on the same Windows machine direct
-  access to Factory I/O's I/O points through the shared memory used by the Engine I/O library of the
-  Factory I/O SDK (byte-compatible with `Engine IO.dll` 1.0.0; layout in
-  [docs/LAYOUT.md](docs/LAYOUT.md)). Described below.
-- **Two PLC4X 1.0.0 drivers** that make Factory I/O one more PLC4X endpoint, with one address syntax
-  (`INPUT/FLOAT/0`, `name:Level meter`):
-  - [`factory-io-web`](factoryio-web-driver/README.md) over Factory I/O's Web API: any operating
-    system, same or another machine;
-  - [`factory-io-shm`](factoryio-shm-driver/README.md) over Engine I/O shared memory (via
-    engineio): the Factory I/O machine only, fastest.
-- **[toddysoft-simulation-bridge-factoryio-probe](factoryio-probe/README.md)**: one jar that checks whether both drivers see the
-  running scene the same way, tests a write through each and times the Web API.
+```
+  simulation scene                 ToddySoft Simulation Bridge               PLCs
+  (OIP or Factory I/O)   sensors   ───────────────────────────    inputs     S7-1500
+                         ───────►  mappings, scaling,          ───────────►  TwinCAT 3
+                         ◄───────  expressions, watchdog       ◄───────────  M580, ...
+                         actuators                              outputs
+```
 
-> **Unofficial.** Not affiliated with or endorsed by Real Games. The Engine I/O modules are an
-> independent Java port of the Engine I/O library from the
+## What is here
+
+- **[The bridge](bridge/README.md)**: a service with a web UI, shipped as a zip. Start here.
+- **[Example: a multi-vendor production line](examples/multi-vendor-line/README.md)**: one OIP scene of
+  three machines on a Siemens S7-1500, a Beckhoff TwinCAT 3 IPC and a Schneider M580, coupled PLC to PLC
+  through the bridge. With the PLC programs, the bridge configuration and the simulator's tests.
+- **Factory I/O support**, which the bridge uses for Factory I/O scenes and which is usable on its own:
+  - two PLC4X drivers that make Factory I/O one more PLC4X endpoint, with one address syntax
+    (`INPUT/FLOAT/0`, `name:Level meter`):
+    [`factory-io-web`](factoryio-web-driver/README.md) over Factory I/O's Web API (any OS, same or another
+    machine) and [`factory-io-shm`](factoryio-shm-driver/README.md) over Engine I/O shared memory (on the
+    Factory I/O machine only, fastest);
+  - [Engine I/O for Java](factoryio-engineio/README.md), the shared-memory library under `factory-io-shm`,
+    with [runnable demos](factoryio-engineio-demos) and the [memory layout](docs/LAYOUT.md);
+  - [a probe](factoryio-probe/README.md) that checks whether both drivers see a running scene the same way.
+
+OIP needs no extra driver: the bridge talks to OIP's built-in Modbus TCP server with any `modbus-tcp`
+driver (the distribution bundles one).
+
+> **Unofficial.** Not affiliated with or endorsed by Real Games or the Open Industry Project. The Engine
+> I/O modules are an independent Java port of the Engine I/O library from the
 > [Factory I/O SDK](https://github.com/realgamessoftware/factoryio-sdk); see [NOTICE](NOTICE) for
 > attribution.
+
+## Quick start
+
+```bash
+./mvnw -pl distribution -am package          # or -Ptsc-drivers for the ToddySoft Connect drivers
+unzip distribution/target/toddysoft-simulation-bridge-<version>.zip
+toddysoft-simulation-bridge-<version>/bin/toddysoft-simulation-bridge --data ./data
+```
+
+Then open <http://localhost:8085>. The [bridge's README](bridge/README.md) explains the UI, how to connect
+OIP or Factory I/O, the mapping rules and remote access.
+
+## Building
+
+```bash
+./mvnw verify
+```
+
+builds and tests every module (Java 22 or newer; no Maven installation needed). The
+`-Ptsc-drivers` profile of `distribution` needs the ToddySoft Connect artifacts in your local Maven
+repository; they are not on Maven Central.
 
 ## Modules and licences
 
 | Module                                                 | Licence                                    | What it is                                                                      |
 |--------------------------------------------------------|--------------------------------------------|---------------------------------------------------------------------------------|
-| `toddysoft-simulation-bridge-factoryio-engineio`       | [Ms-PL](factoryio-engineio/LICENSE)        | Engine I/O shared memory for Java (FFM, Java 22+)                               |
-| `toddysoft-simulation-bridge-factoryio-engineio-demos` | [Ms-PL](factoryio-engineio-demos/LICENSE)  | runnable demos of engineio                                                      |
+| `toddysoft-simulation-bridge`                          | [Apache 2.0](bridge/LICENSE)               | the bridge (Java 22+); depends on `plc4j-api` only                              |
+| `toddysoft-simulation-bridge-dist`                     | [Apache 2.0](distribution/LICENSE)         | the bridge's zip with drivers; bundles both licences and a NOTICE; not deployed |
 | `toddysoft-simulation-bridge-factoryio-web-driver`     | [Apache 2.0](factoryio-web-driver/LICENSE) | PLC4X driver `factory-io-web` (Java 21+)                                        |
 | `toddysoft-simulation-bridge-factoryio-shm-driver`     | [Apache 2.0](factoryio-shm-driver/LICENSE) | PLC4X driver `factory-io-shm` (Java 22+, Windows)                               |
+| `toddysoft-simulation-bridge-factoryio-engineio`       | [Ms-PL](factoryio-engineio/LICENSE)        | Engine I/O shared memory for Java (FFM, Java 22+)                               |
+| `toddysoft-simulation-bridge-factoryio-engineio-demos` | [Ms-PL](factoryio-engineio-demos/LICENSE)  | runnable demos of Engine I/O for Java                                           |
 | `toddysoft-simulation-bridge-factoryio-probe`          | [Apache 2.0](factoryio-probe/LICENSE)      | the probe; its jar bundles both licences and the NOTICE                         |
-| `toddysoft-simulation-bridge`                          | [Apache 2.0](bridge/LICENSE)               | the multi-PLC bridge (Java 22+); depends on `plc4j-api` only                    |
-| `toddysoft-simulation-bridge-dist`                     | [Apache 2.0](distribution/LICENSE)         | the bridge's zip with drivers; bundles both licences and a NOTICE; not deployed |
 
-The Engine I/O modules (`toddysoft-simulation-bridge-factoryio-engineio`, `toddysoft-simulation-bridge-factoryio-engineio-demos`) are derived from the
-Factory I/O SDK and therefore Ms-PL; the other modules are written from scratch and Apache 2.0. The
-shared-memory driver uses `toddysoft-simulation-bridge-factoryio-engineio` only as a binary dependency. The build checks every source file's header per module (RAT for the Apache modules,
+The Engine I/O modules are derived from the Factory I/O SDK and therefore Ms-PL; the other modules are
+written from scratch and Apache 2.0. The shared-memory driver uses the Engine I/O library only as a
+binary dependency. The build checks every source file's header per module (RAT for the Apache modules,
 `SourceHeaderTest` for the Ms-PL ones).
 
-The Web API driver is intended for donation to [Apache PLC4X](https://plc4x.apache.org): it depends on
-no other module of this repository (enforced by the build), targets Java 21 and uses only the PLC4X
-1.0.0 API and SPI.
-
-## The PLC4X drivers
-
-```java
-try (PlcConnection connection = PlcDriverManager.getDefault().getConnectionFactory()
-        .getConnection("factory-io-web://localhost")) {        // or factory-io-shm://localhost
-    float level = connection.readRequestBuilder().addTagAddress("level", "name:Level meter")
-        .build().execute().get().getFloat("level");
-}
-```
-
-Both support read, write, change-of-state and cyclic subscriptions and browsing. Factory I/O's Web
-API has no authentication: plain HTTP to another machine needs `?allow-insecure=true` (see the
-[Web API driver's security notes](factoryio-web-driver/README.md#security)). There is no fallback
-between the drivers; the connection string decides.
-
-## toddysoft-simulation-bridge-factoryio-engineio
-
-### Requirements
-
-- Java 22 or newer (uses the FFM API, no JNI/JNA, no dependencies)
-- At runtime: Windows, with Factory I/O **Ultimate** (the SDK features need it; the 30-day trial
-  includes Ultimate)
-- In Factory I/O, set the driver to **None** (in the Drivers window) when the I/O is driven only
-  through this library
-- Run your program in the **same Windows session and at the same elevation** as Factory I/O
-
-### Usage
-
-```java
-try (MemoryMap map = MemoryMap.open()) {
-    map.update();                                          // read everything once
-    MemoryBit sensor = map.bit(MemoryGroup.INPUT, "Diffuse Sensor 1").orElseThrow();
-    MemoryBit conveyor = map.bit(MemoryGroup.OUTPUT, 0);
-
-    map.addListener(MemoryGroup.INPUT, changes -> {
-        for (ValueChange c : changes.values()) {
-            System.out.println(c.name() + " -> " + c.newValue());
-        }
-    });
-
-    try (MemoryMapPoller poller = MemoryMapPoller.start(map, Duration.ofMillis(10), Throwable::printStackTrace)) {
-        conveyor.set(true);                                // from any thread
-        Thread.sleep(5_000);
-    }
-}
-```
-
-- Points are stable objects per (group, type, address): `MemoryGroup.INPUT/OUTPUT/MEMORY` and ten
-  data types, from `bit` to `timeSpan`. Look them up by address or by the tag name Factory I/O
-  assigned (`Optional`, as of the last `update()`).
-- Getters and setters only touch a local cache. `update()` writes your changes and reads everything
-  else; a value you set wins over a concurrent change in shared memory.
-- Listeners receive immutable `MemoryChanges` (name and value changes with old and new values),
-  per group, after each `update()`. The first update reports the initial state.
-- `isRunning()`, `setRun(...)`, `timeScale()`, `setCameraIndex(...)` and friends wrap the
-  reserved addresses.
-- `clear()` is **destructive**: it wipes all names and values, including Factory I/O's tag names.
-
-Grant native access to the library, or Java prints a warning (and future JDKs may refuse):
-
-```
-java --enable-native-access=com.toddysoft.simulationbridge.factoryio.engineio ...   # module path
-java --enable-native-access=ALL-UNNAMED ...                    # class path
-```
-
-#### Threading model
-
-- Getters, setters, lookups and listener registration are thread-safe and never block on shared
-  memory. A set racing an `update()` is written by that update or the next; no write is lost.
-- `update()` calls are serialized. Use one updating thread, such as a `MemoryMapPoller`.
-- `update()` holds Factory I/O's mutex only to write changed points and copy memory; diffing and
-  listeners run afterwards, on the updating thread.
-- The Win32 mutex belongs to an OS thread, so `update()` must run on a **platform** thread; it throws
-  on a virtual thread.
-- On Windows the default timer granularity is about 15.6 ms, so poll intervals below that are
-  effectively rounded up.
-
-#### Failure behaviour
-
-Errors are exceptions, not silent no-ops:
-- `MemoryMapTimeoutException` if the mutex isn't acquired within the lock timeout (default 1000 ms).
-  Your pending writes stay pending.
-- `MemoryMapException` for Win32 failures, with the error code and a hint.
-- `IllegalArgumentException` for out-of-range values or names/strings over 64 UTF-16 units.
-- `IllegalStateException` after `close()`.
-- A mutex abandoned by a crashed process is treated as acquired and reported via
-  `abandonedCount()` and an optional handler.
-
-#### Testing without Windows
-
-`HeapSharedMemory` is an in-memory stand-in for the shared memory, and `RawMemoryAccess` reads and
-writes points the way Factory I/O does. Together they let you test code built on `MemoryMap` on
-any OS (see `FakeFactoryIoExampleTest`).
-
-### Demos
-
-Build once (no Maven installation needed):
-
-```
-./mvnw verify          # macOS/Linux
-mvnw.cmd verify        # Windows
-```
-
-Then copy `factoryio-engineio-demos/target/toddysoft-simulation-bridge-factoryio-engineio-demos.jar` to the Windows machine and run it with Java 22+
-(no extra flags needed):
-
-| Command                                                                                               | Scene (driver: None) | What it does                                                                 |
-|-------------------------------------------------------------------------------------------------------|----------------------|------------------------------------------------------------------------------|
-| `java -jar toddysoft-simulation-bridge-factoryio-engineio-demos.jar read`                                       | `SDK Read Sample`    | Reads Diffuse Sensor 1 (inputs bit 0) once                                   |
-| `java -jar toddysoft-simulation-bridge-factoryio-engineio-demos.jar write`                                      | `SDK Write Sample`   | Toggles the roller conveyor 10 times                                         |
-| `java -jar toddysoft-simulation-bridge-factoryio-engineio-demos.jar events`                                     | any                  | Prints name/value changes until Enter                                        |
-| `java -jar toddysoft-simulation-bridge-factoryio-engineio-demos.jar rate [opts]`                                | any running scene    | Measures update rate, mutex timing and exchange period                       |
-| `java -jar toddysoft-simulation-bridge-factoryio-engineio-demos.jar set <group> <type> <name\|address> <value>` | any                  | Writes one point and reads it back, e.g. `set output float "Fill valve" 5.0` |
-
-The SDK sample scenes are in the SDK repository under `samples/Saved Scenes/`.
-
-`rate` options: `--duration <s>` (30), `--interval-us <n>` (1000), `--csv <file>`, `--top <n>` (5),
-`--contention-us <n>` (20). Besides value changes, `rate` estimates Factory I/O's exchange period from
-mutex contention; use `--interval-us 100` for that. Measured so far: Factory I/O exchanges once per
-rendered frame, a median of 16.97 ms at full speed (see [docs/LAYOUT.md](docs/LAYOUT.md)).
-It busy-polls one CPU core while it runs. The median interval between changes of an analog sensor is
-Factory I/O's simulation step period.
-
-### Limitations
-
-- Windows only at runtime. The objects live in the session-local namespace, so a Windows service
-  (session 0) can't see a desktop Factory I/O.
-- Compatible with the layout of `Engine IO.dll` 1.0.0. The memory has no version field; an
-  incompatible, smaller mapping is detected and rejected when opening.
+The Web API driver is intended for donation to Apache PLC4X: it depends on no other module of this
+repository (enforced by the build), targets Java 21 and uses only the PLC4X 1.0.0 API and SPI.
