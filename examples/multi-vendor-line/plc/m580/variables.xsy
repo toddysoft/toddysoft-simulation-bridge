@@ -127,8 +127,8 @@
 			<comment>operator: shipping refuses boxes</comment>
 		</variables>
 		<variables name="JamTime" typeName="TIME">
-			<comment>set value</comment>
-			<variableInit value="T#4s"></variableInit>
+			<comment>set value: longer than a bridge watchdog hold of a few seconds</comment>
+			<variableInit value="T#10s"></variableInit>
 		</variables>
 		<variables name="BatchSize" typeName="INT">
 			<comment>set value</comment>

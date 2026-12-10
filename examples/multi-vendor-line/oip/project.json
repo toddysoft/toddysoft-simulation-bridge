@@ -53,6 +53,8 @@
     "tests/m2-keeps-gaps.test.json",
     "tests/m3-box-arrives-during-release.test.json",
     "tests/m1-keeps-gap-at-handover.test.json",
-    "tests/reset-on-running-machine.test.json"
+    "tests/reset-on-running-machine.test.json",
+    "tests/m3-rides-out-a-short-hold.test.json",
+    "tests/m3-jam-faults.test.json"
   ]
 }

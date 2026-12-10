@@ -535,7 +535,7 @@ VAR_INPUT
   DownstreamStop : BOOL;           (* operator/test: shipping refuses boxes *)
 END_VAR
 VAR CONSTANT
-  JamTime : TIME := T#4s;
+  JamTime : TIME := T#10s;   (* longer than a bridge watchdog hold of a few seconds, which stops the outfeed while M3 believes it runs *)
   BatchSize : INT := 4;
   Speed : REAL := 0.6;             (* outfeed speed, m/s *)
 END_VAR

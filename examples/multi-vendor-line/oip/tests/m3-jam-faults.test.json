@@ -1,0 +1,74 @@
+{
+  "name": "m3-jam-faults",
+  "duration": 150,
+  "inputs": [
+    {
+      "at": 0.1,
+      "tag": "Link.SwitchOn",
+      "value": true
+    },
+    {
+      "at": 0.5,
+      "tag": "%IX0.4",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "%IX0.4",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "%IX1.3",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "%IX1.3",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "%IX2.5",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "%IX2.5",
+      "value": false
+    }
+  ],
+  "faults": [
+    {
+      "at": 60,
+      "until": 150,
+      "kind": "jam",
+      "zone": {
+        "min": [
+          7.45,
+          0.3,
+          4.2
+        ],
+        "max": [
+          8.4,
+          1.6,
+          6.2
+        ]
+      }
+    }
+  ],
+  "checks": [
+    {
+      "tag": "M3_State",
+      "eventually": true,
+      "from": 60,
+      "until": 150,
+      "equals": 9
+    },
+    {
+      "tag": "M3_OutfeedRun",
+      "at": 150,
+      "equals": false
+    }
+  ]
+}
