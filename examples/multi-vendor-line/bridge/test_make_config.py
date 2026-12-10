@@ -81,6 +81,15 @@ class MakeConfigTest(unittest.TestCase):
         targets = [(e[2], e[3]) for e in self.ends()]
         self.assertEqual(len(targets), len(set(targets)))
 
+    def test_knx_is_only_a_source(self):
+        # the switch is read, never written: nothing goes back onto the KNX bus
+        knx = [e for e in self.ends() if "KNX" in (e[0], e[2])]
+        self.assertEqual(3, len(knx))
+        self.assertTrue(all(e[0] == "KNX" and e[2] != "KNX" for e in knx), knx)
+        self.assertEqual({("M1_S7", '"Line".LineOn'), ("M2_TwinCAT", "GVL_Line.LineOn"), ("M3_M580", "Line_LineOn")},
+                         {(e[2], e[3]) for e in knx})
+        self.assertEqual({"0/0/1:DPT1.001"}, {e[1] for e in knx})
+
     def test_connection_strings(self):
         self.assertEqual("modbus-tcp://oip-sim.invalid:5020?default-payload-byte-order=LITTLE_ENDIAN_BYTE_SWAP"
                          "&ping-address=coil:1", self.conn["OIP"]["connectionString"])
