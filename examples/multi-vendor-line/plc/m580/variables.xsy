@@ -202,6 +202,9 @@
 		<variables name="LaneClear" typeName="TON">
 			<comment>the releasing lane's out eye has been clear long enough: the batch is out</comment>
 		</variables>
+		<variables name="InQuiet" typeName="TON">
+			<comment>no box has entered the releasing lane for longer than one takes to slide through it</comment>
+		</variables>
 		<variables name="Spacing" typeName="TON">
 			<comment>time since the last batch left, so batches do not land on each other</comment>
 		</variables>
@@ -215,6 +218,9 @@
 		<variables name="Shipped" typeName="INT">
 		</variables>
 		<variables name="LaneOut" typeName="BOOL">
+		</variables>
+		<variables name="LaneIn" typeName="BOOL">
+			<comment>the releasing lane's in eye, debounced</comment>
 		</variables>
 		<variables name="Full" typeName="BOOL">
 		</variables>

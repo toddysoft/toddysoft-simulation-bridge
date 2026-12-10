@@ -52,6 +52,7 @@ VAR_GLOBAL
   M3_BatchesShipped : DINT;
   LineOn : BOOL;            (* the office KNX switch, delivered by Link *)
 END_VAR
+
 VAR_GLOBAL
   M1_BeltRun AT %QX0.0 : BOOL;
   M1_BeltSpeedCmd AT %QD50 : REAL;
@@ -106,6 +107,7 @@ VAR_GLOBAL
   M3_ResetBtn AT %IX2.7 : BOOL;
   M3_Light AT %QW2 : INT;
 END_VAR
+
 PROGRAM M1Inspection
 (* M1 Infeed & Inspection: feeds boxes, rejects those too tall or of unknown colour, hands good boxes to M2 *)
 VAR CONSTANT

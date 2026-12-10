@@ -41,9 +41,15 @@ ELSIF Releasing = 2 THEN LaneOut := Sim_LaneOut2;
 ELSIF Releasing = 3 THEN LaneOut := Sim_LaneOut3;
 ELSE LaneOut := FALSE;
 END_IF;
+IF Releasing = 1 THEN LaneIn := In1F.Q;
+ELSIF Releasing = 2 THEN LaneIn := In2F.Q;
+ELSIF Releasing = 3 THEN LaneIn := In3F.Q;
+ELSE LaneIn := FALSE;
+END_IF;
 OutF(IN := LaneOut, PT := T#200ms);
 OutFall(CLK := OutF.Q);
 LaneClear(IN := Releasing > 0 AND NOT OutF.Q, PT := T#3s);
+InQuiet(IN := Releasing > 0 AND NOT LaneIn, PT := T#12s);   (* a box takes about 9 s from the in eye to the out eye *)
 
 (* 2 states *)
 IF JamOutfeed.Q THEN AlarmJam := TRUE; END_IF;
@@ -75,7 +81,7 @@ IF Sim_ShipCount <> LastShip THEN
 END_IF;
 IF Releasing > 0 THEN
   IF OutFall.Q AND Fill[Releasing] > 0 THEN Fill[Releasing] := Fill[Releasing] - 1; END_IF;
-  IF Fill[Releasing] = 0 OR LaneClear.Q THEN   (* the timer covers boxes that left touching and were seen as one *)
+  IF Fill[Releasing] = 0 OR (LaneClear.Q AND InQuiet.Q) THEN   (* the timer covers boxes that left touching and were seen as one; a box pushed in late, while the lane was already releasing, still goes out with the batch *)
     Fill[Releasing] := 0;
     Releasing := 0;
     Line_BatchesShipped := Line_BatchesShipped + 1;

@@ -38,12 +38,14 @@ VAR
   OutfeedFull : TON;               (* a box stands at the outfeed's end: shipping takes nothing *)
   JamOutfeed : TON;
   LaneClear : TON;                 (* the releasing lane's out eye has been clear long enough: the batch is out *)
+  InQuiet : TON;                   (* no box has entered the releasing lane for longer than one takes to slide through it *)
   Spacing : TON;                   (* time since the last batch left, so batches do not land on each other *)
   Fill : ARRAY[1..3] OF INT;
   Releasing : INT;                 (* lane releasing its batch, 0 = none *)
   LastShip : INT;
   Shipped : INT;
   LaneOut : BOOL;
+  LaneIn : BOOL;                   (* the releasing lane's in eye, debounced *)
   Full : BOOL;
   Empty : BOOL;
   i : INT;
@@ -86,9 +88,15 @@ END_VAR
   ELSIF Releasing = 3 THEN LaneOut := M3_LaneOut3;
   ELSE LaneOut := FALSE;
   END_IF;
+  IF Releasing = 1 THEN LaneIn := In1F.Q;
+  ELSIF Releasing = 2 THEN LaneIn := In2F.Q;
+  ELSIF Releasing = 3 THEN LaneIn := In3F.Q;
+  ELSE LaneIn := FALSE;
+  END_IF;
   OutF(IN := LaneOut, PT := T#200ms);
   OutFall(CLK := OutF.Q);
   LaneClear(IN := Releasing > 0 AND NOT OutF.Q, PT := T#3s);
+  InQuiet(IN := Releasing > 0 AND NOT LaneIn, PT := T#12s);   (* a box takes about 9 s from the in eye to the out eye *)
 
   (* 2 states *)
   IF JamOutfeed.Q THEN AlarmJam := TRUE; END_IF;
@@ -120,7 +128,7 @@ END_VAR
   END_IF;
   IF Releasing > 0 THEN
     IF OutFall.Q AND Fill[Releasing] > 0 THEN Fill[Releasing] := Fill[Releasing] - 1; END_IF;
-    IF Fill[Releasing] = 0 OR LaneClear.Q THEN   (* the timer covers boxes that left touching and were seen as one *)
+    IF Fill[Releasing] = 0 OR (LaneClear.Q AND InQuiet.Q) THEN   (* the timer covers boxes that left touching and were seen as one; a box pushed in late, while the lane was already releasing, still goes out with the batch *)
       Fill[Releasing] := 0;
       Releasing := 0;
       M3_BatchesShipped := M3_BatchesShipped + 1;

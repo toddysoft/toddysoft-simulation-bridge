@@ -1,0 +1,305 @@
+{
+  "name": "m3-box-arrives-during-release",
+  "duration": 240,
+  "inputs": [
+    {
+      "at": 0.1,
+      "tag": "Link.SwitchOn",
+      "value": true
+    },
+    {
+      "at": 0.5,
+      "tag": "%IX0.4",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "%IX0.4",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "%IX1.3",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "%IX1.3",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "%IX2.5",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "%IX2.5",
+      "value": false
+    },
+    {
+      "at": 57,
+      "tag": "Link.FreezeLanes",
+      "value": true
+    },
+    {
+      "at": 90,
+      "tag": "Link.FreezeLanes",
+      "value": false
+    }
+  ],
+  "checks": [
+    {
+      "probe": {
+        "count": {
+          "zone": {
+            "min": [
+              -0.09999999999999998,
+              0.6,
+              1.0
+            ],
+            "max": [
+              1.1,
+              1.6,
+              4.6
+            ]
+          }
+        }
+      },
+      "always": true,
+      "from": 100,
+      "max": 4
+    },
+    {
+      "probe": {
+        "count": {
+          "zone": {
+            "min": [
+              1.9,
+              0.6,
+              1.0
+            ],
+            "max": [
+              3.1,
+              1.6,
+              4.6
+            ]
+          }
+        }
+      },
+      "always": true,
+      "from": 100,
+      "max": 4
+    },
+    {
+      "probe": {
+        "count": {
+          "zone": {
+            "min": [
+              3.9,
+              0.6,
+              1.0
+            ],
+            "max": [
+              5.1,
+              1.6,
+              4.6
+            ]
+          }
+        }
+      },
+      "always": true,
+      "from": 100,
+      "max": 4
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              -0.09999999999999998,
+              0.6,
+              1.0
+            ],
+            "max": [
+              1.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "green"
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              -0.09999999999999998,
+              0.6,
+              1.0
+            ],
+            "max": [
+              1.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "blue"
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              1.9,
+              0.6,
+              1.0
+            ],
+            "max": [
+              3.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "red"
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              1.9,
+              0.6,
+              1.0
+            ],
+            "max": [
+              3.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "blue"
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              3.9,
+              0.6,
+              1.0
+            ],
+            "max": [
+              5.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "red"
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              3.9,
+              0.6,
+              1.0
+            ],
+            "max": [
+              5.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "green"
+        }
+      },
+      "always": true,
+      "max": 0
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              -0.09999999999999998,
+              0.6,
+              1.0
+            ],
+            "max": [
+              1.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "red"
+        }
+      },
+      "eventually": true,
+      "min": 4
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              1.9,
+              0.6,
+              1.0
+            ],
+            "max": [
+              3.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "green"
+        }
+      },
+      "eventually": true,
+      "min": 4
+    },
+    {
+      "probe": {
+        "passed": {
+          "zone": {
+            "min": [
+              3.9,
+              0.6,
+              1.0
+            ],
+            "max": [
+              5.1,
+              1.6,
+              4.6
+            ]
+          },
+          "color": "blue"
+        }
+      },
+      "eventually": true,
+      "min": 4
+    }
+  ]
+}

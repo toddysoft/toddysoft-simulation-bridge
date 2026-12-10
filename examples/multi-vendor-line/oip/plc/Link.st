@@ -6,14 +6,17 @@ VAR_INPUT
   Slow : BOOL;                     (* test: values arrive after 300 ms instead of 100 ms *)
   FreezeM2 : BOOL;                 (* test: M2's heartbeat stops reaching its neighbours *)
   BlockLane2 : BOOL;               (* test: M2 sees lane 2 as not ready *)
+  FreezeLanes : BOOL;              (* test: M3's lane readiness stops reaching M2, as over a slow link *)
 END_VAR
 VAR
   Sample : TON;
   Delay : TIME;
+  Tick : BOOL;
 END_VAR
   IF Slow THEN Delay := T#300ms; ELSE Delay := T#100ms; END_IF;
   Sample(IN := TRUE, PT := Delay);
-  IF Sample.Q THEN
+  Tick := Sample.Q;
+  IF Tick THEN
     Sample(IN := FALSE, PT := Delay);
     LineOn := SwitchOn;
     M2_in_M1_PartToken := M1_out_PartToken;
@@ -23,9 +26,11 @@ END_VAR
       M1_in_M2_Heartbeat := M2_out_Heartbeat;
       M3_in_M2_Heartbeat := M2_out_Heartbeat;
     END_IF;
+    M2_in_M3_Heartbeat := M3_out_Heartbeat;
+  END_IF;
+  IF Tick AND NOT FreezeLanes THEN
     M2_in_M3_LaneReady1 := M3_out_LaneReady1;
     M2_in_M3_LaneReady2 := M3_out_LaneReady2 AND NOT BlockLane2;
     M2_in_M3_LaneReady3 := M3_out_LaneReady3;
-    M2_in_M3_Heartbeat := M3_out_Heartbeat;
   END_IF;
 END_PROGRAM

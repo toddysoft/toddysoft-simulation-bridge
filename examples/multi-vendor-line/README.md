@@ -38,7 +38,7 @@ poll costs time, never a box.
 | Path | Content |
 |---|---|
 | `signals.csv` | every name of the line in one table: OIP tag, PLC symbol, kind, type, meaning; the tables below come from it |
-| `oip/` | the OIP project: scene, the simulator program, 23 kept tests, the exported I/O list (`io-list.csv`) |
+| `oip/` | the OIP project: scene, the simulator program, 24 kept tests, the exported I/O list (`io-list.csv`) |
 | `plc/oip-st/line.st` | the simulator program as one text: the reference the three PLC programs are translated from |
 | `plc/s7-1500/` | M1 for TIA Portal V21 (SCL external sources), with its [README](plc/s7-1500/README.md) |
 | `plc/twincat3/` | M2 for TwinCAT 3.1.4026 (`.TcGVL`/`.TcPOU`), with its [README](plc/twincat3/README.md) |
@@ -276,7 +276,7 @@ values from the PLCs directly, with the same drivers; the bridge does not map th
 
 ## Tests and checks
 
-- **In the simulator:** the 23 kept tests (Tests overlay > Run Project Tests, or `npm run test-project -- <path to
+- **In the simulator:** the 24 kept tests (Tests overlay > Run Project Tests, or `npm run test-project -- <path to
   oip/> --jobs 1` in OIP's source checkout) cover each machine, the whole line, the hand-overs with a 300 ms delay,
   the switch turned off with boxes in transit, a lost neighbour, a missed colour, full lanes, a blocked outfeed and
   the production data. With OIP at the commit above, running the whole suite from the app's Tests overlay fails
