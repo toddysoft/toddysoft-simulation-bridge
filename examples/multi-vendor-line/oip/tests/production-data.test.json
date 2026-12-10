@@ -1,0 +1,190 @@
+{
+  "name": "production-data",
+  "duration": 180,
+  "inputs": [
+    {
+      "at": 0.1,
+      "tag": "Link.SwitchOn",
+      "value": true
+    },
+    {
+      "at": 0.5,
+      "tag": "%IX0.4",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "%IX0.4",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "%IX1.3",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "%IX1.3",
+      "value": false
+    },
+    {
+      "at": 0.5,
+      "tag": "%IX2.5",
+      "value": true
+    },
+    {
+      "at": 0.8,
+      "tag": "%IX2.5",
+      "value": false
+    }
+  ],
+  "checks": [
+    {
+      "tag": "M1_State",
+      "eventually": true,
+      "from": 150,
+      "until": 180,
+      "equals": 2
+    },
+    {
+      "tag": "M1_RunSeconds",
+      "at": 180,
+      "min": 100
+    },
+    {
+      "tag": "M1_CycleTimeMs",
+      "at": 180,
+      "min": 1
+    },
+    {
+      "tag": "M1_AlarmWord",
+      "always": true,
+      "equals": 0
+    },
+    {
+      "tag": "M2_State",
+      "eventually": true,
+      "from": 150,
+      "until": 180,
+      "equals": 2
+    },
+    {
+      "tag": "M2_RunSeconds",
+      "at": 180,
+      "min": 100
+    },
+    {
+      "tag": "M2_CycleTimeMs",
+      "at": 180,
+      "min": 1
+    },
+    {
+      "tag": "M2_AlarmWord",
+      "always": true,
+      "equals": 0
+    },
+    {
+      "tag": "M3_State",
+      "eventually": true,
+      "from": 150,
+      "until": 180,
+      "equals": 2
+    },
+    {
+      "tag": "M3_RunSeconds",
+      "at": 180,
+      "min": 100
+    },
+    {
+      "tag": "M3_CycleTimeMs",
+      "at": 180,
+      "min": 1
+    },
+    {
+      "tag": "M3_AlarmWord",
+      "always": true,
+      "equals": 0
+    },
+    {
+      "tag": "M1_BeltSpeed",
+      "eventually": true,
+      "from": 150,
+      "until": 180,
+      "equals": 0.5
+    },
+    {
+      "tag": "M2_BeltSpeed",
+      "eventually": true,
+      "from": 150,
+      "until": 180,
+      "equals": 0.5
+    },
+    {
+      "tag": "M3_BeltSpeed",
+      "at": 180,
+      "min": 0.59,
+      "max": 0.61
+    },
+    {
+      "tag": "M1_GoodCount",
+      "at": 90,
+      "min": 5
+    },
+    {
+      "tag": "M1_GoodCount",
+      "at": 180,
+      "min": 25
+    },
+    {
+      "tag": "M2_GoodCount",
+      "at": 90,
+      "min": 5
+    },
+    {
+      "tag": "M2_GoodCount",
+      "at": 180,
+      "min": 20
+    },
+    {
+      "tag": "M3_GoodCount",
+      "at": 120,
+      "min": 4
+    },
+    {
+      "tag": "M3_GoodCount",
+      "at": 180,
+      "min": 12
+    },
+    {
+      "tag": "M3_BatchesShipped",
+      "at": 180,
+      "min": 3
+    },
+    {
+      "tag": "M1_LastColour",
+      "eventually": true,
+      "min": 1,
+      "max": 3
+    },
+    {
+      "probe": {
+        "count": {
+          "zone": {
+            "min": [
+              -13,
+              0,
+              -4
+            ],
+            "max": [
+              11,
+              0.4,
+              9
+            ]
+          }
+        }
+      },
+      "always": true,
+      "max": 0
+    }
+  ]
+}
