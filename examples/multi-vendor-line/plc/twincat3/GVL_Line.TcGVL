@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.12">
+  <GVL Name="GVL_Line" Id="{c71c2211-1b42-4b8d-87ed-41a19646ef7c}">
+    <Declaration><![CDATA[(* M2 Sorter, line values: hand-overs to and from M1 and M3 (written and read by the bridge), the office switch
+   (LineOn) and the production data of this machine. *)
+{attribute 'qualified_only'}
+VAR_GLOBAL
+  M1_PartSeq : INT;                 (* handover: from M1: counts up per good box handed to M2 (1..32767, wraps to 1) *)
+  M1_PartColour : INT;              (* handover: from M1: colour of the box with that PartSeq (1 red, 2 green, 3 blue) *)
+  M1_Heartbeat : INT;               (* handover: from M1: counts up every second *)
+  ReadyToReceive : BOOL;            (* handover: M2 can take the next box *)
+  Heartbeat : INT;                  (* handover: counts up every second *)
+  M3_LaneReady1 : BOOL;             (* handover: from M3: lane 1 can take another box *)
+  M3_LaneReady2 : BOOL;             (* handover: from M3: lane 2 can take another box *)
+  M3_LaneReady3 : BOOL;             (* handover: from M3: lane 3 can take another box *)
+  M3_Heartbeat : INT;               (* handover: from M3: counts up every second *)
+  LineOn : BOOL;                    (* line: line switched on (office KNX switch) *)
+  State : INT;                      (* data: 0 stopped, 1 idle, 2 running, 3 starved, 4 blocked, 9 faulted *)
+  GoodCount : DINT;                 (* data: good boxes passed on (M1), sorted (M2), shipped (M3) *)
+  RejectCount : DINT;               (* data: boxes rejected (M1), run off unsorted (M2); 0 on M3 *)
+  CycleTimeMs : DINT;               (* data: ms between the last two good boxes *)
+  BeltSpeed : REAL;                 (* data: commanded speed of the main belt, m/s *)
+  AlarmWord : INT;                  (* data: bit 0 jam, 1 upstream heartbeat lost, 2 downstream heartbeat lost, 3 unannounced box (M2) *)
+  RunSeconds : DINT;                (* data: seconds in RUNNING since start-up *)
+  Lane1Count : DINT;                (* data: boxes sorted into lane 1 *)
+  Lane2Count : DINT;                (* data: boxes sorted into lane 2 *)
+  Lane3Count : DINT;                (* data: boxes sorted into lane 3 *)
+END_VAR
+]]></Declaration>
+  </GVL>
+</TcPlcObject>

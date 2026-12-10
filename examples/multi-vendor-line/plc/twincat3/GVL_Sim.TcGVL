@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4026.12">
+  <GVL Name="GVL_Sim" Id="{e9fbf199-b622-49cd-a52d-46e2b5928652}">
+    <Declaration><![CDATA[(* M2 Sorter, the simulated machine: sensors written by the bridge from the OIP scene, actuators read by the
+   bridge. Plain variables, no I/O mapping. *)
+{attribute 'qualified_only'}
+VAR_GLOBAL
+  BeltRun : BOOL;                   (* actuator: sorter belt runs *)
+  BeltSpeedCmd : REAL;              (* actuator: sorter belt speed set-point, m/s *)
+  EntryEye : BOOL;                  (* sensor: box entering the sorter *)
+  Divert1 : BOOL;                   (* actuator: diverter into lane 1 out *)
+  Divert2 : BOOL;                   (* actuator: diverter into lane 2 out *)
+  Divert3 : BOOL;                   (* actuator: diverter into lane 3 out *)
+  DivertEye1 : BOOL;                (* sensor: box in front of diverter 1 *)
+  DivertEye2 : BOOL;                (* sensor: box in front of diverter 2 *)
+  DivertEye3 : BOOL;                (* sensor: box in front of diverter 3 *)
+  OverflowCount : INT;              (* sensor: boxes run off the sorter's end (unknown colour) *)
+  StartBtn : BOOL;                  (* sensor: Start button *)
+  StopBtn : BOOL;                   (* sensor: Stop button *)
+  ResetBtn : BOOL;                  (* sensor: Reset button *)
+  Light : INT;                      (* actuator: stack light: 1 green, 2 amber, 4 red *)
+END_VAR
+]]></Declaration>
+  </GVL>
+</TcPlcObject>
