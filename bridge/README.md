@@ -96,7 +96,9 @@ Exit codes: 0 normal stop, 1 error (for example the port is in use or the settin
   transfer, number of transfers, on/off switch, transformation editor, delete.
 - **Click a connection** to open its details: state, the last error and the next attempt,
   capabilities (read, write, subscribe, browse), edit, browse again, delete (it lists the mappings
-  that go with it and asks first).
+  that go with it and asks first). A failing connection is retried, first after 1 s, then after twice
+  as long each time, up to 10 s. A connection that still says it is connected but answers every
+  read and write with an error for 10 s is treated the same: the bridge closes and reopens it.
 - **Header:** the simulator, Pause/Resume, the scene's state (OIP: how fast it is polled and how
   often its values change; Factory I/O: its run state, read from `INPUT/BIT/496` "FACTORY I/O
   (Running)" or the connection's `runStateTag`), **Watchdog**, **Measure**, Export and Import.

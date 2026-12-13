@@ -71,6 +71,11 @@ final class ConnectionWorker implements AutoCloseable {
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(5);
     private static final Duration VERIFY_INTERVAL = Duration.ofSeconds(1);
     private static final Duration IDLE_PING = Duration.ofSeconds(2);
+    /**
+     * A connection that answers every read and write with an error code this long is reopened: some drivers
+     * lose their channel without noticing and keep saying they are connected.
+     */
+    static final Duration UNANSWERED = Duration.ofSeconds(10);
     /** The scene's tags are listed again this often, so renamed, added and removed tags show. */
     private static final Duration SCENE_RELIST = Duration.ofSeconds(5);
     private static final Object WAKE = new Object();
@@ -120,9 +125,13 @@ final class ConnectionWorker implements AutoCloseable {
     private int failures;
     private String lastError;
     private Instant failingSince;
+    private volatile long unansweredNanos;
+    /** {@link System#nanoTime()} of the first request since the last good answer that only got errors, or 0. */
+    private long unansweredSince;
+    private PlcResponseCode unansweredCode;
 
     ConnectionWorker(ConnectionConfig config, List<String> addedTags, SceneView view, SceneStats stats, Drivers drivers,
-                     StateStore state, Router router, Backoff backoff) {
+                     StateStore state, Router router, Backoff backoff, Duration unanswered) {
         this.config = config;
         this.addedTags = List.copyOf(addedTags);
         this.view = view;
@@ -132,6 +141,7 @@ final class ConnectionWorker implements AutoCloseable {
         this.state = state;
         this.router = router;
         this.backoff = backoff;
+        this.unansweredNanos = unanswered.toNanos();
         this.runStateTag = config.role() == Role.SCENE ? config.runStateTag() : null;
         this.thread = Thread.ofPlatform().daemon().name("bridge-" + config.name()).unstarted(this::loop);
     }
@@ -166,6 +176,10 @@ final class ConnectionWorker implements AutoCloseable {
     /** When the connection last answered (a value, a write or a ping), in {@link System#nanoTime()}. */
     long lastActivity() {
         return lastActivity;
+    }
+
+    void unanswered(Duration value) {
+        unansweredNanos = value.toNanos();
     }
 
     /** How long a quiet connection waits before it is pinged. */
@@ -411,6 +425,11 @@ final class ConnectionWorker implements AutoCloseable {
         } else if (!subscriptions && wanted.isEmpty()) {
             nextPoll = now + Duration.ofMillis(config.pollIntervalMs()).toNanos();
         }
+        if (connection != null && unansweredSince != 0 && System.nanoTime() - unansweredSince > unansweredNanos) {
+            failed("no read or write answered for " + Duration.ofNanos(unansweredNanos).toMillis() + " ms ("
+                + unansweredCode + ")");
+            return;
+        }
         if (connection != null && System.nanoTime() >= nextRelist) {
             listTags();
             nextRelist = System.nanoTime() + SCENE_RELIST.toNanos();
@@ -617,12 +636,10 @@ final class ConnectionWorker implements AutoCloseable {
         // Only a good value shows the endpoint is alive: drivers such as factory-io-web answer every tag
         // with an error code when the server is gone, and then the idle ping must find out.
         readChanged = false;
+        answers(physical.keySet().stream().map(response::getResponseCode).toList());
         router.together(() -> {
             for (Map.Entry<String, List<String>> entry : physical.entrySet()) {
                 PlcResponseCode code = response.getResponseCode(entry.getKey());
-                if (code == PlcResponseCode.OK) {
-                    lastActivity = System.nanoTime();
-                }
                 PlcValue value = code == PlcResponseCode.OK ? response.getPlcValue(entry.getKey()) : null;
                 for (String address : entry.getValue()) {
                     deliver(address, code, value, force);
@@ -757,7 +774,7 @@ final class ConnectionWorker implements AutoCloseable {
             failed("write failed: " + scrub(message(e)));
             return;
         }
-        lastActivity = System.nanoTime();
+        answers(batch.keySet().stream().map(response::getResponseCode).toList());
         for (Map.Entry<String, WriteQueue.Pending> entry : batch.entrySet()) {
             router.written(entry.getValue().mappingId(), entry.getValue().value(),
                 response.getResponseCode(entry.getKey()), null);
@@ -767,6 +784,27 @@ final class ConnectionWorker implements AutoCloseable {
     // ---------------------------------------------------------------------------------------------
     // Health
     // ---------------------------------------------------------------------------------------------
+
+    /** Errors that say the PLC did not handle the request, as opposed to errors about a tag. */
+    private static final Set<PlcResponseCode> UNHANDLED = Set.of(PlcResponseCode.REMOTE_ERROR,
+        PlcResponseCode.INTERNAL_ERROR, PlcResponseCode.REMOTE_BUSY, PlcResponseCode.NOT_READY);
+
+    /**
+     * Notes the codes of one answered request: any good code shows the connection works; only unhandled
+     * errors start (or continue) the time after which {@link #work} reopens the connection.
+     */
+    private void answers(Collection<PlcResponseCode> codes) {
+        if (codes.contains(PlcResponseCode.OK)) {
+            lastActivity = System.nanoTime();
+            unansweredSince = 0;
+            return;
+        }
+        Optional<PlcResponseCode> unhandled = codes.stream().filter(UNHANDLED::contains).findFirst();
+        if (unhandled.isPresent() && unansweredSince == 0) {
+            unansweredSince = System.nanoTime();
+            unansweredCode = unhandled.get();
+        }
+    }
 
     private void ping() {
         try {
@@ -808,6 +846,7 @@ final class ConnectionWorker implements AutoCloseable {
     private void disconnect() {
         PlcConnection c = connection;
         connection = null;
+        unansweredSince = 0;
         subscribed = Set.of();
         handles = List.of();
         if (c != null) {

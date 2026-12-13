@@ -60,6 +60,7 @@ public final class Engine implements AutoCloseable {
     private final Map<String, ConnectionWorker> workers = new ConcurrentHashMap<>();
     private volatile Config config = Config.empty();
     private volatile Backoff backoff = Backoff.DEFAULT;
+    private volatile Duration unanswered = ConnectionWorker.UNANSWERED;
     private final Measurement measurement = new Measurement();
     private final SceneStats sceneStats = new SceneStats();
     private final PlcHealth health = new PlcHealth();
@@ -125,6 +126,12 @@ public final class Engine implements AutoCloseable {
         this.backoff = value;
     }
 
+    /** How long a connection may answer every read and write with an error before it is reopened (tests shorten it). */
+    public void unanswered(Duration value) {
+        this.unanswered = value;
+        workers.values().forEach(w -> w.unanswered(value));
+    }
+
     /** Runs the given configuration (already validated and stored). */
     public synchronized void apply(Config next) {
         Config previous = config;
@@ -146,7 +153,7 @@ public final class Engine implements AutoCloseable {
                     sceneStats.reset();
                 }
                 worker = new ConnectionWorker(c, added, scene ? SceneView.of(next) : SceneView.DRIVER,
-                    scene ? sceneStats : null, drivers, state, router, backoff);
+                    scene ? sceneStats : null, drivers, state, router, backoff, unanswered);
                 workers.put(c.id(), worker);
                 worker.start();
             } else {

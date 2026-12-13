@@ -114,9 +114,16 @@ public class InMemoryDriver extends DriverBase {
         public final AtomicInteger writes = new AtomicInteger();
         public final AtomicInteger writeRequests = new AtomicInteger();
         public final AtomicInteger connects = new AtomicInteger();
+        /** Connections opened up to this count stay connected but answer every read and write with REMOTE_ERROR. */
+        volatile int wedgedUpTo;
 
         Device(String name) {
             this.name = name;
+        }
+
+        /** The connections open now break without noticing it: still connected, every request answered with an error; new ones work. */
+        public void wedgeOpenConnections() {
+            wedgedUpTo = connects.get();
         }
 
         /** Declares a tag (for browsing). */
@@ -301,6 +308,7 @@ public class InMemoryDriver extends DriverBase {
             return t;
         });
         private volatile boolean connected;
+        private volatile int generation;
 
         MemoryConnection(Device device, boolean browse, boolean subscribe, long pollMs) {
             super(new MemoryConfiguration(), null, AuditLog.builder().withSource("memory").build());
@@ -312,11 +320,15 @@ public class InMemoryDriver extends DriverBase {
 
         @Override
         protected void onConnect() throws PlcConnectionException {
-            device.connects.incrementAndGet();
+            generation = device.connects.incrementAndGet();
             if (device.down) {
                 throw new PlcConnectionException("memory://" + device.name + ": connection refused (test)");
             }
             connected = true;
+        }
+
+        private boolean wedged() {
+            return generation <= device.wedgedUpTo;
         }
 
         @Override
@@ -403,7 +415,7 @@ public class InMemoryDriver extends DriverBase {
                     }
                     MemoryTag tag = (MemoryTag) request.getTag(name);
                     device.reads.incrementAndGet();
-                    if (device.down) {
+                    if (device.down || wedged()) {
                         items.put(name, new DefaultPlcResponseItem<>(PlcResponseCode.REMOTE_ERROR, null));
                     } else if (device.missing.contains(tag.tagName())) {
                         items.put(name, new DefaultPlcResponseItem<>(PlcResponseCode.NOT_FOUND, null));
@@ -431,7 +443,7 @@ public class InMemoryDriver extends DriverBase {
                         continue;
                     }
                     MemoryTag tag = (MemoryTag) request.getTag(name);
-                    if (device.down) {
+                    if (device.down || wedged()) {
                         codes.put(name, PlcResponseCode.REMOTE_ERROR);
                     } else if (device.missing.contains(tag.tagName())) {
                         codes.put(name, PlcResponseCode.NOT_FOUND);

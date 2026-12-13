@@ -99,6 +99,41 @@ class FailureIsolationTest {
     }
 
     @Test
+    void aConnectionAnsweringOnlyErrorsIsReopened() throws Exception {
+        // A driver can lose its channel without noticing: the connection still says it is connected, but every
+        // read and write comes back with an error code. The bridge reopens it once nothing has been answered
+        // for a while.
+        bridge.engine().unanswered(Duration.ofMillis(500));
+        InMemoryDriver.Device pb = InMemoryDriver.device("pb");
+        fake.setValue("Level meter", 1.0f);
+        Await.until("initial", () -> Float.valueOf(1.0f).equals(pb.object("level")));
+        int connects = pb.connects.get();
+
+        pb.wedgeOpenConnections();
+        fake.setValue("Level meter", 2.0f);
+        Await.until("B reopened", () -> pb.connects.get() > connects, Duration.ofSeconds(5));
+        Await.until("B has the current level", () -> Float.valueOf(2.0f).equals(pb.object("level")),
+            Duration.ofSeconds(5));
+        Await.until("B connected", () -> state(b).status() == ConnectionState.Status.CONNECTED, Duration.ofSeconds(5));
+    }
+
+    @Test
+    void aConnectionWithOnlyMissingTagsIsNotReopened() throws Exception {
+        // Tags that do not exist are a configuration matter, not a dead connection.
+        bridge.engine().unanswered(Duration.ofMillis(300));
+        InMemoryDriver.Device pb = InMemoryDriver.device("pb");
+        fake.setValue("Level meter", 1.0f);
+        Await.until("initial", () -> Float.valueOf(1.0f).equals(pb.object("level")));
+        int connects = pb.connects.get();
+        pb.missing.add("level");
+        for (int i = 0; i < 10; i++) {
+            fake.setValue("Level meter", 3.0f + i);
+            Thread.sleep(150);
+        }
+        assertEquals(connects, pb.connects.get(), "not reopened");
+    }
+
+    @Test
     void aFailingPlcAffectsOnlyItsMappingsAndRecovers() throws Exception {
         InMemoryDriver.Device pb = InMemoryDriver.device("pb");
         fake.setValue("Level meter", 1.0f);
